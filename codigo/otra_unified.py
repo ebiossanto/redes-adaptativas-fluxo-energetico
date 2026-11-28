@@ -14,7 +14,7 @@ Funcional de Lyapunov:
     J = min_phi [ sum g dphi^2 + gs (E - dphi_st)^2 ]
 
 Testes implementados (Teoremas 1-4, Proposicao 6):
-  A   Teorema 1 (Lyapunov / convergencia global)        -> fig1_lyapunov.png
+  A   Teorema 1 (Lyapunov / convergencia condicional)    -> fig1_lyapunov.png
   T2  Teorema 2, caso c=0 gamma=2 (regua do meio D=2M)  -> (sem fig)
   T2G Teorema 2, identidade geral D = gamma*C + (1-gamma)*c*Sigma g
       (casos c>0 e/ou gamma!=2; verifica que D = 2C FALHA fora de c=0, gamma=2)
@@ -205,7 +205,7 @@ def rand_graph(n, m, seed):
     return edges
 
 
-# ----------------------------------------------------------------- T1 Teorema A (Lyapunov / convergencia global)
+# ----------------------------------------------------------------- T1 Teorema A (Lyapunov / convergencia condicional)
 def test_theorem_A():
     out = {}
     fig, ax = plt.subplots(1, 3, figsize=(13, 3.8))

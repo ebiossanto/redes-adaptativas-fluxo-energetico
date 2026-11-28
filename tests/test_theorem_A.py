@@ -1,5 +1,5 @@
 """
-Test for Theorem A (Lyapunov / convergence global).
+Test for Theorem A (Lyapunov / conditional convergence).
 Runs the unified script with test 'A' and verifies the generated results.
 """
 import subprocess

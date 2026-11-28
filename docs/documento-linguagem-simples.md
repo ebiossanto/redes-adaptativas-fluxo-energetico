@@ -61,7 +61,7 @@ A rede não para em um ponto morto. Ela chega a um **Estado Estacionário Fora d
 
 O autor demonstra, com contas matemáticas e simulações no computador, que:
 
-1. **A rede sempre se estabiliza.** Partindo de qualquer estado inicial, as condutâncias convergem para um único arranjo ótimo (quando o desgaste cresce rápido o suficiente com a espessura).
+1. **A rede tende a se estabilizar.** Partindo de qualquer estado inicial, as condutâncias convergem para um único arranjo ótimo — quando o desgaste cresce rápido o suficiente com a espessura (γ > 1). Essa convergência está demonstrada sob hipóteses técnicas explícitas (convexidade do custo elétrico, coercividade e minimizador interior) e foi verificada numericamente nos casos testados.
 
 2. **A "regra do meio" de Odum é exata — mas só num caso especial.** No equilíbrio sem custo linear e com penalização quadrática (c = 0 e γ = 2), a energia dissipada (perdida como calor) é exatamente o dobro do custo de manutenção da rede: eficiência de 50%, igual ao que Odum observou em ecossistemas reais. Quando há custo linear (c > 0), a dissipação fica abaixo do dobro (D = 2M − c·Σg).
 

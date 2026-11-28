@@ -20,7 +20,7 @@
 
 ## 2. Comparação linha a linha
 
-### Teorema 1 — Lyapunov / convergência global (`theorem_A`)
+### Teorema 1 — Lyapunov / convergência condicional (`theorem_A`)
 
 | Artigo afirma | Reproduzido | Status |
 |---|---|---|
@@ -80,7 +80,7 @@
 
 ### 3.1 Teo. 1 — distância ao minimizador ≈ 1,7e-2
 
-A integração termina em T = 60 (finito), então `max_dist_to_minimizer ≈ 0,0166` é a distância restante na janela observada, não uma falha de convergência: `max_dF_dt_positive = 0.0` (F nunca aumenta) e a distância decai monotonicamente. **A afirmação do artigo ("convergência ao minimizador") está correta; convém explicitar no artigo que a convergência é assintótica e o número reportado é o resíduo em T = 60.**
+A integração termina em T = 60 (finito), então `max_dist_to_minimizer ≈ 0,0166` é a distância restante na janela observada, não uma falha de convergência: `max_dF_dt_positive = 0.0` (F nunca aumenta) e a distância decai monotonicamente. **A afirmação do artigo ("convergência ao minimizador") está correta; convém explicitar no artigo que a convergência é assintótica e o número reportado é o resíduo em T = 60.** A verificação numérica sustenta as hipóteses nos casos testados, mas não substitui a prova: a partir da revisão de 2026-11-28, o Teorema 1 é enunciado como **condicional** (convexidade de −J, coercividade e minimizador interior a provar por condição de contorno — ver §2.6 de `provas.md`).
 
 ### 3.2 Teo. 2 — "igualdade exata" vs. 5,4e-9
 

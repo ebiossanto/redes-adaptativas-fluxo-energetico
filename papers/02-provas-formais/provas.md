@@ -34,10 +34,9 @@ F(g) = −J(g) + c · Σ_{e∈E} g_e + (k/γ) · Σ_{e∈E} g_e^γ.
 
 ---
 
-## 2. Prova do Teorema 1 (Convergência Global via Convexidade Estrita)
+## 2. Prova do Teorema 1 (convergência condicional)
 
-**Teorema (Lyapunov Stability and Global Convergence).**  
-Para qualquer γ > 1, k > 0, c ≥ 0, e condutância de fonte finita ou infinita g_s ∈ (0, ∞], o funcional F(g) é estritamente convexo em ℝ^m_{≥0}. Para qualquer condição inicial estritamente positiva g(0) > 0, a trajetória g(t) existe globalmente, permanece estritamente positiva para todo t ≥ 0, e converge assintoticamente ao único minimizador global g* ∈ ℝ^m_{≥0} de F(g).
+**Teorema (convergência condicional ao minimizador único).** Fixe uma condição de contorno para a qual J ∈ C²(ℝ^m_{++}), −J seja convexa e a identidade de envelope ∂J/∂g_e = (Δφ_e)² seja válida. Suponha k > 0, γ > 1, c ≥ 0, F coercivo em ℝ^m_+, com subníveis positivamente invariantes e pré-compactos, e que o minimizador único ḡ de F seja interior. Então toda solução positiva global da dinâmica OTRA-γ converge assintoticamente a ḡ.
 
 ### 2.1 Invariância do ortante positivo
 
@@ -65,11 +64,11 @@ Analisamos os componentes de F:
 
 Como soma de uma função convexa e uma estritamente convexa, F(g) é estritamente convexa em ℝ^m_{≥0}, garantindo no máximo um único mínimo global g*.
 
-### 2.4 Coercividade
+### 2.4 Coercividade (parcial)
 
-Para uma fonte de Thévenin finita, J(g) ≤ g_s · E², o que garante −J(g) ≥ −g_s · E². Como γ > 1, o crescimento sublinear de quaisquer termos negativos é estritamente dominado pelo crescimento superlinear de (k/γ) · Σ g_e^γ à medida que ||g|| → ∞. Logo F(g) → ∞ quando ||g|| → ∞, provando que os subconjuntos de nível são compactos e que um único minimizador global g* existe.
+Para uma fonte de Thévenin finita, J(g) ≤ g_s · E², o que garante −J(g) ≥ −g_s · E². Como γ > 1, o crescimento sublinear de quaisquer termos negativos é estritamente dominado pelo crescimento superlinear de (k/γ) · Σ g_e^γ à medida que ||g|| → ∞. Logo F(g) → ∞ quando ||g|| → ∞, provando que os subconjuntos de nível são compactos e que um único minimizador global g* existe. **Nota:** este argumento cobre a fonte de Thévenin finita; para Dirichlet e Neumann a coercividade precisa de argumento próprio (ver §2.6).
 
-### 2.5 Convergência assintótica global
+### 2.5 Convergência assintótica (esqueleto)
 
 Construímos o funcional auxiliar de entropia relativa
 
@@ -84,6 +83,17 @@ Pela estrita convexidade de F, ⟨ g − g*, ∇F(g) ⟩ ≥ F(g) − F(g*). Int
 ∫₀^∞ ( F(g(t)) − F(g*) ) dt ≤ τ · ( V(g(0)) − inf_g V(g) ) < ∞,
 
 onde inf_g V(g) é limitada inferiormente pois x − a·ln x ≥ a − a·ln a. Como F(g(t)) − F(g*) é não-negativo, monótono não-crescente e integrável, pelo lema de Barbalat, lim_{t→∞} F(g(t)) = F(g*). Pela unicidade do minimizador, lim_{t→∞} g(t) = g*. ∎
+
+### 2.6 Obrigação de prova pendente (status: condicional)
+
+O argumento acima é um esqueleto: o enunciado do Teorema 1 é **condicional** às hipóteses de coercividade, pré-compactação e interioridade. Para fechar a prova de convergência global são necessários, por condição de contorno:
+
+1. **Convexidade de −J** — estabelecida na §3.1 para Dirichlet, Neumann/Thomson e Thévenin.
+2. **Coercividade de F em ℝ^m_+** — a §2.4 cobre a fonte de Thévenin finita; para Dirichlet (potencial imposto) e Neumann (corrente imposta) falta um argumento explícito.
+3. **Existência global e pré-compactação dos subníveis** — não explodir em tempo finito e manter a trajetória confinada a um compacto.
+4. **Interioridade do minimizador e impossibilidade de aproximação singular à fronteira** — g_e não atinge 0 em tempo finito para γ > 1.
+
+Sem essas etapas, "convergência global" permanece condicional; a verificação numérica (tabela §4 do artigo) sustenta as hipóteses nos casos testados, mas não substitui a prova.
 
 ---
 
@@ -203,4 +213,4 @@ A linearização da dinâmica é −G · Hess F / τ, com a mesma inércia que H
 
 ## 6. Observações sobre formalização
 
-As demonstrações acima estão prontas para formalização em um verificador de teoremas (candidato natural: Lean 4 / Mathlib), especialmente o Teorema 1 (convexidade, coercividade, entropia relativa e lema de Barbalat). A revisão independente e a formalização ainda estão pendentes.
+As demonstrações acima estão prontas para formalização em um verificador de teoremas (candidato natural: Lean 4 / Mathlib). O Teorema 1 (convexidade, coercividade, entropia relativa e lema de Barbalat) é o candidato natural, mas a formalização deve carregar explicitamente as hipóteses condicionais da §2.6. A revisão independente e a formalização ainda estão pendentes.

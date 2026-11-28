@@ -8,7 +8,7 @@ Este documento organiza as ideias de desenvolvimento do trabalho em fases, do cu
 
 **Objetivo:** deixar o código reproduzível e os resultados verificáveis por terceiros.
 
-> **Status (2026-11-28):** F0-1 ✅ (artefatos removidos; `test_fractional` alinhado à config. losango/Neumann do artigo) · F0-2 ✅ (`docs/relatorio-reproducao.md` — 11/11 linhas da tabela do artigo reproduzidas) · F0-3 ✅ (`referencias.bib` verificado contra fontes primárias) · F0-4 ✅ (9 testes pytest, incluindo `test_theorem_2.py` novo) · F0-5 ✅ (figuras PNG/SVG) · F0-6 ✅ (correções P0 da revisão do Teorema 2: enunciado geral + corolários, separação J_D/D_N/Thévenin, índice de Morse −1<γ<1).
+> **Status (2026-11-28):** F0-1 ✅ (artefatos removidos; `test_fractional` alinhado à config. losango/Neumann do artigo) · F0-2 ✅ (`docs/relatorio-reproducao.md` — 11/11 linhas da tabela do artigo reproduzidas) · F0-3 ✅ (`referencias.bib` verificado contra fontes primárias) · F0-4 ✅ (9 testes pytest, incluindo `test_theorem_2.py` novo) · F0-5 ✅ (figuras PNG/SVG) · F0-6 ✅ (correções P0 da revisão do Teorema 2: enunciado geral + corolários, separação J_D/D_N/Thévenin, índice de Morse −1<γ<1) · F0-7 ✅ (redação condicional do Teorema 1).
 
 | ID | Atividade | Entrega | Prioridade | Status |
 |----|-----------|---------|------------|--------|
@@ -18,6 +18,7 @@ Este documento organiza as ideias de desenvolvimento do trabalho em fases, do cu
 | F0-4 | Adicionar testes automatizados (pytest) para os teoremas numéricos | Suite de testes com assert ~1e-9 | Média | ✅ 9 testes |
 | F0-5 | Gerar figuras vetoriais (Figs. 1–5) a partir do script | Pasta `papers/01-paper-principal/figuras/` | Média | ✅ |
 | F0-6 | Aplicar correções P0 do documento de revisão do Teorema 2 (identidade geral, caso c=0 γ=2, separação de condições de contorno, faixa do índice de Morse) | Artigo, provas, testes e `results.json` coerentes | Alta | ✅ `docs/relatorio-reproducao.md` §3.10 |
+| F0-7 | Redigir o Teorema 1 como convergência condicional (convexidade de −J, coercividade e minimizador interior a provar por condição de contorno) | Artigo e `provas.md` coerentes | Alta | ✅ `provas.md` §2.6 |
 
 ---
 

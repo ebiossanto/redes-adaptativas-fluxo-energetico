@@ -16,7 +16,7 @@ Propomos uma lei de adaptação única para as condutâncias de uma rede resisti
 
 A lei é um fluxo de gradiente, com mobilidade g_e, do funcional F(g) = −J(g) + c·Σg + (k/γ)·Σg^γ, em que J é o co-conteúdo de Joule. Principais resultados:
 
-(i) Para γ > 1, F é estritamente convexo e todo estado inicial positivo converge ao único atrator (Teorema 1); o modelo do rascunho inicial (γ = 2, c = 0) está nesse caso e, portanto, **não possui bifurcações**.
+(i) Para γ > 1, F é estritamente convexo; sob as hipóteses de convexidade de −J, coercividade de F e minimizador interior (a demonstrar por condição de contorno), toda solução positiva global converge ao único minimizador (Teorema 1, **convergência condicional**); o modelo do rascunho inicial (γ = 2, c = 0) está nesse caso e, portanto, **não possui bifurcações**.
 
 (ii) Todo equilíbrio interior da lei adaptativa satisfaz a identidade estacionária D = γ·C_γ + (1−γ)·c·Σg, entre a dissipação de Joule D e o custo estrutural C_γ (Teorema 2). A "regra do meio" de Odum–Pinkerton — dissipação = 2 × custo de manutenção — emerge dessa identidade como caso especial exato quando c = 0 e γ = 2 (Corolário 2.2); para c > 0 vale D = 2M − c·Σg e a regra deixa de valer. Com potencial imposto o NESS maximiza a potência líquida (Odum); com corrente imposto minimiza dissipação + manutenção (Prigogine/Thomson): duas faces de um mesmo F.
 
@@ -40,9 +40,9 @@ Três tradições teóricas clássicas descrevem fenômenos relacionados, mas hi
 2. As **estruturas dissipativas** de Ilya Prigogine, que explicam a auto-organização de sistemas abertos longe do equilíbrio.
 3. O **princípio da potência máxima** de Howard T. Odum, segundo o qual sistemas naturais tendem a maximizar o processamento de potência útil, com eficiência ótima próxima de 1/2.
 
-Este trabalho mostra que essas três tradições são faces de um mesmo problema. A partir de uma única lei de adaptação de condutâncias, derivamos um funcional de custo F(g) cujos minimizadores descrevem o Estado Estacionário Fora do Equilíbrio (NESS) da rede. Demonstramos teoremas de convergência global, estabilidade espectral via decomposição de Hodge, uma identidade estacionária exata entre dissipação e custos — da qual a regra do meio de Odum–Pinkerton emerge no caso quadrático sem custo linear — e pontos críticos exatos de bifurcação.
+Este trabalho mostra que essas três tradições são faces de um mesmo problema. A partir de uma única lei de adaptação de condutâncias, derivamos um funcional de custo F(g) cujos minimizadores descrevem o Estado Estacionário Fora do Equilíbrio (NESS) da rede. Demonstramos, sob hipóteses explicitadas, a convergência ao único minimizador (Teorema 1, condicional), a estabilidade espectral via decomposição de Hodge, uma identidade estacionária exata entre dissipação e custos — da qual a regra do meio de Odum–Pinkerton emerge no caso quadrático sem custo linear — e pontos críticos exatos de bifurcação.
 
-O rascunho inicial deste projeto propunha simulações de rede de três nós e a noção de "bifurcação de Prigogine" induzida por ruído. Mostramos aqui que essa interpretação não se sustenta para o modelo linear (γ = 2, c = 0), que possui atrator global único; bifurcações exigem extensões com custo côncavo (γ < 1), custo linear de manutenção (c > 0) ou impedância de fonte finita.
+O rascunho inicial deste projeto propunha simulações de rede de três nós e a noção de "bifurcação de Prigogine" induzida por ruído. Mostramos aqui que essa interpretação não se sustenta para o modelo linear (γ = 2, c = 0), que tem minimizador único e estável (sem bifurcação, Teorema 3); bifurcações exigem extensões com custo côncavo (γ < 1), custo linear de manutenção (c > 0) ou impedância de fonte finita.
 
 ---
 
@@ -106,18 +106,18 @@ O parêntese c·Σg + (k/γ)·Σg^γ representa o custo de manutenção da rede;
 
 ## 3. Resultados
 
-### Teorema 1 (Lyapunov e convergência global)
+### Teorema 1 (Lyapunov e convergência condicional)
 
-Para γ > 1, k > 0, c ≥ 0, qualquer g_s ∈ (0, ∞] ou o caso Neumann, e qualquer condição inicial g(0) > 0:
+Fixe uma condição de contorno para a qual J ∈ C²(ℝ^m_{++}), −J seja convexa e a identidade de envelope ∂J/∂g_e = (Δφ_e)² seja válida (ver §2.2). Suponha k > 0, γ > 1, c ≥ 0, F coercivo em ℝ^m_+, com subníveis positivamente invariantes e pré-compactos, e que o minimizador único ḡ de F seja interior. Então:
 
-1. g_e(t) > 0 para todo t e a solução é global (não explode em tempo finito);
-2. dF/dt = −(1/τ) · Σ g_e (∂_eF)² ≤ 0, com igualdade só em pontos estacionários;
-3. F é estritamente convexa e possui um único minimizador g* em ℝ^m_{≥0};
-4. g(t) → g* e ∫₀^∞ (F(g(t)) − F*) dt < ∞.
+1. g_e(t) > 0 para todo t finito e a solução é global (não explode em tempo finito);
+2. dF/dt = −(1/τ) · Σ g_e (∂_eF)² ≤ 0, com igualdade só em pontos estacionários (Proposição 1);
+3. F é estritamente convexa e possui um único minimizador ḡ em ℝ^m_+;
+4. toda solução positiva global converge: g(t) → ḡ.
 
-Portanto, F é uma função de Lyapunov estrita e a rede converge globalmente ao único NESS.
+**Esqueleto de demonstração.** (1) segue de ġ_e = g_e·h_e(g), com h contínua no ortante, e da coercividade. (2) é a Proposição 1. Para (3): (k/γ)·g^γ é estritamente convexa para k > 0 e γ > 1; somada a −J convexa e ao termo linear, torna F estritamente convexa; a coercividade dá existência e a convexidade estrita dá unicidade. Para (4): F decresce ao longo da trajetória e a confina a um subnível pré-compacto; o princípio de invariância de LaSalle coloca o conjunto ω-limite em {dF/dt = 0}; estando a trajetória e ḡ no interior, dF/dt = 0 implica ∇F = 0; a convexidade estrita dá ∇F = 0 ⇔ g = ḡ; logo g(t) → ḡ.
 
-**Demonstração resumida.** A positividade de g segue de ġ_e = g_e·h_e(g). A monotonia de F segue da regra da cadeia. A estrita convexidade vem de: −J convexa (J côncava), termo linear convexo, e (k/γ)·g^γ estritamente convexa para γ > 1. A coercividade garante existência e unicidade do minimizador. Um funcional auxílio de entropia relativa V(g) = Σ (g_e − g*_e·ln g_e) prova a convergência assintótica (lema de Barbalat).
+**Status: condicional.** A demonstração completa exige, para cada condição de contorno: (a) convexidade de −J (estabelecida no §2.2); (b) coercividade de F em ℝ^m_+; (c) existência global e pré-compactação dos subníveis; (d) interioridade do minimizador e impossibilidade de aproximação singular à fronteira (g_e não atinge 0 em tempo finito para γ > 1). Sem essas etapas, "convergência global" permanece **condicional** — a verificação numérica (§4) sustenta as hipóteses nos casos testados, mas não substitui a prova.
 
 **Observação (poda):** arestas com Δφ_e → 0 no NESS decaem como g ≈ 1/(k·t), algebricamente, não exponencialmente.
 
@@ -211,7 +211,7 @@ O script anexo `otra_unified.py` (pasta `codigo/`) reproduz os teoremas com prec
 
 | Verificação | Resultado |
 |-------------|-----------|
-| Teo. 1: F(t) em 3 modos de fonte × 6 condições iniciais (7 nós, 12 arestas) | Maior aumento de F = 0; resíduo ≤ 1,7e-2 ao minimizador em T = 60 (convergência assintótica) |
+| Teo. 1: F(t) em 3 modos de fonte × 6 condições iniciais (7 nós, 12 arestas) | Maior aumento de F = 0; resíduo ≤ 1,7e-2 ao minimizador em T = 60 (convergência assintótica — evidência numérica; a prova condicional do Teorema 1 é analítica) |
 | Teo. 2 (caso c=0, γ=2): P_diss vs k·Σg² | Igualdade exata (identidade analítica); numericamente ≤ 1,3e-8 nos 3 modos (tolerância do otimizador) |
 | Teo. 2 (geral): D = γ·C + (1−γ)·c·Σg em equilíbrios com c>0 e/ou γ≠2 | Resíduo ≤ 5,1e-11; |D − 2C| = 0,12–0,73 (a exigência D=2C falha fora de c=0, γ=2) |
 | Identidade de envelope ∂J/∂g = (Δφ)² nos 3 modos (diferenças finitas) | Erro ≤ 4,2e-10 |

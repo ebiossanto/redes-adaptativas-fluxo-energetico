@@ -11,7 +11,7 @@ O trabalho se organiza em quatro eixos interligados, todos produzidos em portugu
 | Eixo | Arquivo/fonte | Conteúdo central |
 |------|---------------|------------------|
 | **A. Modelo unificado OTRA-γ** | `Redes adaptativas por fluxo de energia um modelo unificado Onsager–Prigogine–Odu.md` | Lei única de adaptação de condutâncias, funcional F(g), teoremas 1–4, propostas 5–6, verificação numérica |
-| **B. Provas formais** | `redes adaptativas baseadas em fluxos energéticos LaTeX.md` | Provas em estilo SIAM/LaTeX do Teorema 1 (convergência global) e Teorema 3 (espectro de Hodge–Morse) |
+| **B. Provas formais** | `redes adaptativas baseadas em fluxos energéticos LaTeX.md` | Provas em estilo SIAM/LaTeX do Teorema 1 (convergência condicional) e Teorema 3 (espectro de Hodge–Morse) |
 | **C. Extensão alta dimensão** | `Matriz Laplaciana de Hodge e o Teste de Escala Multidimensionais.md` | Cálculo do Hessiano projetado por Hodge, índice de Morse, dobra em redes generales, precissão ~1e-9 |
 | **D. Computação resiliente** | `Linguagem segura.md` | Camada binária resiliente ("Super-Número"), índice R* = λ_adapt/λ_damage, operadores em Julia, RTL em Verilog, testbench |
 
@@ -26,7 +26,7 @@ Há ainda dois repositórios paralelos no ambiente de origem que contextualizam 
 1. **Unificação teórica original.** O trabalho une três pilares clássicos (Onsager, Prigogine, Odum) num único funcional F(g) e numa única lei de adaptação, tratando o MPP (potência útil) e a produção mínima de entropia (Prigogine) como duas faces dualistas do mesmo problema, interpoladas pela impedância da fonte (Thevenin).
 
 2. **Resultados exatos, não apenas heurísticos.** Ao contrário de muitos modelos adaptativos que dependem de simulações cegas, este trabalho fornece:
-   - Teorema 1: convergência global para minimizador único (γ > 1).
+   - Teorema 1: convergência ao minimizador único (γ > 1), condicional à convexidade de −J, coercividade de F e minimizador interior.
    - Teorema 2: identidade estacionária D = γ·C + (1−γ)·c·Σg; a regra do meio D = 2M vale apenas para c = 0, γ = 2 (Corolário 2.2).
    - Teorema 3: espectro exato do Hessiano via Hodge, com índice de Morse = β₁ (ciclos) para −1 < γ < 1.
    - Teorema 4: pontos críticos exatos (γ_c = 1, modo de escala, dobra E_c, transcrítica V_c).
