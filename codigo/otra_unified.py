@@ -15,6 +15,7 @@ Funcional de Lyapunov:
 
 Testes implementados (Teoremas 1-4, Proposicao 6):
   A   Teorema 1 (Lyapunov / convergencia global)        -> fig1_lyapunov.png
+  T2  Teorema 2 (regua do meio: dissipacao = 2M)        -> (sem fig)
   B   Teorema 3 (Hodge-Morse / espectro do Hessiano)    -> (sem fig)
   pitch  Teorema 4(a) (pitchfork em gamma=1)            -> fig2_pitchfork.png
   chain  Teorema 4(d) (transcritica em cadeia)          -> fig3_chain.png
@@ -220,7 +221,25 @@ def test_theorem_A():
     RES["theorem_A"] = out
 
 
-# ----------------------------------------------------------------- T2 Teorema B (Hodge-Morse / espectro do Hessiano)
+# ----------------------------------------------------------------- T2 Teorema 2 (regua do meio / dissipacao = 2 manutencao)
+def test_theorem_2():
+    """Teorema 2: no NESS (gamma=2, c=0) a identidade Sigma g (dphi)^2 = k Sigma g^2 = 2M
+    vale ponto a ponto (e e a propria condicao de estacionaridade grad F = 0), nos 3 modos de fonte."""
+    out = {}
+    for mode, kw in [("neumann", dict(I=1.0)), ("dirichlet", dict(E=1.0)), ("thevenin", dict(E=1.0, gs=2.0))]:
+        n, m = 5, 7
+        edges = [(0, 1), (1, 2), (2, 3), (3, 4), (0, 2), (1, 3), (2, 4)]
+        net = Net(n, edges, 0, 4, mode=mode, k=1.0, gamma=2.0, c=0.0, **kw)
+        g = net.minimizer(np.ones(m))
+        P = float(np.sum(g * net.dphi(g) ** 2))   # dissipacao no NESS
+        M2 = float(net.k * np.sum(g ** 2))        # 2M, com M = (k/2) Sigma g^2 (custo de manutencao)
+        out[mode] = dict(P_diss=P, k_sum_g2=M2, abs_err=abs(P - M2),
+                         grad_inf=float(np.max(np.abs(net.gradF(g)))))
+    RES["theorem_2"] = out
+    print("test_theorem_2 ok")
+
+
+# ----------------------------------------------------------------- T3 Teorema B (Hodge-Morse / espectro do Hessiano)
 def hessF_numeric(net, g, h=1e-6):
     m = len(g); H = np.zeros((m, m))
     for j in range(m):
@@ -415,9 +434,9 @@ def test_theorem_C():
 
 
 if __name__ == "__main__":
-    which = sys.argv[1:] or ["A", "B", "pitch", "chain", "fold", "C", "frac"]
-    fn = dict(A=test_theorem_A, B=test_theorem_B, pitch=test_pitchfork, chain=test_chain_transcritical,
-              fold=test_fold, frac=test_fractional, C=test_theorem_C)
+    which = sys.argv[1:] or ["A", "T2", "B", "pitch", "chain", "fold", "C", "frac"]
+    fn = dict(A=test_theorem_A, T2=test_theorem_2, B=test_theorem_B, pitch=test_pitchfork,
+              chain=test_chain_transcritical, fold=test_fold, frac=test_fractional, C=test_theorem_C)
     for w in which:
         fn[w]()
         print(w, "ok", flush=True)

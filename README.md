@@ -6,7 +6,7 @@
 
 * **Modelagem em Lean 4** – uma especificação formal do modelo de rede (`lean_project/_entry.lean`) que define a estrutura `Net`, o funcional de Lyapunov `F`, e vários lemmas e teoremas de convexidade e convergência global.
 * **Implementação numérica em Python** – o módulo `codigo/otra_unified.py` resolve as equações diferenciais ordinárias (via `scipy.integrate.solve_ivp`), calcula o minimizador do funcional (`L‑BFGS‑B`), e inclui seis grupos de testes (Teoremas A‑F) que verificam propriedades de estabilidade, pitchfork, transcritica, dobrou fracionária, entre outros.
-* **Suite de testes pytest** – seis testes originais (`test_theorem_A.py` … `test_theorem_F.py`) mais um novo `test_theorem_C.py` que validam a geração do ficheiro `results.json` e os resultados esperados.
+* **Suite de testes pytest** – oito testes (`test_theorem_A.py`, `test_theorem_B.py`, `test_theorem_C.py`, `test_theorem_2.py`, `test_pitchfork.py`, `test_chain_transcritical.py`, `test_fold.py`, `test_fractional.py`) que validam a geração do ficheiro `results.json` e os resultados esperados (ver `docs/relatorio-reproducao.md` para a comparação com a tabela do artigo).
 
 ## O que o projeto faz
 
@@ -38,6 +38,14 @@
 | **Prototipagem de controladores adaptativos** | O script `outra_unified.py` aceita parâmetros via linha de comando (`python outra_unified.py A B fold`), permitindo integração em pipelines de otimização. |
 | **Integração com frameworks de Machine Learning** | Os dados gerados (`results.json`, figuras) podem ser importados em notebooks Python para análise de séries temporais ou treinamento de modelos preditivos. |
 
+## Documentos-chave
+
+* `docs/relatorio-reproducao.md` — comparação linha a linha entre a tabela de verificação do artigo e o `results.json` (Fase 0).
+* `referencias.bib` — referências bibliográficas verificadas contra fontes primárias (Fase 0).
+* `docs/roadmap-desenvolvimento.md` — plano em fases (F0–F4).
+* `docs/analise-trabalho.md` — análise do corpo de trabalho (contribuições, limitações, itens abertos).
+* `CONTINUITY.md` — roteiro operacional (Lean, PyPI, pytest).
+
 ## Como começar
 
 ```powershell
@@ -57,7 +65,7 @@ python -m build                     # gera dist/otra-0.1.0.tar.gz e .whl
 twine upload dist/*                 # upload para https://pypi.org
 
 # 4. Rodar os testes pytest
-python -m pytest tests/            # deve mostrar 7 passed (6 originais + test_theorem_C)
+python -m pytest tests/            # deve mostrar 8 passed (Teoremas 1-3, pitchfork, transcritica, dobra, fracionario)
 
 # 5. Simular um cenário simples
 python outra_unified.py A           # Teorema A (Lyapunov / convergência global)
