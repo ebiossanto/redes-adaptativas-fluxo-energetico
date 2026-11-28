@@ -11,7 +11,7 @@
 
 | Status | Itens |
 |--------|-------|
-| ✅ Reproduzido | 9 de 9 linhas da tabela do artigo (Prop. 6 alinhada em 2026-11-28 — ver §3.9) |
+| ✅ Reproduzido | 11 de 11 linhas da tabela do artigo (Prop. 6 alinhada em 2026-11-28 — ver §3.9; correções P0 do Teorema 2 — ver §3.10) |
 | ⚠️ Reproduzido com ressalva de precisão | 1 linha (Teo. 2 — ver §3.2) |
 
 **Conclusão:** todos os resultados numéricos do artigo são reproduzíveis pelo script atual. A única divergência encontrada (Prop. 6) foi **corrigida**: `test_fractional` foi alinhado à configuração losango/Neumann descrita no artigo, e os números do artigo foram atualizados para os efetivamente reproduzidos (§3.9).
@@ -28,7 +28,7 @@
 | Maior aumento de F = 0 | `max_dF_dt_positive = 0.0` nos 3 modos | ✅ |
 | Convergência ao minimizador | `max_dist_to_minimizer` = 0,01658 (neumann) / 0,01658 (dirichlet) / 0,01658 (thevenin) | ⚠️ ver §3.1 |
 
-### Teorema 2 — Regra do meio (extraído de `theorem_A`)
+### Teorema 2 — Regra do meio (extraído de `theorem_A`, grafo 7 nós / 12 arestas)
 
 | Artigo afirma | Reproduzido (`P_diss` vs `k·Σg²`) | \|Δ\| | Status |
 |---|---|---|---|
@@ -109,6 +109,27 @@ Os números originais do artigo não são reproduzíveis exatamente por nenhuma 
 1. **Limitação do artigo confirmada e corrigida:** com α = 0,5 e h = 0,2, `F_monotone = False` — mas o aumento máximo (3,7e-2) ocorre no **2º passo** (o 1º passo *diminui* F em −0,33); a redação anterior ("o primeiro passo aumenta F em 8e-4") foi corrigida no artigo. A segunda parte da afirmação foi verificada: com h = 0,1 e h = 0,05, F é monótona (`max_dF ≤ −2,7e-7`) ✅.
 2. `min_g` na configuração alinhada: 0,6299 (α=1) … 0,6373 (α=0,5) — a nota em `docs/analise-trabalho.md` (g_min > 0,008, da configuração antiga) foi atualizada.
 
+### 3.10 Teo. 2 — correções P0 da revisão (2026-11-28)
+
+O documento `OTRA_GAMMA_TRABALHO_REVISADO_TEOREMA_2.docx` corrige o Teorema 2: a identidade "dissipação = 2 × custo" não vale para toda a família OTRA-γ; ela é o **caso especial c = 0, γ = 2** da identidade estacionária geral D = γ·C_γ + (1−γ)·c·Σg. As correções P0 foram aplicadas e verificadas numericamente:
+
+| P0 | Ação aplicada | Evidência (`codigo/results.json`) |
+|----|---------------|-----------------------------------|
+| 1. Enunciado geral + corolários | Teorema 2 reescrito no artigo e em `provas.md` (identidade geral, Cor. 2.1–2.3, fronteira/suporte ativo) | `theorem_2_general`: resíduo ≤ 5,1e-11 |
+| 2. Teste "regra do meio" = caso c=0 γ=2 | `test_theorem_2` → `test_theorem_2_c0_g2` + `test_theorem_2_general` (falha deliberada de D=2C fora do caso) | `theorem_2`: abs_err ≤ 1,3e-8 (3 modos); `theorem_2_general`: \|D−2C\| = 0,12/0,73/0,67 |
+| 3. Separar J_D, D_N, Thévenin | §2.2 do artigo e §3.1 de `provas.md` derivam cada envelope com sinal e domínio; verificação por diferenças finitas por modo | `theorem_2[modo].envelope_err` ≤ 4,2e-10 |
+| 4. Índice de Morse restrito a −1<γ<1 | Teorema 3 (artigo) e §5 de `provas.md` com γ=1 degenerado e γ≤−1 fora do resultado | — (análise; espectros de Teo. 3 já reproduzidos, §3.3) |
+
+**Casos da identidade geral (grafo losango 5 nós / 7 arestas):**
+
+| Caso | Equilíbrio | resíduo \|D − (γC + (1−γ)cΣg)\| | \|D − 2C\| |
+|---|---|---|---|
+| Dirichlet, c=0, γ=3 | interior (min_g = 0,1545) | 2,4e-12 | 0,1231 |
+| Dirichlet, c=0,1, γ=2 | interior (min_g = 0,1420) | 5,1e-11 | 0,7284 |
+| Neumann, c=0,3, γ=2 | fronteira (5/7 ativas) | 1,1e-11 | 0,6660 |
+
+O caso de fronteira confirma a ressalva §3.4 do documento: a identidade local vale apenas no suporte ativo E_+, mas a identidade somada permanece exata. O `results.json` agora acumula chaves (execuções parciais não apagam as demais), mantendo o arquivo coerente entre o script e os testes.
+
 ---
 
 ## 4. Pendências decorrentes
@@ -118,6 +139,7 @@ Os números originais do artigo não são reproduzíveis exatamente por nenhuma 
 | F0-2a | ~~Decidir alinhamento da Prop. 6~~ | ✅ Concluído (script alinhado + artigo atualizado) |
 | F0-2b | Ajustar redação do artigo: resíduo em T=60 (Teo. 1), tolerância numérica (Teo. 2), "erro ≤ 3e-9" (Teo. 3) | Alta |
 | F0-4 | Teste dedicado do Teorema 2 (adicionado nesta rodada: `tests/test_theorem_2.py`) | ✅ Concluído |
+| F0-5 | Aplicar correções P0 do documento de revisão do Teorema 2 (enunciado geral + corolários, caso c=0 γ=2, separação J_D/D_N/Thévenin, índice de Morse −1<γ<1) | ✅ Concluído (ver §3.10) |
 
 ---
 

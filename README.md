@@ -65,7 +65,7 @@ python -m build                     # gera dist/otra-0.1.0.tar.gz e .whl
 twine upload dist/*                 # upload para https://pypi.org
 
 # 4. Rodar os testes pytest
-python -m pytest tests/            # deve mostrar 8 passed (Teoremas 1-3, pitchfork, transcritica, dobra, fracionario)
+python -m pytest tests/            # deve mostrar 9 passed (Teoremas 1-3 — incl. caso c=0 γ=2 e identidade geral do Teorema 2 —, pitchfork, transcritica, dobra, fracionario)
 
 # 5. Simular um cenário simples
 python outra_unified.py A           # Teorema A (Lyapunov / convergência global)

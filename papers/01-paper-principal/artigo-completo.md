@@ -18,9 +18,9 @@ A lei é um fluxo de gradiente, com mobilidade g_e, do funcional F(g) = −J(g) 
 
 (i) Para γ > 1, F é estritamente convexo e todo estado inicial positivo converge ao único atrator (Teorema 1); o modelo do rascunho inicial (γ = 2, c = 0) está nesse caso e, portanto, **não possui bifurcações**.
 
-(ii) A "regra do meio" de Odum–Pinkerton se torna identidade exata no Estado Estacionário Fora do Equilíbrio (NESS): dissipação = 2 × custo de manutenção (Teorema 2). Com potencial imposto o NESS maximiza a potência líquida (Odum); com corrente imposto minimiza a dissipação (Prigogine/Thomson): duas faces de um mesmo F.
+(ii) Todo equilíbrio interior da lei adaptativa satisfaz a identidade estacionária D = γ·C_γ + (1−γ)·c·Σg, entre a dissipação de Joule D e o custo estrutural C_γ (Teorema 2). A "regra do meio" de Odum–Pinkerton — dissipação = 2 × custo de manutenção — emerge dessa identidade como caso especial exato quando c = 0 e γ = 2 (Corolário 2.2); para c > 0 vale D = 2M − c·Σg e a regra deixa de valer. Com potencial imposto o NESS maximiza a potência líquida (Odum); com corrente imposto minimiza dissipação + manutenção (Prigogine/Thomson): duas faces de um mesmo F.
 
-(iii) O Hessiano de F em qualquer estado estacionário interior é congruente a 2Π̃ + (γ − 1)I, onde Π̃ vem da decomposição de Hodge (corte ⊕ ciclo) do espaço de arestas; o índice de Morse é o número de ciclos independentes β₁ = m − n + 1 quando γ < 1, e a instabilidade ocorre exatamente em γ_c = 1 (Teorema 3).
+(iii) O Hessiano de F em qualquer estado estacionário interior é congruente a 2Π̃ + (γ − 1)I, onde Π̃ vem da decomposição de Hodge (corte ⊕ ciclo) do espaço de arestas; o índice de Morse é o número de ciclos independentes β₁ = m − n + 1 para −1 < γ < 1 (com γ = 1 degenerado e γ ≤ −1 sem garantia de índice), e a instabilidade dos modos de ciclo ocorre exatamente em γ_c = 1 (Teorema 3).
 
 (iv) Pontos críticos exatos: γ_c = 1 (laços); γ_c = (g_s·R − 1)/(g_s·R + 1) (modo de escala); dobra em E_c = (2√k/(1 + γ))·[g_s(1 − γ)/(1 + γ)]^((γ − 1)/2); transcrítica em V_c = N·√c (Teorema 4).
 
@@ -40,7 +40,7 @@ Três tradições teóricas clássicas descrevem fenômenos relacionados, mas hi
 2. As **estruturas dissipativas** de Ilya Prigogine, que explicam a auto-organização de sistemas abertos longe do equilíbrio.
 3. O **princípio da potência máxima** de Howard T. Odum, segundo o qual sistemas naturais tendem a maximizar o processamento de potência útil, com eficiência ótima próxima de 1/2.
 
-Este trabalho mostra que essas três tradições são faces de um mesmo problema. A partir de uma única lei de adaptação de condutâncias, derivamos um funcional de custo F(g) cujos minimizadores descrevem o Estado Estacionário Fora do Equilíbrio (NESS) da rede. Demonstramos teoremas de convergência global, estabilidade espectral via decomposição de Hodge, a regra do meio de Odum–Pinkerton como identidade exata, e pontos críticos exatos de bifurcação.
+Este trabalho mostra que essas três tradições são faces de um mesmo problema. A partir de uma única lei de adaptação de condutâncias, derivamos um funcional de custo F(g) cujos minimizadores descrevem o Estado Estacionário Fora do Equilíbrio (NESS) da rede. Demonstramos teoremas de convergência global, estabilidade espectral via decomposição de Hodge, uma identidade estacionária exata entre dissipação e custos — da qual a regra do meio de Odum–Pinkerton emerge no caso quadrático sem custo linear — e pontos críticos exatos de bifurcação.
 
 O rascunho inicial deste projeto propunha simulações de rede de três nós e a noção de "bifurcação de Prigogine" induzida por ruído. Mostramos aqui que essa interpretação não se sustenta para o modelo linear (γ = 2, c = 0), que possui atrator global único; bifurcações exigem extensões com custo côncavo (γ < 1), custo linear de manutenção (c > 0) ou impedância de fonte finita.
 
@@ -60,17 +60,25 @@ Uma fonte de Thévenin liga os nós s e t, com vetor u = e_s − e_t, fem E ∈ 
 
 e as quedas de potencial nas arestas são Δφ = Bᵀφ.
 
-### 2.2 Co-conteúdo de Joule
+### 2.2 Co-conteúdo de Joule e identidade de envelope (por condição de contorno)
 
-Definimos o co-conteúdo de Joule como
+A identidade de envelope ∂J/∂g_e = (Δφ_e)² deve ser estabelecida **separadamente** para cada condição de contorno; os três casos diferem no sinal e no domínio do funcional, e não devem compartilhar uma fórmula sem demonstração específica.
 
-J(g) = min_ψ { Σ_{e∈E} g_e (Δψ_e)² + g_s (E − uᵀψ)² }.
+**(a) Potencial imposto (Dirichlet).** Com os potenciais dos terminais fixados, define-se
 
-J(g) é côncava em g (mínimo ponto a ponto de funções afins) e, pelo teorema do envelope, ∂J/∂g_e = (Δφ_e)².
+J_D(g) = min_ψ Σ_{e∈E} g_e (Δψ_e)² = Σ_{e∈E} g_e (Δφ_e)²,
 
-Limites importantes:
-- g_s → ∞: **caso Dirichlet** (potencial E imposto). J = P_V(g), a potência de Joule.
-- g_s → 0 com I = g_s·E fixo: **caso Neumann** (corrente imposta). −J → P_N(g) = I²·R_eff(g) − const, convexa.
+mínimo ponto a ponto de funções afins em g. Logo J_D é **côncava** em g e, pelo teorema do envelope, ∂J_D/∂g_e = (Δφ_e)² ≥ 0 em todo ℝ^m_{++}.
+
+**(b) Corrente imposta (Neumann/Thomson).** Fixadas injeções b com 1ᵀb = 0, a dissipação reduzida é
+
+D_N(g) = bᵀ L(g)^† b = min_{Bq=b} Σ_{e∈E} q_e²/g_e,
+
+convexa em g, com ∂D_N/∂g_e = −q_e²/g_e² = −(Δφ_e)² ≤ 0 (envelope sobre o minimizador único do princípio de Thomson). O **co-conteúdo** é J_N := −P_N = −D_N, de modo que ∂J_N/∂g_e = +(Δφ_e)² e o funcional F = −J + C_γ mantém a **mesma forma** nos três casos. Minimizar F_N = D_N + C_γ é o problema de Thomson com custo — a face dual da maximização de J_D − C_γ do caso Dirichlet.
+
+**(c) Fonte de Thévenin.** J_Th(g) = min_ψ { Σ_{e∈E} g_e (Δψ_e)² + g_s (E − uᵀψ)² } é côncava e satisfaz ∂J_Th/∂g_e = (Δφ_e)², com a rede acoplada à fonte no sistema aumentado (a condutância g_s e a fem E da fonte participam da avaliação); os limites g_s → ∞ (Dirichlet) e g_s → 0 com I = g_s·E fixo (Neumann) são tomados no sistema aumentado.
+
+Em todos os casos, F(g) = −J(g) + C_γ(g) satisfaz ∂F/∂g_e = −(Δφ_e)² + c + k·g_e^(γ−1), exatamente o parêntese da lei de adaptação.
 
 ### 2.3 Lei de adaptação
 
@@ -113,18 +121,34 @@ Portanto, F é uma função de Lyapunov estrita e a rede converge globalmente ao
 
 **Observação (poda):** arestas com Δφ_e → 0 no NESS decaem como g ≈ 1/(k·t), algebricamente, não exponencialmente.
 
-### Teorema 2 (regra do meio e dualidade MPP × produção mínima)
+### Teorema 2 (identidade estacionária de potência e custo)
 
-Para γ = 2, c = 0, em todo ponto estacionário:
+Seja g* um equilíbrio interior da dinâmica OTRA-γ (g*_e > 0 para toda aresta), com τ > 0, k > 0, c ≥ 0, γ ≠ 0 e solução elétrica bem definida. Então, aresta a aresta,
 
-Σ g_e (Δφ_e)² = k · Σ g_e².
+(Δφ*_e)² = c + k·(g*_e)^(γ−1),
 
-Definindo M := (k/2) · Σ g_e² (custo de manutenção), a potência dissipada na rede é exatamente 2M.
+e, somando sobre E,
 
-**Consequências:**
+D(g*) := Σ_e g*_e (Δφ*_e)² = c·Σ_e g*_e + k·Σ_e (g*_e)^γ = γ·C_γ(g*) + (1−γ)·c·Σ_e g*_e,
+
+em que C_γ(g) = c·Σ g_e + (k/γ)·Σ g_e^γ é o custo estrutural.
+
+**Demonstração.** Sendo g* interior, divide-se a condição de equilíbrio 0 = g*_e[(Δφ*_e)² − c − k(g*_e)^(γ−1)] por g*_e > 0, obtendo a identidade local. Multiplicando por g*_e e somando, Σ g*_e(Δφ*_e)² = cΣ g*_e + kΣ(g*_e)^γ = D(g*). Como γ·C_γ = γcΣg*_e + kΣ(g*_e)^γ, subtraindo (γ−1)cΣg*_e obtém-se D = γC_γ + (1−γ)cΣg*_e. ∎
+
+**Corolários:**
+
+- **(2.1) Custo puramente homogêneo (c = 0):** D(g*) = γ·C_γ(g*). A razão dissipação/custo vale γ em qualquer equilíbrio interior.
+- **(2.2) Regra do meio de Odum–Pinkerton (c = 0 e γ = 2):** D(g*) = k·Σ(g*_e)² = 2·C_2(g*). Definindo M := (k/2)·Σ(g*_e)², a dissipação estacionária é exatamente 2M: **metade da dissipação coincide com o custo quadrático de manutenção** (eficiência 1/2).
+- **(2.3) Custo linear presente (γ = 2, c > 0):** D(g*) = 2·C_2(g*) − c·Σ g*_e < 2·C_2(g*). A regra D = 2M **não vale** para c > 0, pois em equilíbrio estritamente interior c·Σg* > 0.
+
+**Consequências (sob as hipóteses do Corolário 2.2, c = 0, γ = 2):**
 - **Caso Dirichlet:** F = −P_V + M, logo o NESS maximiza a potência líquida P_V − M, e nesse máximo P_V − M = P_V/2: eficiência 1/2, o resultado de Odum–Pinkerton e o teorema de máxima transferência de potência (Jacobi) emergindo como identidade exata, sem hipótese sobre a topologia.
 - **Caso Neumann:** F = P_N + M, logo o NESS minimiza dissipação + manutenção (Thomson–Prigogine).
 - A impedância g_s interpola os dois regimes com a mesma lei de adaptação.
+
+**Equilíbrios de fronteira.** Se alguma aresta tem g*_e = 0, não é lícito dividir a condição de equilíbrio por g*_e. Nesse caso a identidade local vale apenas no suporte ativo E_+(g*) = {e : g*_e > 0}; a identidade somada D(g*) = c·Σ_{e∈E_+} g*_e + k·Σ_{e∈E_+}(g*_e)^γ permanece válida (arestas inativas contribuem zero dos dois lados). O Teorema 2 não deve ser citado para equilíbrios podados sem explicitar o suporte ativo.
+
+**O que o Teorema 2 não afirma:** não prova existência, unicidade ou estabilidade do equilíbrio; a regra do meio não é válida para γ e c arbitrários; a identidade é estacionária (não vale em transientes); e não transforma o princípio da potência máxima em lei termodinâmica universal, nem identifica produção de entropia sem unidades e temperatura explicitadas.
 
 ### Teorema 3 (Hodge–Morse)
 
@@ -145,8 +169,8 @@ O espectro de (2Π̃ + (γ − 1)I) é exatamente:
 No limite Neumann (ν = 1) há n − 1 autovalores γ + 1; no limite Dirichlet (ν = 0) há β₁ + 1 autovalores γ − 1.
 
 **Corolários:**
-- Para γ > 1, todo estacionário interior é estável (todos os autovalores positivos).
-- Para γ < 1, todo estacionário interior de um grafo com ciclos tem índice de Morse ≥ β₁ ≥ 1; estados estáveis exigem arestas podadas (as arestas extinguem em tempo finito, pois ġ ≈ −k·g^γ). Isso explica, com limiar exato, a supressão de laços em redes de custo côncavo (redes de transporte biológico).
+- Para γ > 1, todo estacionário interior não degenerado é estável (todos os autovalores positivos).
+- Para −1 < γ < 1, todo estacionário interior não degenerado de um grafo conectado tem índice de Morse ind(H) = β₁ = m − n + 1 (modos de ciclo com autovalor γ − 1 < 0; modos de corte com γ + 1 > 0), desde que não haja modo adicional da fonte. Em γ = 1 os modos de ciclo têm autovalor nulo (o ponto não é de Morse), e para γ ≤ −1 os modos de corte também se tornam não positivos — esses limites estão fora do resultado. Isso explica, com limiar exato, a supressão de laços em redes de custo côncavo (redes de transporte biológico): estados estáveis com −1 < γ < 1 exigem arestas podadas (as arestas extinguem em tempo finito, pois ġ ≈ −k·g^γ).
 
 ### Teorema 4 (pontos críticos exatos)
 
@@ -188,7 +212,9 @@ O script anexo `otra_unified.py` (pasta `codigo/`) reproduz os teoremas com prec
 | Verificação | Resultado |
 |-------------|-----------|
 | Teo. 1: F(t) em 3 modos de fonte × 6 condições iniciais (7 nós, 12 arestas) | Maior aumento de F = 0; resíduo ≤ 1,7e-2 ao minimizador em T = 60 (convergência assintótica) |
-| Teo. 2: P_diss vs k·Σg² | Igualdade exata (identidade analítica); numericamente ≤ 6e-9 nos 3 modos (tolerância do otimizador) |
+| Teo. 2 (caso c=0, γ=2): P_diss vs k·Σg² | Igualdade exata (identidade analítica); numericamente ≤ 1,3e-8 nos 3 modos (tolerância do otimizador) |
+| Teo. 2 (geral): D = γ·C + (1−γ)·c·Σg em equilíbrios com c>0 e/ou γ≠2 | Resíduo ≤ 5,1e-11; |D − 2C| = 0,12–0,73 (a exigência D=2C falha fora de c=0, γ=2) |
+| Identidade de envelope ∂J/∂g = (Δφ)² nos 3 modos (diferenças finitas) | Erro ≤ 4,2e-10 |
 | Teo. 3: γ = 1,5, 6 nós, 9 arestas, β₁ = 4 | Autovalores γ−1 = 0,5 (×4) e γ+1 = 2,5 (×5), erro ~1e-9 |
 | Teo. 3: γ = 0,5, losango (β₁ = 1) | −0,5 e 1,5 (×3), conforme predito |
 | Teo. 3: Thevenin γ = 0,7, g_s·R = 0,19978 | −0,3; 1,36697 (predito 1,36697); 1,7 (×2); erro máx. 2,9e-9 |
@@ -215,7 +241,7 @@ Limitação: no esquema L1 explícito com passo h = 0,2 e α = 0,5, F não é mo
 
 ## 6. Conclusão e trabalhos futuros
 
-Unificamos Onsager, Prigogine e Odum num único funcional F(g) e numa única lei de adaptação, obtendo resultados exatos de convergência, estabilidade espectral, regra do meio e bifurcações. O trabalho fornece uma base matemática para prever o comportamento de redes adaptativas descentralizadas, com verificação numérica rigorosa.
+Unificamos Onsager, Prigogine e Odum num único funcional F(g) e numa única lei de adaptação, obtendo resultados exatos de convergência, estabilidade espectral, identidade estacionária entre dissipação e custo (com a regra do meio como caso c = 0, γ = 2) e bifurcações. O trabalho fornece uma base matemática para prever o comportamento de redes adaptativas descentralizadas, com verificação numérica rigorosa.
 
 Trabalhos futuros: prova da dobra em redes gerais, demonstração da monotonia do fluxo fracionário, versão estocástica, formalização em verificador de teoremas (Lean 4/Mathlib) e validação experimental em hardware (rede de microcontroladores ou dados ecológicos).
 

@@ -22,7 +22,7 @@ O funcional termodinâmico da rede é o co-conteúdo de Joule J(g), definido var
 
 J(g) = min_{ψ ∈ ℝ^n} { Σ_{e∈E} g_e (Δψ_e)² + g_s (E − uᵀψ)² }.
 
-Pelo teorema do envelope, o gradiente do co-conteúdo em relação às condutâncias satisfaz ∂J/∂g_e = (Δφ_e)².
+Pelo teorema do envelope, o gradiente do co-conteúdo em relação às condutâncias satisfaz ∂J/∂g_e = (Δφ_e)² (esta identidade é demonstrada separadamente para cada condição de contorno na §3.1).
 
 A lei não-linear unificada de adaptação para cada aresta e ∈ E é
 
@@ -87,7 +87,59 @@ onde inf_g V(g) é limitada inferiormente pois x − a·ln x ≥ a − a·ln a. 
 
 ---
 
-## 3. Prova do Teorema 3 (Decomposição Espectral de Hodge–Morse)
+## 3. Prova do Teorema 2 (identidade estacionária de potência e custo)
+
+### 3.1 Identidade de envelope por condição de contorno
+
+A identidade ∂J/∂g_e = (Δφ_e)² deve ser estabelecida **separadamente** para cada condição de contorno; os três casos diferem em sinal e domínio e não devem compartilhar uma fórmula sem demonstração específica.
+
+**Dirichlet (potencial imposto).** J_D(g) = min_ψ Σ_e g_e (Δψ_e)² = Σ_e g_e (Δφ_e)² é o ínfimo de funções afins em g (logo côncava em ℝ^m_{++}). O minimizador em ψ é único (Laplaciano não singular após fixar os terminais), e o teorema do envelope dá ∂J_D/∂g_e = (Δφ_e)² ≥ 0.
+
+**Neumann/Thomson (corrente imposta).** A dissipação reduzida é D_N(g) = bᵀ L(g)^† b = min_{Bq=b} Σ_e q_e²/g_e. Para g fixo, o integrando é estritamente convexo em q sobre o subespaço afim {Bq = b} (grafo conexo), com minimizador único q = g·Δφ. Pelo teorema do envelope, ∂D_N/∂g_e = −q_e²/g_e² = −(Δφ_e)² ≤ 0. O co-conteúdo J_N := −P_N = −D_N é, portanto, côncavo e satisfaz ∂J_N/∂g_e = +(Δφ_e)², com o **sinal oposto** ao da dissipação (D_N é convexa; o co-conteúdo restaura a forma comum de F). Domínio: ℝ^m_{++}.
+
+**Thévenin (fonte com impedância interna).** J_Th(g) = min_ψ { Σ_e g_e (Δψ_e)² + g_s (E − uᵀψ)² } é o ínfimo de funções afins em g (o termo da fonte independe de g), logo côncava, com ∂J_Th/∂g_e = (Δφ_e)² no sistema aumentado (a aresta/elemento da fonte participa da avaliação).
+
+Em todos os casos, F(g) = −J(g) + C_γ(g) satisfaz ∂F/∂g_e = −(Δφ_e)² + c + k·g_e^(γ−1), exatamente o parêntese da lei de adaptação τ·ġ_e = g_e·[(Δφ_e)² − c − k·g_e^(γ−1)].
+
+### 3.2 Teorema
+
+**Teorema (identidade estacionária de potência e custo).** Seja g* ∈ ℝ^m_{++} um equilíbrio interior da dinâmica OTRA-γ, com τ > 0, k > 0, c ≥ 0, γ ≠ 0 e solução elétrica bem definida. Então, aresta a aresta,
+
+(Δφ*_e)² = c + k (g*_e)^(γ−1),
+
+e, somando sobre E,
+
+D(g*) := Σ_e g*_e (Δφ*_e)² = c Σ_e g*_e + k Σ_e (g*_e)^γ = γ C_γ(g*) + (1−γ) c Σ_e g*_e,
+
+com C_γ(g) = c Σ_e g_e + (k/γ) Σ_e g_e^γ.
+
+### 3.3 Prova
+
+Como g* é interior, g*_e > 0 para toda aresta. A condição de equilíbrio é
+
+0 = g*_e [ (Δφ*_e)² − c − k (g*_e)^(γ−1) ],
+
+donde, dividindo por g*_e > 0, obtém-se a identidade local (Δφ*_e)² = c + k (g*_e)^(γ−1). Multiplicando por g*_e e somando sobre E,
+
+Σ_e g*_e (Δφ*_e)² = c Σ_e g*_e + k Σ_e (g*_e)^γ =: D(g*).
+
+Por outro lado, γ C_γ(g*) = γ c Σ_e g*_e + k Σ_e (g*_e)^γ. Subtraindo (γ − 1) c Σ_e g*_e,
+
+D(g*) = γ C_γ(g*) + (1 − γ) c Σ_e g*_e. ∎
+
+### 3.4 Corolários
+
+- **(2.1) c = 0:** D(g*) = γ C_γ(g*) (a razão dissipação/custo é γ).
+- **(2.2) c = 0 e γ = 2 (regra do meio de Odum–Pinkerton):** D(g*) = k Σ_e (g*_e)² = 2 C_2(g*). Com M = (k/2) Σ (g*_e)², tem-se C_2(g*) = D(g*)/2.
+- **(2.3) γ = 2 e c > 0:** D(g*) = 2 C_2(g*) − c Σ_e g*_e. A regra D = 2M não vale, pois em equilíbrio estritamente interior c Σ g*_e > 0.
+
+### 3.5 Equilíbrios de fronteira
+
+Se alguma aresta tem g*_e = 0, não é lícito dividir a condição de equilíbrio por g*_e: a identidade local vale apenas no suporte ativo E_+(g*) = {e : g*_e > 0}. A identidade somada permanece válida, pois as arestas inativas contribuem zero dos dois lados: D(g*) = c Σ_{e∈E_+} g*_e + k Σ_{e∈E_+} (g*_e)^γ. A caracterização variacional na fronteira exige condições de complementaridade, e o teorema não deve ser citado para equilíbrios podados sem explicitar o suporte ativo.
+
+---
+
+## 4. Prova do Teorema 3 (Decomposição Espectral de Hodge–Morse)
 
 **Teorema (Hodge–Morse Spectral Theorem).**  
 Seja g* um ponto estacionário interior da equação de adaptação com custo de manutenção c = 0. A matriz Hessiana do funcional F em g* satisfaz a fatoração exata
@@ -138,15 +190,17 @@ Definindo w = G^(1/2) · Bᵀ · L⁺ · u, tem-se |w|² = uᵀL⁺u = R e Πw =
 
 ---
 
-## 4. Interpretação dos autovalores e índice de Morse
+## 5. Interpretação dos autovalores e índice de Morse
 
 A linearização da dinâmica é −G · Hess F / τ, com a mesma inércia que Hess F (Lei de Sylvester). Logo o número de direções instáveis é o índice de Morse.
 
 - **γ > 1:** todos os autovalores de ciclo (γ − 1) são estritamente positivos. O grafo é estável e conectado.
-- **γ < 1:** surgem exatamente β₁ = m − n + 1 autovalores negativos (modos de ciclo). O índice de Morse é β₁. Isso prova analiticamente que qualquer rede com ciclos decai para uma árvore geradora (poda total de laços) em tempo finito.
+- **−1 < γ < 1:** surgem exatamente β₁ = m − n + 1 autovalores negativos (modos de ciclo), e os modos de corte (γ + 1 > 0) permanecem positivos; o índice de Morse é ind(H) = β₁ (equilíbrio interior, grafo conectado, sem modo adicional da fonte). Isso prova analiticamente que qualquer rede com ciclos decai para uma árvore geradora (poda total de laços) em tempo finito.
+- **γ = 1:** os modos de ciclo têm autovalor nulo — o ponto crítico não é de Morse (degenerescência).
+- **γ ≤ −1:** os modos de corte (γ + 1 ≤ 0) também se tornam não positivos, e o índice de Morse β₁ não é mais garantido; esse limite está fora do resultado.
 
 ---
 
-## 5. Observações sobre formalização
+## 6. Observações sobre formalização
 
 As demonstrações acima estão prontas para formalização em um verificador de teoremas (candidato natural: Lean 4 / Mathlib), especialmente o Teorema 1 (convexidade, coercividade, entropia relativa e lema de Barbalat). A revisão independente e a formalização ainda estão pendentes.

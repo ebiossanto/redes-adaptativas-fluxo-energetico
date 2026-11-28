@@ -15,7 +15,9 @@ Funcional de Lyapunov:
 
 Testes implementados (Teoremas 1-4, Proposicao 6):
   A   Teorema 1 (Lyapunov / convergencia global)        -> fig1_lyapunov.png
-  T2  Teorema 2 (regua do meio: dissipacao = 2M)        -> (sem fig)
+  T2  Teorema 2, caso c=0 gamma=2 (regua do meio D=2M)  -> (sem fig)
+  T2G Teorema 2, identidade geral D = gamma*C + (1-gamma)*c*Sigma g
+      (casos c>0 e/ou gamma!=2; verifica que D = 2C FALHA fora de c=0, gamma=2)
   B   Teorema 3 (Hodge-Morse / espectro do Hessiano)    -> (sem fig)
   pitch  Teorema 4(a) (pitchfork em gamma=1)            -> fig2_pitchfork.png
   chain  Teorema 4(d) (transcritica em cadeia)          -> fig3_chain.png
@@ -23,7 +25,7 @@ Testes implementados (Teoremas 1-4, Proposicao 6):
   frac   Proposicao 6 (memoria fracionaria de Caputo)   -> fig5_fractional.png
 
 Uso:
-    python otra_unified.py                 # roda todos os testes (A, B, pitch, chain, fold, frac)
+    python otra_unified.py                 # roda todos os testes (A, T2, T2G, B, pitch, chain, fold, C, frac)
     python otra_unified.py A B fold        # roda somente os testes indicados
 
 Dependencias: numpy, scipy, matplotlib.
@@ -51,7 +53,17 @@ RESFILE = ROOT / "codigo" / "results.json"
 FIGDIR.mkdir(parents=True, exist_ok=True)
 
 FIG = str(FIGDIR) + "/"
+
+# Resultados acumulados: carrega o que ja existe para que uma execucao parcial
+# (ex.: python otra_unified.py T2 durante os testes) nao apague as demais chaves
+# mantendo results.json coerente (requisito P0 da revisao do Teorema 2).
 RES = {}
+if RESFILE.exists():
+    try:
+        with open(RESFILE, "r", encoding="utf-8") as f:
+            RES = json.load(f)
+    except (json.JSONDecodeError, OSError):
+        RES = {}
 
 # ----------------------------------------------------------------- rede
 class Net:
@@ -221,10 +233,31 @@ def test_theorem_A():
     RES["theorem_A"] = out
 
 
-# ----------------------------------------------------------------- T2 Teorema 2 (regua do meio / dissipacao = 2 manutencao)
-def test_theorem_2():
-    """Teorema 2: no NESS (gamma=2, c=0) a identidade Sigma g (dphi)^2 = k Sigma g^2 = 2M
-    vale ponto a ponto (e e a propria condicao de estacionaridade grad F = 0), nos 3 modos de fonte."""
+# ----------------------------------------------------------------- T2 Teorema 2, caso c=0 gamma=2 (regua do meio)
+def _envelope_err_fd(net, g, h=1e-6):
+    """max_e |dJ/dg_e - (dphi_e)^2| por diferencas finitas centrais.
+
+    Verifica numericamente a identidade de envelope POR CONDICAO DE CONTORNO:
+    para os tres modos o co-conteudo J implementado satisfaz dJ/dg_e = +(dphi_e)^2
+    (em Neumann, J = -P_N = -D_N, e a derivada de D_N e -(dphi_e)^2; o sinal
+    troca exatamente ao passar para o co-conteudo)."""
+    d = net.dphi(g)
+    err = 0.0
+    for e in range(len(g)):
+        gp, gm = g.copy(), g.copy()
+        gp[e] += h
+        gm[e] -= h
+        err = max(err, abs((net.J(gp) - net.J(gm)) / (2 * h) - d[e] ** 2))
+    return float(err)
+
+
+def test_theorem_2_c0_g2():
+    """Teorema 2 — CASO ESPECIAL c=0, gamma=2 (regra do meio de Odum-Pinkerton).
+
+    No NESS interior com c=0 e gamma=2 vale Sigma g (dphi)^2 = k Sigma g^2 = 2M,
+    ponto a ponto (e e a propria condicao de estacionaridade grad F = 0), nos 3
+    modos de fonte. Para c>0 ou gamma!=2 esta igualdade NAO vale: ver
+    test_theorem_2_general (a exigencia D = 2C la falha deliberadamente)."""
     out = {}
     for mode, kw in [("neumann", dict(I=1.0)), ("dirichlet", dict(E=1.0)), ("thevenin", dict(E=1.0, gs=2.0))]:
         n, m = 5, 7
@@ -234,9 +267,43 @@ def test_theorem_2():
         P = float(np.sum(g * net.dphi(g) ** 2))   # dissipacao no NESS
         M2 = float(net.k * np.sum(g ** 2))        # 2M, com M = (k/2) Sigma g^2 (custo de manutencao)
         out[mode] = dict(P_diss=P, k_sum_g2=M2, abs_err=abs(P - M2),
-                         grad_inf=float(np.max(np.abs(net.gradF(g)))))
+                         grad_inf=float(np.max(np.abs(net.gradF(g)))),
+                         envelope_err=_envelope_err_fd(net, g))
     RES["theorem_2"] = out
-    print("test_theorem_2 ok")
+    print("test_theorem_2_c0_g2 ok")
+
+
+# ----------------------------------------------------------------- T2G Teorema 2, identidade geral (c>0 e/ou gamma!=2)
+def test_theorem_2_general():
+    """Teorema 2 — identidade estacionaria GERAL D = gamma*C + (1-gamma)*c*Sigma g.
+
+    Verificada em equilibrios com c>0 e/ou gamma!=2 (o caso c=0, gamma=2 esta em
+    test_theorem_2_c0_g2). Exigir D = 2C fora desse caso FALHA deliberadamente:
+    abs_D_minus_2C deve ser claramente nao-nulo. O terceiro caso e de fronteira
+    (poda parcial): a identidade local vale apenas no suporte ativo E_+, mas a
+    identidade somada permanece valida."""
+    edges = [(0, 1), (1, 2), (2, 3), (3, 4), (0, 2), (1, 3), (2, 4)]
+    cases = [
+        ("dirichlet_c0_g3",  dict(mode="dirichlet", E=1.0), 0.0, 3.0),  # interior, gamma != 2
+        ("dirichlet_c01_g2", dict(mode="dirichlet", E=3.0), 0.1, 2.0),  # interior, c > 0
+        ("neumann_c03_g2",   dict(mode="neumann", I=1.0),   0.3, 2.0),  # fronteira (poda parcial)
+    ]
+    out = {}
+    for name, kw, c, gam in cases:
+        net = Net(5, edges, 0, 4, k=1.0, gamma=gam, c=c, **kw)
+        g = net.minimizer(np.ones(len(edges)))
+        d = net.dphi(g)
+        D = float(np.sum(g * d ** 2))
+        Sg = float(g.sum())
+        C = c * Sg + (net.k / gam) * float(np.sum(g ** gam))
+        active = g > 1e-8
+        out[name] = dict(c=c, gamma=gam, min_g=float(g.min()), n_active=int(active.sum()),
+                         grad_active_inf=float(np.max(np.abs(net.gradF(g)[active]))) if active.any() else 0.0,
+                         D=D, C=C,
+                         resid_general=abs(D - (gam * C + (1 - gam) * c * Sg)),
+                         abs_D_minus_2C=abs(D - 2 * C))
+    RES["theorem_2_general"] = out
+    print("test_theorem_2_general ok")
 
 
 # ----------------------------------------------------------------- T3 Teorema B (Hodge-Morse / espectro do Hessiano)
@@ -436,8 +503,9 @@ def test_theorem_C():
 
 
 if __name__ == "__main__":
-    which = sys.argv[1:] or ["A", "T2", "B", "pitch", "chain", "fold", "C", "frac"]
-    fn = dict(A=test_theorem_A, T2=test_theorem_2, B=test_theorem_B, pitch=test_pitchfork,
+    which = sys.argv[1:] or ["A", "T2", "T2G", "B", "pitch", "chain", "fold", "C", "frac"]
+    fn = dict(A=test_theorem_A, T2=test_theorem_2_c0_g2, T2G=test_theorem_2_general,
+              B=test_theorem_B, pitch=test_pitchfork,
               chain=test_chain_transcritical, fold=test_fold, frac=test_fractional, C=test_theorem_C)
     for w in which:
         fn[w]()

@@ -28,8 +28,8 @@ F(g) = −J(g) + c·Σg + (k/γ)·Σg^γ
 onde J é o co-conteúdo de Joule. A partir daí, **três tradições clássicas** — termodinâmica de processos irreversíveis (Onsager), estruturas dissipativas (Prigogine) e princípio da potência máxima (Odum) — são mostradas sendo **faces de um mesmo problema**:
 
 1. **Teorema 1** — para γ > 1, F é estritamente convexa e *toda* condição inicial positiva converge ao único NESS (atrator global único; Lyapunov estrita).
-2. **Teorema 2** — no NESS, a "regra do meio" de Odum–Pinkerton é **identidade exata**: dissipação = 2 × custo de manutenção. Com potencial imposto, o NESS maximiza potência líquida (Odum/Jacobi); com corrente imposta, minimiza dissipação (Thomson/Prigogine).
-3. **Teorema 3** — o Hessiano em qualquer estacionário interior é congruente a `2Π̃ + (γ−1)I`, com Π̃ o projetor de Hodge (corte ⊕ ciclo); o **índice de Morse = β₁ = m − n + 1** (número de ciclos) quando γ < 1, com limiar exato em γ_c = 1.
+2. **Teorema 2** — no NESS vale a **identidade estacionária geral** D = γ·C_γ + (1−γ)·c·Σg entre dissipação e custo. A "regra do meio" de Odum–Pinkerton (D = 2M) é **caso especial exato apenas para c = 0 e γ = 2**; para c > 0 vale D = 2M − c·Σg. Com potencial imposto, o NESS maximiza potência líquida (Odum/Jacobi); com corrente imposta, minimiza dissipação + manutenção (Thomson/Prigogine).
+3. **Teorema 3** — o Hessiano em qualquer estacionário interior é congruente a `2Π̃ + (γ−1)I`, com Π̃ o projetor de Hodge (corte ⊕ ciclo); o **índice de Morse = β₁ = m − n + 1** (número de ciclos) quando −1 < γ < 1, com limiar exato em γ_c = 1 (γ = 1 degenerado; γ ≤ −1 sem garantia de índice).
 4. **Teorema 4** — pontos críticos exatos: γ_c = 1 (laços); γ_c = (g_s·R−1)/(g_s·R+1) (modo de escala); **dobra** em E_c = (2√k/(1+γ))·[g_s(1−γ)/(1+γ)]^((γ−1)/2); **transcrítica** em V_c = N·√c.
 5. **Proposições 5–6** — seta do tempo (Ḟ ≤ 0, sem órbitas periódicas) e **memória fracionária de Caputo** (relaxação em lei de potência t^(−α)).
 
@@ -93,8 +93,8 @@ O script `codigo/otra_unified.py` reproduz a tabela de verificação do artigo. 
 ## 5. Pontos fortes (para a revisão valorizar)
 
 1. **Unificação teórica original** — Onsager + Prigogine + Odum num único funcional F e numa única lei, com MPP e produção mínima como faces dualistas interpoladas pela impedância da fonte.
-2. **Resultados exatos, não apenas heurísticos** — convergência global, identidade da regra do meio, espectro exato via Hodge, pontos críticos fechados.
-3. **Verificação numérica rigorosa e agora rastreável** — 9/9 linhas da tabela do artigo reproduzidas, com relatório linha a linha.
+2. **Resultados exatos, não apenas heurísticos** — convergência global, identidade estacionária entre dissipação e custo (regra do meio no caso c = 0, γ = 2), espectro exato via Hodge, pontos críticos fechados.
+3. **Verificação numérica rigorosa e agora rastreável** — 11/11 linhas da tabela do artigo reproduzidas, com relatório linha a linha.
 4. **Correção de equívocos comuns** — "bifurcação de Prigogine" no rascunho inicial; interpretação de Prigogine; papel real de γ, c e g_s nas bifurcações.
 5. **Ponte para hardware** — R* mapeável em RTL sem divisão (comparador de magnitude); testbench existente.
 6. **Honestidade documentada** — `docs/analise-trabalho.md` lista explicitamente o que *não* está provado.

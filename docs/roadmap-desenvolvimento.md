@@ -8,15 +8,16 @@ Este documento organiza as ideias de desenvolvimento do trabalho em fases, do cu
 
 **Objetivo:** deixar o código reproduzível e os resultados verificáveis por terceiros.
 
-> **Status (2026-11-28):** F0-1 ✅ (artefatos removidos; `test_fractional` alinhado à config. losango/Neumann do artigo) · F0-2 ✅ (`docs/relatorio-reproducao.md` — 9/9 linhas da tabela do artigo reproduzidas) · F0-3 ✅ (`referencias.bib` verificado contra fontes primárias) · F0-4 ✅ (8 testes pytest, incluindo `test_theorem_2.py` novo) · F0-5 ✅ (figuras PNG/SVG).
+> **Status (2026-11-28):** F0-1 ✅ (artefatos removidos; `test_fractional` alinhado à config. losango/Neumann do artigo) · F0-2 ✅ (`docs/relatorio-reproducao.md` — 11/11 linhas da tabela do artigo reproduzidas) · F0-3 ✅ (`referencias.bib` verificado contra fontes primárias) · F0-4 ✅ (9 testes pytest, incluindo `test_theorem_2.py` novo) · F0-5 ✅ (figuras PNG/SVG) · F0-6 ✅ (correções P0 da revisão do Teorema 2: enunciado geral + corolários, separação J_D/D_N/Thévenin, índice de Morse −1<γ<1).
 
 | ID | Atividade | Entrega | Prioridade | Status |
 |----|-----------|---------|------------|--------|
 | F0-1 | Limpar e comentar `otra_unified.py`; garantir execução sem dependências externas pesadas | Script rodando sozinho, saída em `results.json` | Alta | ✅ |
 | F0-2 | Reproduzir todos os números da Tabela de Verificação (Teoremas 1–4, Prop. 6) | Relatório de reprodução (Markdown) | Alta | ✅ `docs/relatorio-reproducao.md` |
 | F0-3 | Conferir e corrigir referências bibliográficas (volumes, páginas, anos) | `referencias.bib` revisado | Alta | ✅ 18 refs verificadas |
-| F0-4 | Adicionar testes automatizados (pytest) para os teoremas numéricos | Suite de testes com assert ~1e-9 | Média | ✅ 8 testes |
+| F0-4 | Adicionar testes automatizados (pytest) para os teoremas numéricos | Suite de testes com assert ~1e-9 | Média | ✅ 9 testes |
 | F0-5 | Gerar figuras vetoriais (Figs. 1–5) a partir do script | Pasta `papers/01-paper-principal/figuras/` | Média | ✅ |
+| F0-6 | Aplicar correções P0 do documento de revisão do Teorema 2 (identidade geral, caso c=0 γ=2, separação de condições de contorno, faixa do índice de Morse) | Artigo, provas, testes e `results.json` coerentes | Alta | ✅ `docs/relatorio-reproducao.md` §3.10 |
 
 ---
 

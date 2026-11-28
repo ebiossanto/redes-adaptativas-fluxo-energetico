@@ -27,8 +27,8 @@ Há ainda dois repositórios paralelos no ambiente de origem que contextualizam 
 
 2. **Resultados exatos, não apenas heurísticos.** Ao contrário de muitos modelos adaptativos que dependem de simulações cegas, este trabalho fornece:
    - Teorema 1: convergência global para minimizador único (γ > 1).
-   - Teorema 2: identidade exata dissipação = 2 × manutenção (regra do meio).
-   - Teorema 3: espectro exato do Hessiano via Hodge, com índice de Morse = β₁ (ciclos).
+   - Teorema 2: identidade estacionária D = γ·C + (1−γ)·c·Σg; a regra do meio D = 2M vale apenas para c = 0, γ = 2 (Corolário 2.2).
+   - Teorema 3: espectro exato do Hessiano via Hodge, com índice de Morse = β₁ (ciclos) para −1 < γ < 1.
    - Teorema 4: pontos críticos exatos (γ_c = 1, modo de escala, dobra E_c, transcrítica V_c).
 
 3. **Verificação numérica rigorosa.** O script anexo `otra_unified.py` verifica todos os teoremas com erro ≤ 3e-9 nos espectros, em múltiplos modos de fonte (Thevenin, Dirichlet, Neumann) e condições iniciais.
