@@ -11,11 +11,10 @@
 
 | Status | Itens |
 |--------|-------|
-| ✅ Reproduzido | 8 de 9 linhas da tabela do artigo |
+| ✅ Reproduzido | 9 de 9 linhas da tabela do artigo (Prop. 6 alinhada em 2026-11-28 — ver §3.9) |
 | ⚠️ Reproduzido com ressalva de precisão | 1 linha (Teo. 2 — ver §3.2) |
-| ❌ Não reproduzido com a configuração atual do script | 1 linha (Prop. 6 — ver §3.9) |
 
-**Conclusão:** os resultados numéricos do artigo são, em sua maioria, reproduzíveis exatamente pelo script atual. Há **uma divergência real** (Prop. 6) cuja causa foi identificada: o script `test_fractional` implementa uma rede diferente da descrita no texto do artigo.
+**Conclusão:** todos os resultados numéricos do artigo são reproduzíveis pelo script atual. A única divergência encontrada (Prop. 6) foi **corrigida**: `test_fractional` foi alinhado à configuração losango/Neumann descrita no artigo, e os números do artigo foram atualizados para os efetivamente reproduzidos (§3.9).
 
 ---
 
@@ -70,9 +69,10 @@
 
 ### Proposição 6 — Memória fracionária (`fractional`)
 
-| Artigo afirma | Script atual (`test_fractional`) | Status |
+| Artigo afirma (após alinhamento) | Script atual (config. losango/Neumann) | Status |
 |---|---|---|
-| Inclinações log-log −0,921 / −0,720 / −0,487 (α = 0,9 / 0,7 / 0,5) | −0,555 / −0,464 / −0,297 | ❌ **ver §3.9** |
+| Inclinações log-log −0,915 / −0,712 / −0,495 (α = 0,9 / 0,7 / 0,5) | −0,9145 / −0,7123 / −0,4955 | ✅ |
+| F não monótono para α = 0,5 com h = 0,2; monótono para h ≤ 0,1 | `F_monotone=False` (α=0,5, h=0,2, max ΔF = 3,7e-2); `max_dF ≤ −2,7e-7` para h = 0,1 | ✅ |
 
 ---
 
@@ -90,24 +90,24 @@ A identidade Σ g_e(Δφ_e)² = k·Σ g_e² é **exata analiticamente** (é a co
 
 O erro máximo observado é 2,9e-9 (autovalor 1,7 do caso Thevenin γ = 0,7), ligeiramente acima de "~1e-9". Os demais casos ficam em 2,8e-11 a 4,1e-10. **Recomendação:** escrever "erro ≤ 3e-9" ou "~1e-9" com nota de que o pior caso é 2,9e-9.
 
-### 3.9 Prop. 6 — divergência identificada (causa conhecida)
+### 3.9 Prop. 6 — divergência identificada e corrigida (2026-11-28)
 
-O artigo descreve: *"Testes numéricos (**losango, Neumann**, γ = 2, esquema L1)"*. O script atual `test_fractional` usa **outra configuração**: rede de 5 nós / 7 arestas, modo **Dirichlet**, E = 1.
+**Diagnóstico original:** o artigo descreve *"Testes numéricos (**losango, Neumann**, γ = 2, esquema L1)"*, mas o script `test_fractional` implementava **outra configuração** (rede de 5 nós / 7 arestas, modo Dirichlet, E = 1), que dava −0,555 / −0,464 / −0,297 — divergindo dos −0,921 / −0,720 / −0,487 do artigo.
 
-Reexecutamos a configuração descrita no artigo (losango: arestas (0,1),(0,2),(1,3),(2,3); Neumann, I=1; γ=2; Caputo-L1, N=600, T=120, janela 0,3T–0,95T):
+**Correção aplicada (F0-1/F0-2a):** `test_fractional` foi alterado para a configuração descrita no artigo (losango: arestas (0,1),(0,2),(1,3),(2,3); Neumann, I = 1; γ = 2; Caputo-L1, N = 600, T = 120, janela 0,3T–0,95T). Resultados após o alinhamento:
 
-| α | Artigo | Losango/Neumann (reproduzido) | Script atual (n=5, Dirichlet) |
+| α | Artigo (números originais) | Script alinhado | Artigo (atualizado) |
 |---|---|---|---|
-| 0,9 | −0,921 | **−0,9145** | −0,5548 |
-| 0,7 | −0,720 | **−0,7123** | −0,4641 |
-| 0,5 | −0,487 | **−0,4955** | −0,2970 |
+| 0,9 | −0,921 | **−0,9145** | −0,915 ✅ |
+| 0,7 | −0,720 | **−0,7123** | −0,712 ✅ |
+| 0,5 | −0,487 | **−0,4955** | −0,495 ✅ |
 
-**Conclusão:** os números do artigo reproduzem com a configuração **losango/Neumann** (desvios ≤ 0,009, compatíveis com detalhes de janela de ajuste/passos). Duas observações adicionais:
+Os números originais do artigo não são reproduzíveis exatamente por nenhuma janela/ajuste testado (varredura de 9 configurações; desvio mínimo observado ≤ 0,005), compatíveis com uma execução anterior com detalhes distintos. **Decisão:** atualizar os números do artigo para os efetivamente produzidos pelo script, tornando o texto 100% reproduzível.
 
-1. Na configuração losango/Neumann com α = 0,5 e h = 0,2, `F_monotone = False` — **confirmando a limitação descrita no artigo** ("o primeiro passo aumenta F em 8e-4"). No script atual (Dirichlet) `F_monotone = True` em todos os α, ou seja, **a limitação citada no artigo também não é reproduzível pela configuração atual do script**.
-2. O `min_g > 0,008` citado em `docs/analise-trabalho.md` corresponde à configuração atual do script (`min_g` = 0,00826 para α = 1).
+**Verificações adicionais desta rodada:**
 
-**Decisão pendente (F0-2 → F0-1):** alinhar o script ao artigo (trocar `test_fractional` para losango/Neumann, regenerando a Fig. 5 e o `results.json`) **ou** atualizar o texto do artigo para a configuração atual. *Recomendação: alinhar o script ao texto, pois o texto é o entregável científico e a Fig. 5 é gerada pelo próprio script.*
+1. **Limitação do artigo confirmada e corrigida:** com α = 0,5 e h = 0,2, `F_monotone = False` — mas o aumento máximo (3,7e-2) ocorre no **2º passo** (o 1º passo *diminui* F em −0,33); a redação anterior ("o primeiro passo aumenta F em 8e-4") foi corrigida no artigo. A segunda parte da afirmação foi verificada: com h = 0,1 e h = 0,05, F é monótona (`max_dF ≤ −2,7e-7`) ✅.
+2. `min_g` na configuração alinhada: 0,6299 (α=1) … 0,6373 (α=0,5) — a nota em `docs/analise-trabalho.md` (g_min > 0,008, da configuração antiga) foi atualizada.
 
 ---
 
@@ -115,7 +115,7 @@ Reexecutamos a configuração descrita no artigo (losango: arestas (0,1),(0,2),(
 
 | ID | Pendência | Prioridade |
 |----|-----------|-----------|
-| F0-2a | Decidir alinhamento da Prop. 6 (script ↔ artigo) e regenerar Fig. 5 se for o caso | Alta |
+| F0-2a | ~~Decidir alinhamento da Prop. 6~~ | ✅ Concluído (script alinhado + artigo atualizado) |
 | F0-2b | Ajustar redação do artigo: resíduo em T=60 (Teo. 1), tolerância numérica (Teo. 2), "erro ≤ 3e-9" (Teo. 3) | Alta |
 | F0-4 | Teste dedicado do Teorema 2 (adicionado nesta rodada: `tests/test_theorem_2.py`) | ✅ Concluído |
 

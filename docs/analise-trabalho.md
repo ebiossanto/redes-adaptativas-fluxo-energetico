@@ -48,7 +48,7 @@ O trabalho é honesto ao listar o que ainda não está provado:
 | Item | Status | Comentário |
 |------|--------|------------|
 | Dobra (saddle-node) em redes gerais (n > 2) | Aberto | Só provado para canal único e reduções simétricas |
-| Fluxo fracionário não linear: Lyapunov, positividade (g > 0) | Aberto | Observado numericamente (g_min > 0,008) |
+| Fluxo fracionário não linear: Lyapunov, positividade (g > 0) | Aberto | Observado numericamente (g_min ≥ 0,629 na config. losango/Neumann; ≥ 0,008 na config. antiga) |
 | Acoplamento de Casimir (Ω ≠ 0): convergência, bifurcação de Hopf | Aberto | Critério de Matignon desloca limiar de Hopf |
 | Versão estocástica (ruído multiplicativo) | Aberto | Seleção de ramos para γ < 1 |
 | Validação experimental em hardware | Não realizada | Rede de microcontroladores ou dados ecológicos |

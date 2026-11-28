@@ -177,7 +177,7 @@ Substituindo τ·ġ por τ^α · D^α_t g (0 < α < 1), perto de g* cada modo sa
 
 ε_i(t) = E_α(−λ_i·t^α/τ^α) · ε_i(0),
 
-e E_α(−x) ~ 1/(x·Γ(1−α)) para x → ∞. Logo ||g − g*|| ~ t^(−α): **relaxação em lei de potência**, com tempo de relaxação divergente (envelhecimento). Testes numéricos (losango, Neumann, γ = 2, esquema L1) deram inclinações log-log −0,921, −0,720 e −0,487 para α = 0,9, 0,7, 0,5.
+e E_α(−x) ~ 1/(x·Γ(1−α)) para x → ∞. Logo ||g − g*|| ~ t^(−α): **relaxação em lei de potência**, com tempo de relaxação divergente (envelhecimento). Testes numéricos (losango, Neumann, γ = 2, esquema L1) deram inclinações log-log −0,915, −0,712 e −0,495 para α = 0,9, 0,7, 0,5 (reproduzíveis com `python otra_unified.py frac`).
 
 ---
 
@@ -195,9 +195,9 @@ O script anexo `otra_unified.py` (pasta `codigo/`) reproduz os teoremas com prec
 | Teo. 4(a): garfo | Assimetria 1 / 0,01 / 0 para γ<1 / =1 / >1 |
 | Teo. 4(c): dobra | E_c = 1,7548; bacias de atração conforme previsto |
 | Teo. 4(d): transcrítica | Erro ≤ 1,2e-4, V_c = N√c |
-| Prop. 6 | Inclinações −0,921 / −0,720 / −0,487 |
+| Prop. 6 | Inclinações −0,915 / −0,712 / −0,495 |
 
-Limitação: no esquema L1 explícito com passo h = 0,2–0,3 e α = 0,5, o primeiro passo aumenta F em 8e-4 (artefato de discretização); com h ≤ 0,1, F é monótona. A monotonia contínua do fluxo fracionário não está provada neste trabalho.
+Limitação: no esquema L1 explícito com passo h = 0,2 e α = 0,5, F não é monótona: o aumento máximo é 3,7e-2 (ocorre no 2º passo; o 1º passo diminui F) — artefato de discretização; com h ≤ 0,1, F é monótona (verificado: max ΔF ≤ −2,7e-7). A monotonia contínua do fluxo fracionário não está provada neste trabalho.
 
 ---
 

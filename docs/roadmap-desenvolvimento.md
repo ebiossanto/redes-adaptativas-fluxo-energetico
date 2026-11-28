@@ -8,11 +8,11 @@ Este documento organiza as ideias de desenvolvimento do trabalho em fases, do cu
 
 **Objetivo:** deixar o código reproduzível e os resultados verificáveis por terceiros.
 
-> **Status (2026-11-28):** F0-2 ✅ (`docs/relatorio-reproducao.md` — 8/9 linhas da tabela do artigo reproduzidas; divergência da Prop. 6 documentada em §3.9) · F0-3 ✅ (`referencias.bib` verificado contra fontes primárias) · F0-4 ✅ (8 testes pytest, incluindo `test_theorem_2.py` novo) · F0-5 ✅ (figuras PNG/SVG) · F0-1 ⏳ parcial (artefatos removidos; `test_fractional` ainda diverge do artigo — ver F0-2a).
+> **Status (2026-11-28):** F0-1 ✅ (artefatos removidos; `test_fractional` alinhado à config. losango/Neumann do artigo) · F0-2 ✅ (`docs/relatorio-reproducao.md` — 9/9 linhas da tabela do artigo reproduzidas) · F0-3 ✅ (`referencias.bib` verificado contra fontes primárias) · F0-4 ✅ (8 testes pytest, incluindo `test_theorem_2.py` novo) · F0-5 ✅ (figuras PNG/SVG).
 
 | ID | Atividade | Entrega | Prioridade | Status |
 |----|-----------|---------|------------|--------|
-| F0-1 | Limpar e comentar `otra_unified.py`; garantir execução sem dependências externas pesadas | Script rodando sozinho, saída em `results.json` | Alta | ⏳ parcial |
+| F0-1 | Limpar e comentar `otra_unified.py`; garantir execução sem dependências externas pesadas | Script rodando sozinho, saída em `results.json` | Alta | ✅ |
 | F0-2 | Reproduzir todos os números da Tabela de Verificação (Teoremas 1–4, Prop. 6) | Relatório de reprodução (Markdown) | Alta | ✅ `docs/relatorio-reproducao.md` |
 | F0-3 | Conferir e corrigir referências bibliográficas (volumes, páginas, anos) | `referencias.bib` revisado | Alta | ✅ 18 refs verificadas |
 | F0-4 | Adicionar testes automatizados (pytest) para os teoremas numéricos | Suite de testes com assert ~1e-9 | Média | ✅ 8 testes |

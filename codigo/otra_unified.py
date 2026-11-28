@@ -387,10 +387,10 @@ def caputo_L1(f, y0, T, N, alpha):
 
 
 def test_fractional():
-    n = 5
-    edges = [(0, 1), (1, 4), (0, 2), (2, 4), (0, 3), (3, 4), (1, 2)]
-    m = len(edges)
-    net = Net(n, edges, 0, 4, mode="dirichlet", E=1.0, k=1.0, gamma=2.0)
+    # Configuracao descrita na Prop. 6 do artigo: losango, Neumann, gamma=2, esquema L1
+    edges = [(0, 1), (0, 2), (1, 3), (2, 3)]     # losango, beta1 = 1
+    n, m = 4, 4
+    net = Net(n, edges, 0, 3, mode="neumann", I=1.0, k=1.0, gamma=2.0)
     gstar = net.minimizer(np.ones(m))
     f = lambda g: g * (net.dphi(g) ** 2 - net.k * g)
     g0 = np.full(m, 0.9)
@@ -410,7 +410,9 @@ def test_fractional():
         ax[1].semilogx(tt[1:], Fs[1:] - Fs.min() + 1e-14, label=f"alpha={a}")
         i0, i1 = int(0.3 * N), int(0.95 * N)
         sl = np.polyfit(np.log(tt[i0:i1]), np.log(err[i0:i1] + 1e-300), 1)[0] if a < 1 else None
-        out[str(a)] = dict(F_monotone=bool(np.all(np.diff(Fs) <= 1e-10)), late_slope=None if sl is None else float(sl),
+        out[str(a)] = dict(F_monotone=bool(np.all(np.diff(Fs) <= 1e-10)),
+                           max_dF=float(np.max(np.diff(Fs))),
+                           late_slope=None if sl is None else float(sl),
                            min_g=float(G.min()))
     ax[0].set_xlabel("t"); ax[0].set_ylabel(r"$\|g-g^*\|$"); ax[0].set_title("relaxacao: exponencial (a=1) x lei de potencia (a<1)")
     ax[1].set_xlabel("t"); ax[1].set_title("F(t) - F_min (nao crescente)")
