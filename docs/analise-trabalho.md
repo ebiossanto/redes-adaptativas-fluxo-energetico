@@ -31,7 +31,7 @@ Há ainda dois repositórios paralelos no ambiente de origem que contextualizam 
    - Teorema 3: espectro exato do Hessiano via Hodge, com índice de Morse = β₁ (ciclos).
    - Teorema 4: pontos críticos exatos (γ_c = 1, modo de escala, dobra E_c, transcrítica V_c).
 
-3. **Verificação numérica rigorosa.** O script anexo `otra_unified.py` verifica todos os teoremas com erro ~1e-9 nos espectros, em múltiplos modos de fonte (Thevenin, Dirichlet, Neumann) e condições iniciais.
+3. **Verificação numérica rigorosa.** O script anexo `otra_unified.py` verifica todos os teoremas com erro ≤ 3e-9 nos espectros, em múltiplos modos de fonte (Thevenin, Dirichlet, Neumann) e condições iniciais.
 
 4. **Esclarecimento de equívocos comuns.** O trabalho corrige a interpretação de que "Prigogine maximiza dissipação" (correto: produção mínima perto do equilíbrio; longe do equilíbrio há apenas desigualdade de Glansdorff–Prigogine) e mostra que o rascunho inicial (γ=2, c=0) não tem bifurcação — bifurcações exigem γ<1, custo c>0 ou impedância de fonte.
 

@@ -183,15 +183,15 @@ e E_α(−x) ~ 1/(x·Γ(1−α)) para x → ∞. Logo ||g − g*|| ~ t^(−α): 
 
 ## 4. Verificação numérica
 
-O script anexo `otra_unified.py` (pasta `codigo/`) reproduz os teoremas com precisão ~1e-9:
+O script anexo `otra_unified.py` (pasta `codigo/`) reproduz os teoremas com precisão ≤ 3e-9:
 
 | Verificação | Resultado |
 |-------------|-----------|
-| Teo. 1: F(t) em 3 modos de fonte × 6 condições iniciais (7 nós, 12 arestas) | Maior aumento de F = 0; convergência ao minimizador |
-| Teo. 2: P_diss vs k·Σg² | Igualdade exata em Neumann, Dirichlet e Thevenin |
+| Teo. 1: F(t) em 3 modos de fonte × 6 condições iniciais (7 nós, 12 arestas) | Maior aumento de F = 0; resíduo ≤ 1,7e-2 ao minimizador em T = 60 (convergência assintótica) |
+| Teo. 2: P_diss vs k·Σg² | Igualdade exata (identidade analítica); numericamente ≤ 6e-9 nos 3 modos (tolerância do otimizador) |
 | Teo. 3: γ = 1,5, 6 nós, 9 arestas, β₁ = 4 | Autovalores γ−1 = 0,5 (×4) e γ+1 = 2,5 (×5), erro ~1e-9 |
 | Teo. 3: γ = 0,5, losango (β₁ = 1) | −0,5 e 1,5 (×3), conforme predito |
-| Teo. 3: Thevenin γ = 0,7, g_s·R = 0,19978 | −0,3; 1,36697 (predito 1,36697); 1,7 (×2) |
+| Teo. 3: Thevenin γ = 0,7, g_s·R = 0,19978 | −0,3; 1,36697 (predito 1,36697); 1,7 (×2); erro máx. 2,9e-9 |
 | Teo. 4(a): garfo | Assimetria 1 / 0,01 / 0 para γ<1 / =1 / >1 |
 | Teo. 4(c): dobra | E_c = 1,7548; bacias de atração conforme previsto |
 | Teo. 4(d): transcrítica | Erro ≤ 1,2e-4, V_c = N√c |

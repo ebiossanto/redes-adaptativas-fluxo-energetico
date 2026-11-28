@@ -73,7 +73,7 @@ Este documento organiza as ideias de desenvolvimento do trabalho em fases, do cu
 
 ## Métricas de sucesso sugeridas
 
-- Precisão numérica mantida em ≤ 1e-9 nos espectros.
+- Precisão numérica mantida em ≤ 3e-9 nos espectros (pior caso observado: 2,9e-9).
 - Todos os teoremas possuem pelo menos um teste automatizado.
 - Artigo principal submetido a periódico com revisão por pares.
 - Pelo menos uma validação em hardware (simulação Verilog ou microcontroladores).
