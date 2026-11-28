@@ -29,7 +29,7 @@ Este documento organiza as ideias de desenvolvimento do trabalho em fases, do cu
 | ID | Atividade | Entrega | Prioridade |
 |----|-----------|---------|------------|
 | F1-1 | Redigir artigo completo baseado em `01-paper-principal` (Resumo, Intro, Modelo, Resultados, Discussão, Referências) | `papers/01-paper-principal/artigo-completo.md` (e .tex) | Alta |
-| F1-2 | Formalizar Teorema 1 em verificador de teoremas (Lean 4 / Mathlib) como prova de conceito | Projeto Lean no repositório | Média |
+| F1-2 | Formalizar Teorema 1 em verificador de teoremas (Lean 4 / Mathlib) como prova de conceito | Projeto Lean no repositório | Média | ◐ Parcial: Teorema 2 formalizado em núcleo puro (`lean_project/Otra.lean`, sem Mathlib, sem `sorry`); Teorema 1 (convexidade/convergência) exige Mathlib — pendente |
 | F1-3 | Submeter o artigo a periódico de sistemas complexos / física estatística / ecologia de sistemas | Pré-print (arXiv) + submissão | Alta |
 | F1-4 | Escrever documento em linguagem simples para divulgação | `docs/documento-linguagem-simples.md` | Alta |
 

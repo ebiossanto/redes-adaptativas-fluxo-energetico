@@ -4,9 +4,9 @@
 
 **OTRA** (Open-source Tool for Adaptive REsources) é um pacote Python de reprodução numérica do modelo unificado Onsager‑Prigogine‑Odum para redes de fluxo de energia. O projeto combina:
 
-* **Modelagem em Lean 4** – uma especificação formal do modelo de rede (`lean_project/_entry.lean`) que define a estrutura `Net`, o funcional de Lyapunov `F`, e vários lemmas e teoremas de convexidade e convergência global.
+* **Modelagem em Lean 4** – uma prova de conceito formal (`lean_project/Otra.lean`, núcleo puro, sem Mathlib) que prova o Teorema 2 corrigido (identidade estacionária dissipação–custo e a "regra do meio" no caso c = 0, γ = 2), sem `sorry`.
 * **Implementação numérica em Python** – o módulo `codigo/otra_unified.py` resolve as equações diferenciais ordinárias (via `scipy.integrate.solve_ivp`), calcula o minimizador do funcional (`L‑BFGS‑B`), e inclui seis grupos de testes (Teoremas A‑F) que verificam propriedades de estabilidade, pitchfork, transcritica, dobrou fracionária, entre outros.
-* **Suite de testes pytest** – oito testes (`test_theorem_A.py`, `test_theorem_B.py`, `test_theorem_C.py`, `test_theorem_2.py`, `test_pitchfork.py`, `test_chain_transcritical.py`, `test_fold.py`, `test_fractional.py`) que validam a geração do ficheiro `results.json` e os resultados esperados (ver `docs/relatorio-reproducao.md` para a comparação com a tabela do artigo).
+* **Suite de testes pytest** – nove testes (funções) em oito arquivos (`test_theorem_A.py`, `test_theorem_B.py`, `test_theorem_C.py`, `test_theorem_2.py`, `test_pitchfork.py`, `test_chain_transcritical.py`, `test_fold.py`, `test_fractional.py`) que validam a geração do ficheiro `results.json` e os resultados esperados (ver `docs/relatorio-reproducao.md` para a comparação com a tabela do artigo).
 
 ## O que o projeto faz
 

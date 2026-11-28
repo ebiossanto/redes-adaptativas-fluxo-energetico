@@ -4,51 +4,36 @@ Este documento descreve os próximos passos recomendados para o desenvolvimento,
 
 ---
 
-## 1. Compilar o Lean (formal verification)
+## 1. Compilar o Lean (verificação formal)
 
-### 1.1. Requisitos já cumpridos
-- **Lean 4.15.0** instalado via ELAN (`C:\Users\Euzebio\.elan\toolchains\leanprover--lean4---v4.15.0\bin\lean.exe`).
-- **Mathlib 4** clonado em `C:\Users\Euzebio\.lean\mathlib4`.
-- **`lakefile.toml`** ajustado para apontar para a pasta do Mathlib (ver `lakefile.toml` do repositório).
+### 1.1. Estado atual (2026-11-28)
+- **Toolchain** `leanprover/lean4:v4.36.0-rc2` via ELAN (pinned em `lean_project/lean-toolchain`).
+- **`lean_project/Otra.lean`**: prova de conceito em **núcleo puro (sem Mathlib)** do Teorema 2 corrigido (identidade estacionária dissipação–custo e a "regra do meio" no caso c = 0, γ = 2), sem `sorry`.
+- **`lakefile.toml`** autocontido (sem dependências externas). Os esqueletos antigos (`_entry.lean`, `Math.lean`, `Math/Basic.lean`, `leanproject.toml`) foram movidos para `lean_project/_arquivo/`.
 
-### 1.2. Como compilar (Opção A – `leanproject`)
-
-1. **Instalar o `leanproject`** (caso ainda não tenha):
-   ```powershell
-   # Baixar o zip da release v4.2.4 do ELAN (contém lean‑project.exe)
-   iwr -Uri https://github.com/leanprover/elan/releases/download/v4.2.4/elan-x86_64-pc-windows-msvc.zip -OutFile C:\Downloads\elan‑v4.2.4‑windows‑msvc.zip
-   # Extrair para a pasta bin do ELAN
-   Expand-Archive -Path C:\Downloads\elan‑v4.2.4‑windows‑msvc.zip -DestinationPath C:\Users\Euzebio\.elan\bin
-   # Garantir que a pasta bin está no PATH (por sessão)
-   $env:PATH = 'C:\Users\Euzebio\.elan\bin;' + $env:PATH
-   ```
-2. **Inicializar o projeto com Mathlib**:
-   ```powershell
-   Set-Location "D:\Redes adaptativas\repositorio-github\redes-adaptativas-fluxo-energetico\lean_project"
-   leanproject init --mathlib .
-   ```
-3. **Compilar**:
-   ```powershell
-   lean build          # ou `leanproject build`
-   ```
-   Se tudo correr bem, aparecerá `Build completed successfully.`.
-
-### 1.3. Como compilar (Opção B – apenas `lean.exe` + `LEAN_PATH`)
-
-Caso não queira instalar `leanproject`, basta apontar o compilador:
+### 1.2. Como compilar e executar
 
 ```powershell
-$env:LEAN_PATH = \
-    "C:\Users\Euzebio\.elan\toolchains\leanprover--lean4---v4.15.0\lib\lean;" + \
-    "C:\Users\Euzebio\.lean\mathlib4"
-
-& "C:\Users\Euzebio\.elan\toolchains\leanprover--lean4---v4.15.0\bin\lean.exe" _entry.lean
+Set-Location "D:\Redes adaptativas\repositorio-github\redes-adaptativas-fluxo-energetico\lean_project"
+lake update     # resolve a toolchain (sem dependências externas)
+lake build      # verifica os teoremas → "Build completed successfully"
+lake exe otra   # imprime a verificação numérica concreta (D = k·Σg² = 3)
 ```
-*Nota:* esta abordagem não gera os ficheiros `.olean`/`.ilean` automaticamente e pode exigir ajustes manuais de `import` caso o Lean encontre módulos em falta. Use‑a para testes rápidos.
 
-### 1.3. Rotina de manutenção
-- Sempre que atualizar o Lean (via `elan self update`), verifique se o `lakefile.toml` ainda referencia o Mathlib correto.
-- Após alterações em `_entry.lean`, rode `lean build` para garantir que não hajam “unknown module prefix ‘Mathlib’”.
+### 1.3. Próximo passo — Teorema 1 (exige Mathlib)
+
+O Teorema 1 (convexidade de `F` e convergência ao minimizador) é **condicional** na revisão atual e exige `Mathlib` (`Analysis.Convex`, topologia, etc.). Para habilitá-lo:
+
+1. Adicionar ao `lakefile.toml`:
+   ```toml
+   require mathlib from git "https://github.com/leanprover-community/mathlib4.git" @ "v4.36.0-rc2"
+   ```
+2. Rodar `lake update` + `lake build` (o build frio do Mathlib é demorado).
+
+### 1.4. Rotina de manutenção
+- Ao atualizar o Lean (`elan self update`), confira se `lean-toolchain` permanece consistente com a toolchain instalada.
+- `lake build` deve completar sem `sorry`/`axiom`/`admit` (a prova do Teorema 2 é fechada).
+- A suíte de CI (`leanprover/lean-action@v1`) compila o projeto automaticamente.
 
 ---
 
@@ -257,8 +242,8 @@ Após o push, o repositório estará disponível em https://github.com/seu_usuar
 - `CONTINUITY.md` – roteiro de desenvolvimento (Lean, PyPI, pytest).
 - `pyproject.toml` – configuração do pacote Python.
 - `codigo/otra_unified.py` – núcleo numérico.
-- `tests/` – suite de testes (7 testes atuais).
-- `lean_project/` – esqueleto Lean ( `_entry.lean`, `lakefile.toml`, `Mathlib` já clonado).
+- `tests/` – suite de testes (9 testes).
+- `lean_project/` – prova de conceito Lean 4 (`Otra.lean`, `lakefile.toml` autocontido; esqueletos antigos em `_arquivo/`).
 - `.gitignore` – para ignorar `__pycache__`, `.lean`, `dist/`, `results.json`, etc.
 
 ---
@@ -267,7 +252,7 @@ Após o push, o repositório estará disponível em https://github.com/seu_usuar
 
 | Marco | Data alvo | O que entregar |
 |-------|-----------|----------------|
-| **M1 – Lean compilado** | + 1 semana | `lean build` bem‑sucedido; `results.json` gerado. |
+| **M1 – Lean compilado** | + 1 semana | `lake build` bem‑sucedido (Teorema 2 verificado) + `lake exe otra` imprime a verificação. |
 | **M2 – PyPI publicação** | + 2 semanas | Pacote `otra` indexado em https://pypi.org/project/otra/. |
 | **M3 – Suite pytest expandida** | + 3 semanas | Pelo menos mais 2 testes novos (`test_theorem_D`, `test_stability_hessian`). |
 | **M4 – Documentação adicional** | + 4 semanas | Exemplos de uso em notebooks, guias de parámetros, diagrama de fluxo da simulação. |

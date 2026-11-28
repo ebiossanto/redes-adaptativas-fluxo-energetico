@@ -52,7 +52,7 @@ O trabalho é honesto ao listar o que ainda não está provado:
 | Acoplamento de Casimir (Ω ≠ 0): convergência, bifurcação de Hopf | Aberto | Critério de Matignon desloca limiar de Hopf |
 | Versão estocástica (ruído multiplicativo) | Aberto | Seleção de ramos para γ < 1 |
 | Validação experimental em hardware | Não realizada | Rede de microcontroladores ou dados ecológicos |
-| Formalização em verificador de teoremas (Lean 4 / Mathlib) | Pendente | Candidato natural, especialmente Teorema 1 |
+| Formalização em verificador de teoremas (Lean 4 / Mathlib) | Parcial | Teorema 2 provado em núcleo puro (`lean_project/Otra.lean`); Teorema 1 (convexidade/convergência) exige Mathlib — pendente |
 | Monotonia de F no fluxo fracionário contínuo | Não provada | Artefato de discretização observado no esquema L1 |
 | Referências bibliográficas | A conferir | Citadas de memória; verificar volume/página/ano antes de publicar |
 

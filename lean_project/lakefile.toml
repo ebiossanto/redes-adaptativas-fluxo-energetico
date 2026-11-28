@@ -1,11 +1,25 @@
 name = "otra"
 version = "0.1.0"
-defaultTargets = ["otra"]
+defaultTargets = ["Otra"]
+
+# Projeto Lean 4 de prova de conceito do modelo OTRA-γ.
+#
+# A biblioteca `Otra` contém a formalização (em núcleo puro, sem Mathlib) do
+# Teorema 2 corrigido — a identidade estacionária de dissipação e custo para
+# γ = 2 (incluindo a "regra do meio" de Odum–Pinkerton no caso c = 0).
+#
+# O executável `otra` imprime uma verificação numérica concreta.
+#
+# Para a formalização completa do Teorema 1 (convexidade/convergência, que exige
+# Mathlib), adicione a dependência e troque o import:
+#
+#     require mathlib from git "https://github.com/leanprover-community/mathlib4.git" @ "v4.36.0-rc2"
+#
+# e então `lake update` + `lake build` (build frio do Mathlib é demorado).
 
 [[lean_lib]]
-name = "Mathlib"
-  path = "C:/Users/Euzebio/.lean/mathlib4"
+name = "Otra"
 
 [[lean_exe]]
 name = "otra"
-root = "_entry"
+root = "Main"

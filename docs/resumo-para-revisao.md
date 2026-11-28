@@ -46,9 +46,9 @@ onde J é o co-conteúdo de Joule. A partir daí, **três tradições clássicas
 | `papers/03-hodge-morse/artigo.md` | Extensão alta dimensão: operador de Hodge, índice de Morse, dobra em redes gerais |
 | `papers/04-computacao-resiliente/artigo.md` | Camada binária resiliente ("Super-Número"), índice R* = λ_adapt/λ_damage, RTL Verilog |
 | `codigo/otra_unified.py` | Núcleo numérico: rede, fontes (Neumann/Dirichlet/Thévenin), 8 testes, figuras, `results.json` |
-| `tests/` | 8 testes pytest (Teoremas 1–3, pitchfork, transcrítica, dobra, fracionário) |
+| `tests/` | 9 testes pytest (Teoremas 1–3, pitchfork, transcrítica, dobra, fracionário) |
 | `docs/` | Análise do trabalho, roadmap, **relatório de reprodução**, documento em linguagem simples |
-| `lean_project/` | Esqueleto Lean 4 (formalização do Teorema 1 — pendente, ver §6) |
+| `lean_project/` | Prova de conceito Lean 4 (`Otra.lean`, núcleo puro): Teorema 2 formalizado sem `sorry`; Teorema 1 (Mathlib) pendente — ver §6 |
 | `hardware/` | `resilient_r_star_block.v` + testbench (bloco R* em Verilog) |
 | `referencias.bib` | 18 referências verificadas contra fontes primárias (2026-11-28) |
 | `anexos/` | Rascunho inicial, notas de apoio (Hodge, linguagem segura) |
@@ -110,7 +110,7 @@ O script `codigo/otra_unified.py` reproduz a tabela de verificação do artigo. 
 | Acoplamento de Casimir (Ω ≠ 0): convergência, Hopf | Aberto | Critério de Matignon desloca limiar de Hopf |
 | Versão estocástica (ruído multiplicativo) | Aberto | Seleção de ramos para γ < 1 |
 | Monotonia de F no fluxo fracionário contínuo | Não provada | Artefato de discretização no esquema L1 (h ≥ 0,2) |
-| **Formalização em Lean 4 (Teorema 1)** | **Pendente** | `lake build` falha: `lakefile.toml` trata Mathlib como `lean_lib` em vez de `require`; Mathlib local sem oleans (item F1-2) |
+| **Formalização em Lean 4** | **Parcial** | Teorema 2 formalizado em núcleo puro (`lean_project/Otra.lean`, sem `sorry`); Teorema 1 exige Mathlib — pendente (item F1-2) |
 | Validação experimental em hardware | Não realizada | FPGA (`hardware/*.v`) simulado, não sintetizado |
 | Referências | ✅ Concluído | `referencias.bib` verificado em 2026-11-28 (18 refs, 6 correções) |
 
