@@ -13,6 +13,11 @@ dependencies = [
     "matplotlib",
 ]
 
+[project.optional-dependencies]
+test = [
+    "pytest",
+]
+
 [project.scripts]
 otra = "codigo.otra_unified:main"
 

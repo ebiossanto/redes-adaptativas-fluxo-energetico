@@ -102,7 +102,12 @@ example : dissipation (fun _ => (1 : Rat)) (fun _ => (1 : Rat)) [0, 1, 2]
     intro e
     rfl)
 
-/-- Identidade geral (c = 1, k = 1, g = 3, (Δφ)² = 4, uma aresta): D = Σ(c·g + k·g²). -/
+/-- Identidade geral (c = 1, k = 1, g = 3, (Δφ)² = 4, uma aresta): D = Σ(c·g + k·g²).
+
+    Nota: a aritmética concreta de ℚ não é redutível pelo núcleo (`Rat.mul` é
+    opaca para `rfl`/`decide` no Lean 4.36), de modo que esta instância fechada
+    usa `native_decide`. A CI roda `axiom-audit` com `Lean.ofReduceBool` na
+    allowlist explícita; `sorryAx` e axiomas caseiros continuam bloqueados. -/
 example : dissipation (fun _ => (3 : Rat)) (fun _ => (2 : Rat)) [0]
             = stationary_cost (fun _ => (3 : Rat)) [0] (1 : Rat) (1 : Rat) := by
   native_decide

@@ -1,46 +1,56 @@
-name: CI – Test & Lint
+name: CI
 
 on:
   push:
-    branches: [ main, develop ]
+    branches: [master]
   pull_request:
-    branches: [ main, develop ]
+    branches: [master]
+  workflow_dispatch:
 
 jobs:
-  test:
-    runs-on: windows-latest   # or ubuntu-latest if you prefer Linux
+  pytest:
+    name: Suite pytest (reprodução numérica)
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
-      - name: Set up Python
+      - name: Configurar Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: "3.12"
 
-      - name: Install dependencies
+      - name: Instalar dependências
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -e .[]
+          python -m pip install -e ".[test]"
 
-      - name: Run pytest suite
+      - name: Rodar suite pytest
         run: python -m pytest tests/ -v
 
-      - name: Verify SVG figures exist
+      - name: Verificar figuras SVG
+        shell: bash
         run: |
-          $svg = Get-ChildItem -Path "papers/01-paper-principal/figuras" -Filter "*.svg"
-          if (-not $svg) {
-            Write-Error "Nenhuma figura SVG encontrada!"
+          n=$(find papers/01-paper-principal/figuras -name '*.svg' -type f | wc -l)
+          echo "Figuras SVG encontradas: $n"
+          if [ "$n" -eq 0 ]; then
+            echo "Nenhuma figura SVG encontrada!"
             exit 1
-          } else {
-            Write-Host "Figuras SVG encontradas: $($svg.Count)"
-          }
+          fi
 
-      - name: (Optional) Run Lean check
-        if: runner needs.leanCheck
-        run: |
-          # Only run if Lean is available
-          if (Get-Command lean -ErrorAction SilentlyContinue) {
-            lean --make lean_project
-          } else {
-            Write-Host "Lean não instalado; pulando verificação."
-          }
+  lean:
+    name: Verificação formal (Lean 4)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Compila lean_project/ e audita os axiomas das declarações:
+      # falha se algum teorema depender de `sorryAx` (sorry/admit), de
+      # axiomas caseiros ou de `native_decide` fora da allowlist abaixo.
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: lean_project
+          axiom-audit: true
+          # `Lean.ofReduceBool` é o axioma do `native_decide`, usado apenas
+          # numa instância CONCRETA fechada (a aritmética de ℚ não é redutível
+          # pelo núcleo). Os teoremas gerais não o utilizam.
+          axiom-audit-allow: "propext,Classical.choice,Quot.sound,Lean.ofReduceBool"
