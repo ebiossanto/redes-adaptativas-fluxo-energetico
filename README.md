@@ -5,7 +5,7 @@
 **OTRA** (Open-source Tool for Adaptive REsources) é um pacote Python de reprodução numérica do modelo unificado Onsager‑Prigogine‑Odum para redes de fluxo de energia. O projeto combina:
 
 * **Modelagem em Lean 4** – uma prova de conceito formal (`lean_project/`): o Teorema 2 corrigido (identidade estacionária dissipação–custo e a "regra do meio" no caso c = 0, γ = 2) em `Otra.lean`, núcleo puro sem Mathlib, e o item (2) do Teorema 1 (identidade de Lyapunov e monotonia de F) em `Otra/Lyapunov.lean` com Mathlib — ambos sem `sorry`, com auditoria de axiomas na CI.
-* **Implementação numérica em Python** – o módulo `codigo/otra_unified.py` resolve as equações diferenciais ordinárias (via `scipy.integrate.solve_ivp`), calcula o minimizador do funcional (`L‑BFGS‑B`), e inclui seis grupos de testes (Teoremas A‑F) que verificam propriedades de estabilidade, pitchfork, transcritica, dobrou fracionária, entre outros.
+* **Implementação numérica em Python** – o módulo `codigo/otra_unified.py` resolve as equações diferenciais ordinárias (via `scipy.integrate.solve_ivp`), calcula o minimizador do funcional (`L‑BFGS‑B`), e inclui seis grupos de testes (Teoremas A‑F) que verificam propriedades de estabilidade, pitchfork, transcítica, dobra e memória fracionária, entre outros.
 * **Suite de testes pytest** – nove testes (funções) em oito arquivos (`test_theorem_A.py`, `test_theorem_B.py`, `test_theorem_C.py`, `test_theorem_2.py`, `test_pitchfork.py`, `test_chain_transcritical.py`, `test_fold.py`, `test_fractional.py`) que validam a geração do ficheiro `results.json` e os resultados esperados (ver `docs/relatorio-reproducao.md` para a comparação com a tabela do artigo).
 
 ## O que o projeto faz
@@ -16,7 +16,7 @@
    \]
    para diferentes modos de fonte (Neumann, Dirichlet, Thevenin) e expoentes de custo \(\gamma\).
 
-2. **Análise de teoremas** – verifica teoremas de Lyapunov, convexidade, espectro do Hessiano, bifurcações pitchfork, transcritica, dobrou e memória fracionária (Caputo).
+2. **Análise de teoremas** – verifica teoremas de Lyapunov, convexidade, espectro do Hessiano, bifurcações pitchfork, transcítica, dobra e memória fracionária (Caputo).
 
 3. **Geração de figuras e dados** – produz fichas PNG/SVG (ex.: `fig1_lyapunov.png`) e um ficheiro `results.json` com métricas consolidadas (erros, minimizadores, espectros, etc.).
 
@@ -26,17 +26,43 @@
 
 * **Pesquisa em redes complexas** – testes de hipóteses sobre estabilidade, convexidade e bifurcações em sistemas de fluxo de energia.
 * **Educação** – material didático para cursos de modelação matemática, teoria de controle e redes complexas.
-* **Protótipo de software** – base para desenvolvimentos comercciais ou acadêmicos que necessitem de simulação de redes adaptativas com parâmetros de custo variáveis.
+* **Protótipo de software** – base para desenvolvimentos comerciais ou acadêmicos que necessitem de simulação de redes adaptativas com parâmetros de custo variáveis.
 
 ## Sugestões de aplicação
 
 | Área | Como usar o OTRA |
 |------|------------------|
-| **Modelação de redes elétricas de micro‑geração** | Ajustar parâmetros `k`, `γ`, `c` para representar custos de manutenção de cada aresta e estudar a estabilidade da rede bajo diferentes fontes (Thevenin, Neumann, Dirichlet). |
-| **Estudos de eficiência energética** | Usar a funcional `F(g)` como índice de “custo total” e executar o minimizador `L‑BFGS‑B` para encontrar a configuração de condutâncias que minimiza o custoglobal. |
+| **Modelação de redes elétricas de micro‑geração** | Ajustar parâmetros `k`, `γ`, `c` para representar custos de manutenção de cada aresta e estudar a estabilidade da rede sob diferentes fontes (Thevenin, Neumann, Dirichlet). |
+| **Estudos de eficiência energética** | Usar a funcional `F(g)` como índice de “custo total” e executar o minimizador `L‑BFGS‑B` para encontrar a configuração de condutâncias que minimiza o custo global. |
 | **Pós‑graduação / cursos** | Os testes `test_theorem_*` já vêm com scripts e figuras; basta rodar `python -m pytest tests/` para obter resultados imediatos. |
-| **Prototipagem de controladores adaptativos** | O script `outra_unified.py` aceita parâmetros via linha de comando (`python outra_unified.py A B fold`), permitindo integração em pipelines de otimização. |
+| **Prototipagem de controladores adaptativos** | O script `codigo/otra_unified.py` aceita parâmetros via linha de comando (`python codigo/otra_unified.py A B fold`), permitindo integração em pipelines de otimização. |
 | **Integração com frameworks de Machine Learning** | Os dados gerados (`results.json`, figuras) podem ser importados em notebooks Python para análise de séries temporais ou treinamento de modelos preditivos. |
+
+## Tabela de evidências (diretriz do projeto)
+
+Cada afirmação deste README é cruzada abaixo com o arquivo que a comprova —
+conforme a diretriz global do projeto (rigor metodológico; sem promessas
+exageradas). "Status" reflete a última verificação (2026-11-29):
+
+| # | Afirmação no README | Evidência (arquivo) | Como verificar | Status |
+|---|---|---|---|---|
+| 1 | 9 testes em 8 arquivos validam `results.json` e os resultados esperados | `tests/test_theorem_A/B/C.py`, `test_theorem_2.py`, `test_pitchfork.py`, `test_chain_transcritical.py`, `test_fold.py`, `test_fractional.py` | `python -m pytest tests/` → `9 passed` (~41 s) | ✅ local + CI (job "Suite pytest") |
+| 2 | Teorema 2 formalizado em Lean **sem `sorry`** (núcleo puro, sem Mathlib) | `lean_project/Otra.lean` | `lake build` + CI `axiom-audit` (raiz `Otra`, 6 decls auditadas) | ✅ CI run `46214503992` |
+| 3 | Item (2) do Teorema 1 (identidade de Lyapunov, monotonia, decaimento estrito) formalizado **sem `sorry`** | `lean_project/Otra/Lyapunov.lean` | CI `axiom-audit` (raiz `Otra.Lyapunov`, 4 decls auditadas) | ✅ CI run `46214503992` |
+| 4 | Lyapunov / convergência condicional (Teorema 1) verificado numericamente | `tests/test_theorem_A.py` | asserção de valor: `max_dF_dt_positive == 0.0` (monotonia de `F`) em `codigo/results.json` | ✅ |
+| 5 | Espectro do Hessiano / decomposição de Hodge–Morse (Teorema 3) | `tests/test_theorem_B.py` | o teste valida presença/numericidade de `eig_min` (não-NaN); a **comparação com os valores teóricos** γ−1, γ+1 está em `docs/relatorio-reproducao.md` §Teorema 3 (erro 2,9e−9) | ✅ (estrutura) + ✅ (valores, Fase 0) |
+| 6 | Pontos críticos exatos (Teorema 4) | `tests/test_theorem_C.py` | o teste valida execução e presença de `theorem_C`; os **valores** (`E_c`, `V_c`) são comparados em `docs/relatorio-reproducao.md` §4(c)/§4(d) | ✅ (estrutura) + ✅ (valores, Fase 0) |
+| 7 | Teorema 2 — caso especial `c=0`, `γ=2` ("regra do meio") + identidade de envelope por modo de fonte | `tests/test_theorem_2.py::test_theorem_2_c0_g2` | asserções de valor: `abs_err < 1e-6`, `grad_inf < 1e-6`, `envelope_err < 1e-6` nos 3 modos | ✅ |
+| 8 | Teorema 2 — identidade geral `D = γ·C_γ + (1−γ)·c·Σg` | `tests/test_theorem_2.py::test_theorem_2_general_identity` | asserções de valor: `resid_general < 1e-6`, `abs_D_minus_2C > 1e-3`, equilíbrios podado/interior presentes | ✅ |
+| 9 | Bifurcação pitchfork (`γ=1`, dois canais paralelos) | `tests/test_pitchfork.py` | o teste valida a geração da curva de assimetria (21 pontos); o **limiar γ_c = 1** é comparado em `docs/relatorio-reproducao.md` §4(a) | ✅ (estrutura) + ✅ (valores, Fase 0) |
+| 10 | Transcrítica exata numa cadeia (Dirichlet + custo linear `c`) | `tests/test_chain_transcritical.py` | o teste valida as métricas por `N`; o **erro do limiar `V_c = N√c`** é comparado em `docs/relatorio-reproducao.md` §4(d) | ✅ (estrutura) + ✅ (valores, Fase 0) |
+| 11 | Dobra (saddle-node) para `γ<1` com fonte de Thévenin | `tests/test_fold.py` | o teste valida `g_c`/`E_c` presentes e numéricos; **`E_c = 1,7548`** é comparado em `docs/relatorio-reproducao.md` §4(c) | ✅ (estrutura) + ✅ (valores, Fase 0) |
+| 12 | Memória fracionária de Caputo (relaxação em lei de potência) | `tests/test_fractional.py` | o teste valida `F_monotone` e `late_slope` por `α`; as **inclinações log-log** são comparadas em `docs/relatorio-reproducao.md` §Prop. 6 | ✅ (estrutura) + ✅ (valores, Fase 0) |
+| 13 | `results.json` com métricas consolidadas, comparadas linha a linha ao artigo | `codigo/results.json` (rastreado) | `docs/relatorio-reproducao.md` (Fase 0) | ✅ |
+| 14 | Figuras PNG/SVG/PDF geradas pelo script | `papers/01-paper-principal/figuras/fig1..fig5.*` | re-execução da suíte regenera as 5 figuras | ✅ |
+| 15 | Referências bibliográficas verificadas contra fontes primárias | `referencias.bib` (18 refs) | `docs/relatorio-reproducao.md` + histórico Fase 0 | ✅ |
+| 16 | Pacote pip `otra` 0.1.0 com entry-point `otra` | `pyproject.toml` + função `main()` em `codigo/otra_unified.py` | `python -c "from codigo.otra_unified import main"` (importa OK) e `python -m build` gera `dist/` | ⚠️ import/build local OK; **upload ao PyPI pendente** (`twine upload`) |
+| 17 | Artigo submissível (`.md` + `.tex` + PDF de 15 pp.) | `papers/01-paper-principal/artigo-completo.{md,tex,pdf}` | `pdflatex artigo-completo.tex` ×2 (TinyTeX v2026.11) | ✅; **submissão arXiv pendente** (ação do autor — `docs/submissao-arxiv.md`) |
 
 ## Documentos-chave
 
@@ -44,31 +70,34 @@
 * `referencias.bib` — referências bibliográficas verificadas contra fontes primárias (Fase 0).
 * `docs/roadmap-desenvolvimento.md` — plano em fases (F0–F4).
 * `docs/analise-trabalho.md` — análise do corpo de trabalho (contribuições, limitações, itens abertos).
+* `docs/submissao-arxiv.md` — pacote e checklist de submissão do pré-print (F1-3).
+* `docs/documento-linguagem-simples.md` — divulgação em linguagem simples (F1-4).
+* `CITATION.cff` / `CITATION.bib` — como citar este trabalho.
 * `CONTINUITY.md` — roteiro operacional (Lean, PyPI, pytest).
 
 ## Como começar
 
 ```powershell
 # 1. Clonar o repositório
-git clone https://github.com/seu_usuario/otra.git
-cd outra
+git clone https://github.com/ebiossanto/redes-adaptativas-fluxo-energetico.git
+cd redes-adaptativas-fluxo-energetico
 
 # 2. Criar um ambiente virtual (recomendado)
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 
-# 3. Instalar dependências
-pip install -r requirements.txt   # ou: pip install numpy scipy matplotlib
+# 3. Instalar dependências (pacote + extra de testes; não há requirements.txt)
+pip install -e ".[test]"
 
 # 3. (Opcional) Build do pacote PyPI
 python -m build                     # gera dist/otra-0.1.0.tar.gz e .whl
-twine upload dist/*                 # upload para https://pypi.org
+twine upload dist/*                 # upload para https://pypi.org (pendente — ver Tabela de evidências)
 
 # 4. Rodar os testes pytest
-python -m pytest tests/            # deve mostrar 9 passed (Teoremas 1-3 — incl. caso c=0 γ=2 e identidade geral do Teorema 2 —, pitchfork, transcritica, dobra, fracionario)
+python -m pytest tests/            # deve mostrar 9 passed (Teoremas 1-3 — incl. caso c=0 γ=2 e identidade geral do Teorema 2 —, pitchfork, transcítica, dobra, fracionário)
 
 # 5. Simular um cenário simples
-python outra_unified.py A           # Teorema A (Lyapunov / convergência condicional)
+python codigo/otra_unified.py A     # Teorema A (Lyapunov / convergência condicional)
 ```
 
 ## Licença

@@ -502,8 +502,14 @@ def test_theorem_C():
     print("test_theorem_C ok")
 
 
-if __name__ == "__main__":
-    which = sys.argv[1:] or ["A", "T2", "T2G", "B", "pitch", "chain", "fold", "C", "frac"]
+def main(argv=None):
+    """Entry point declarado no `pyproject.toml` (`otra = codigo.otra_unified:main`).
+
+    Uso: `otra [A T2 T2G B pitch chain fold C frac]` — sem argumentos, roda
+    todos os grupos de testes e salva `results.json` + figuras.
+    """
+    which = list(sys.argv[1:] if argv is None else argv) or [
+        "A", "T2", "T2G", "B", "pitch", "chain", "fold", "C", "frac"]
     fn = dict(A=test_theorem_A, T2=test_theorem_2_c0_g2, T2G=test_theorem_2_general,
               B=test_theorem_B, pitch=test_pitchfork,
               chain=test_chain_transcritical, fold=test_fold, frac=test_fractional, C=test_theorem_C)
@@ -515,3 +521,7 @@ if __name__ == "__main__":
         json.dump(RES, f, indent=1, default=float)
     print(f"Resultados salvos em {RESFILE}")
     print(f"Figuras salvas em {FIGDIR}")
+
+
+if __name__ == "__main__":
+    main()
