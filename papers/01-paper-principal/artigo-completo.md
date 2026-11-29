@@ -225,6 +225,28 @@ O script anexo `otra_unified.py` (pasta `codigo/`) reproduz os teoremas com prec
 
 Limitação: no esquema L1 explícito com passo h = 0,2 e α = 0,5, F não é monótona: o aumento máximo é 3,7e-2 (ocorre no 2º passo; o 1º passo diminui F) — artefato de discretização; com h ≤ 0,1, F é monótona (verificado: max ΔF ≤ −2,7e-7). A monotonia contínua do fluxo fracionário não está provada neste trabalho.
 
+**Figuras.** O script gera também as Figs. 1–5 (em `figuras/`, formatos PNG/SVG/PDF):
+
+**Fig. 1** — Monotonicidade de F(t) − F\* nos 3 modos de fonte (Teorema 1).
+
+![Fig. 1 — F(t) − F* em escala log](figuras/fig1_lyapunov.png)
+
+**Fig. 2** — Perda de simetria em dois canais paralelos (Neumann): limiar exato γ_c = 1 (Teorema 4a).
+
+![Fig. 2 — assimetria vs γ](figuras/fig2_pitchfork.png)
+
+**Fig. 3** — Emergência de canais numa cadeia: transcrítica exata em V_c = N√c (Teorema 4d).
+
+![Fig. 3 — transcrítica](figuras/fig3_chain.png)
+
+**Fig. 4** — Diagrama de bifurcação da dobra exata, com E_c e ramos estável/instável (Teorema 4c).
+
+![Fig. 4 — dobra](figuras/fig4_fold.png)
+
+**Fig. 5** — Relaxação exponencial (α = 1) × lei de potência (α < 1) e monotonia de F (Proposição 6).
+
+![Fig. 5 — relaxação fracionária](figuras/fig5_fractional.png)
+
 ---
 
 ## 5. Discussão e trabalho relacionado

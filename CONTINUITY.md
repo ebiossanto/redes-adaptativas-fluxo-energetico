@@ -252,7 +252,7 @@ Após o push, o repositório estará disponível em https://github.com/seu_usuar
 
 | Marco | Data alvo | O que entregar |
 |-------|-----------|----------------|
-| **M1 – Lean compilado** | + 1 semana | `lake build` bem‑sucedido (Teorema 2 verificado) + `lake exe otra` imprime a verificação. |
+| **M1 – Lean compilado** | + 1 semana | ✅ Concluído (2026-11-29): `lake build` bem‑sucedido (Teorema 2 verificado), `lake exe otra` imprime a verificação e a CI valida com `axiom-audit`. |
 | **M2 – PyPI publicação** | + 2 semanas | Pacote `otra` indexado em https://pypi.org/project/otra/. |
 | **M3 – Suite pytest expandida** | + 3 semanas | Pelo menos mais 2 testes novos (`test_theorem_D`, `test_stability_hessian`). |
 | **M4 – Documentação adicional** | + 4 semanas | Exemplos de uso em notebooks, guias de parámetros, diagrama de fluxo da simulação. |

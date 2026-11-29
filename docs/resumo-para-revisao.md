@@ -118,14 +118,16 @@ O script `codigo/otra_unified.py` reproduz a tabela de verificação do artigo. 
 
 ## 7. Estado do projeto e pendências imediatas
 
-**Fase 0 (consolidação): CONCLUÍDA** — commits locais `4abba38`, `9c885c6`, `af8083b`, `1161277` (**ainda não enviados ao GitHub**).
+**Fase 0 (consolidação): CONCLUÍDA** — commits `4abba38`…`c36844e` (F0-1..F0-7), **enviados ao GitHub** com CI verde (pytest + Lean + auditoria de axiomas).
+
+**Fase 1 (parcial):** F1-1 ✅ (artigo `.md` + `.tex` + PDF de 15 pp. com 5 figuras), F1-4 ✅ (`documento-linguagem-simples.md`), F1-2 ◐ (Teorema 2 formalizado em Lean; Teorema 1 exige Mathlib), F1-3 ◐ (preparações de submissão prontas — `docs/submissao-arxiv.md`).
 
 Pendências em aberto:
 
-1. **Push ao GitHub** (4 commits aguardando).
+1. **Submissão arXiv (F1-3)** — revisão humana do PDF, afiliação/e-mail e endorsement (ação do autor; ver `docs/submissao-arxiv.md` §4–5).
 2. **Publicação PyPI** (`twine upload dist/*` — pacote `otra` 0.1.0 já buildado).
-3. **Lean 4 (F1-2)** — corrigir `lakefile.toml` e baixar cache do Mathlib.
-4. **Fase 1** — formatar `artigo-completo.md` para submissão (arXiv/periódico).
+3. **Lean 4 (F1-2, restante)** — formalizar o Teorema 1 (exige Mathlib: `require` + cache `lake exe cache get`).
+4. **Versão em inglês** do artigo para submissão a periódico (F1-3).
 
 ---
 

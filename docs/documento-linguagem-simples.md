@@ -111,8 +111,9 @@ Este trabalho é relevante hoje porque vivemos em um mundo de redes cada vez mai
 O trabalho é um rascunho de pesquisa avançado, mas ainda não é um produto final:
 
 - Os resultados precisam de **revisão por pares** (outros cientistas precisam confirmar as demonstrações).
-- As referências bibliográficas precisam ser verificadas (dados de publicação).
+- As referências bibliográficas foram verificadas contra as fontes primárias em 2026-11-28 (18 referências, 6 correções) — ver `referencias.bib`.
 - Ainda não há **validação experimental** em hardware real (apenas simulações).
+- A convergência (Teorema 1) é **condicional**: as obrigações de prova pendentes estão explicitadas em `papers/02-provas-formais/provas.md` (§2.6).
 - Algumas partes (bifurcações em redes muito grandes, versão com aleatoriedade) estão em aberto.
 
 ---
@@ -125,7 +126,17 @@ O trabalho é um rascunho de pesquisa avançado, mas ainda não é um produto fi
 
 ## 9. Para saber mais
 
-- Leia o artigo científico completo em `papers/01-paper-principal/`.
+- Leia o artigo científico completo em `papers/01-paper-principal/` (Markdown, LaTeX e PDF compilado).
 - Veja as provas formais em `papers/02-provas-formais/`.
-- Execute a simulação em `codigo/otra_unified.py`.
 - Explore o planejamento futuro em `docs/roadmap-desenvolvimento.md`.
+
+**Execute você mesmo (tudo local, sem serviços externos):**
+
+```bash
+python -m pip install -e ".[test]"
+python -m pytest tests/            # 9 testes, ~40 s
+cd lean_project && lake build      # prova formal do Teorema 2 em Lean 4
+```
+
+- A **CI do GitHub** repete essas verificações a cada push (pytest + compilação Lean + auditoria de axiomas).
+- A **prova formal** (`lean_project/Otra.lean`) verifica o Teorema 2 sem `sorry`; o Teorema 1 é condicional (ver `provas.md` §2.6).
