@@ -1,10 +1,10 @@
 # Redes Adaptativas por Fluxo de Energia: um modelo unificado Onsager–Prigogine–Odum, com teoremas de Lyapunov, índice de Morse de Hodge e bifurcações exatas
 
 **Euzébio Soares dos Santos**  
-Rascunho 1 — 03/11/2026  
+Versão final — 29/11/2026  
 Repositório: https://github.com/ebiossanto/redes-adaptativas-fluxo-energetico  
 
-> **Nota de método:** as demonstrações e o código foram produzidos com apoio de IA e verificados numericamente (script anexo, precisão ~1e-9 nos espectros). Isso não substitui revisão por pares nem formalização independente. As referências bibliográficas foram compiladas de memória: conferir volume, página e ano antes de submeter.
+> **Nota de método:** as demonstrações e o código foram produzidos com apoio de IA e verificados numericamente (script anexo, precisão ~1e-9 nos espectros). Isso não substitui revisão por pares nem formalização independente.
 
 ---
 
@@ -269,7 +269,7 @@ Trabalhos futuros: prova da dobra em redes gerais, demonstração da monotonia d
 
 ---
 
-## Referências (conferir antes de submeter)
+## Referências
 
 1. Onsager, L. (1931). Reciprocal relations in irreversible processes I–II. Phys. Rev. 37, 405; 38, 2265.
 2. Prigogine, I. (1947). Étude thermodynamique des phénomènes irréversibles. Dunod/Desoer.

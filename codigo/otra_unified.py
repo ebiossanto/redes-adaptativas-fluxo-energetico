@@ -13,6 +13,15 @@ Funcional de Lyapunov:
     F(g) = -J(g) + c*sum(g) + (k/gamma)*sum(g^gamma),
     J = min_phi [ sum g dphi^2 + gs (E - dphi_st)^2 ]
 
+NOMENCLATURA (codigo x artigo): o artigo numera os enunciados 1..4 e as
+Proposicoes 5..6; o codigo usa chaves curtas. Mapeamento oficial:
+    A        = Teorema 1          T2 / T2G = Teorema 2
+    B        = Teorema 3          C        = Teorema 4
+    pitch    = Teorema 4(a)       fold     = Teorema 4(c)
+    chain    = Teorema 4(d)       frac     = Proposicao 6
+Atencao: a chave "C" do codigo e o **Teorema 4** do artigo (pontos criticos),
+nao o Teorema 3 — este e a chave "B".
+
 Testes implementados (Teoremas 1-4, Proposicao 6):
   A   Teorema 1 (Lyapunov / convergencia condicional)    -> fig1_lyapunov.png
   T2  Teorema 2, caso c=0 gamma=2 (regua do meio D=2M)  -> (sem fig)
@@ -22,6 +31,8 @@ Testes implementados (Teoremas 1-4, Proposicao 6):
   pitch  Teorema 4(a) (pitchfork em gamma=1)            -> fig2_pitchfork.png
   chain  Teorema 4(d) (transcritica em cadeia)          -> fig3_chain.png
   fold   Teorema 4(c) (dobra exata / biestabilidade)    -> fig4_fold.png
+  C   Teorema 4 (pontos criticos: dobra 4(c) e transc. 4(d), com os
+      limiares fechados E_c e V_c verificados numericamente)
   frac   Proposicao 6 (memoria fracionaria de Caputo)   -> fig5_fractional.png
 
 Uso:
@@ -205,7 +216,7 @@ def rand_graph(n, m, seed):
     return edges
 
 
-# ----------------------------------------------------------------- T1 Teorema A (Lyapunov / convergencia condicional)
+# ----------------------------------------------------------------- Teorema 1 (chave A) Lyapunov / convergencia condicional
 def test_theorem_A():
     out = {}
     fig, ax = plt.subplots(1, 3, figsize=(13, 3.8))
@@ -233,7 +244,7 @@ def test_theorem_A():
     RES["theorem_A"] = out
 
 
-# ----------------------------------------------------------------- T2 Teorema 2, caso c=0 gamma=2 (regua do meio)
+# ----------------------------------------------------------------- Teorema 2 (chave T2) caso c=0 gamma=2 (regua do meio)
 def _envelope_err_fd(net, g, h=1e-6):
     """max_e |dJ/dg_e - (dphi_e)^2| por diferencas finitas centrais.
 
@@ -273,7 +284,7 @@ def test_theorem_2_c0_g2():
     print("test_theorem_2_c0_g2 ok")
 
 
-# ----------------------------------------------------------------- T2G Teorema 2, identidade geral (c>0 e/ou gamma!=2)
+# ----------------------------------------------------------------- Teorema 2 (chave T2G) identidade geral (c>0 e/ou gamma!=2)
 def test_theorem_2_general():
     """Teorema 2 — identidade estacionaria GERAL D = gamma*C + (1-gamma)*c*Sigma g.
 
@@ -306,7 +317,7 @@ def test_theorem_2_general():
     print("test_theorem_2_general ok")
 
 
-# ----------------------------------------------------------------- T3 Teorema B (Hodge-Morse / espectro do Hessiano)
+# ----------------------------------------------------------------- Teorema 3 (chave B) Hodge-Morse / espectro do Hessiano
 def hessF_numeric(net, g, h=1e-6):
     m = len(g); H = np.zeros((m, m))
     for j in range(m):
@@ -365,7 +376,7 @@ def test_theorem_B():
     RES["theorem_B"] = out
 
 
-# ----------------------------------------------------------------- T3 pitchfork em gamma=1 (2 arestas paralelas)
+# ----------------------------------------------------------------- Teorema 4(a) (chave pitch) pitchfork em gamma=1 (2 arestas paralelas)
 def test_pitchfork():
     gams = np.linspace(0.5, 1.5, 21)
     asym = []
@@ -383,7 +394,7 @@ def test_pitchfork():
     RES["pitchfork"] = dict(gamma=gams.tolist(), asym=asym)
 
 
-# ----------------------------------------------------------------- T4 transcritica em cadeia (Dirichlet + custo linear c)
+# ----------------------------------------------------------------- Teorema 4(d) (chave chain) transcritica em cadeia (Dirichlet + custo linear c)
 def test_chain_transcritical():
     c, k = 0.25, 1.0
     fig, ax = plt.subplots(figsize=(6.2, 4))
@@ -406,7 +417,7 @@ def test_chain_transcritical():
     RES["chain_transcritical"] = out
 
 
-# ----------------------------------------------------------------- T5 dobra exata (1 canal + fonte de Thevenin, gamma<1)
+# ----------------------------------------------------------------- Teorema 4(c) (chave fold) dobra exata (1 canal + fonte de Thevenin, gamma<1)
 def test_fold():
     k, gs, gam = 1.0, 1.0, 0.5
     gc = gs * (1 - gam) / (1 + gam)
@@ -435,7 +446,7 @@ def test_fold():
     RES["fold"] = out
 
 
-# ----------------------------------------------------------------- T6 memoria fracionaria (Caputo, L1)
+# ----------------------------------------------------------------- Proposicao 6 (chave frac) memoria fracionaria (Caputo, L1)
 def caputo_L1(f, y0, T, N, alpha):
     h = T / N
     t = np.linspace(0, T, N + 1)
@@ -488,17 +499,76 @@ def test_fractional():
     RES["fractional"] = out
 
 
+# ----------------------------------------------------------------- Teorema 4 (chave C) pontos criticos exatos
 def test_theorem_C():
-    """Minimal test for Theorem C: runs a small network and stores a result."""
+    """Teorema 4 do artigo -- pontos criticos exatos (alinhamento de nomenclatura).
+
+    Historicamente esta chave rodava apenas uma rede 4x4 (gamma=2) checando
+    convergencia, o que confundia quem lia o script: no artigo o "Teorema 4" e o
+    dos pontos criticos -- 4(c) dobra (E_c) e 4(d) transcritical (V_c) --, enquanto
+    as chaves A/B/C do codigo correspondem aos Teoremas 1/3/4 do PDF.
+
+    Agora o grupo C verifica de fato o Teorema 4:
+
+      4(c) dobra (1 canal, fonte de Thevenin, gamma<1):
+          g_c = gs (1-gamma)/(1+gamma)
+          E_c = 2 sqrt(k)/(1+gamma) * [gs (1-gamma)/(1+gamma)]^((gamma-1)/2)
+          -> resolucao numerica de F'(g) = F''(g) = 0 (fsolve) comparada a
+             formula fechada e ao valor E_c = 1,7548 citado no artigo.
+      4(d) transcritical (cadeia Dirichlet, gamma=2, custo linear c):
+          V_c = N sqrt(c); abaixo do limiar o canal e podado (g* -> 0),
+          acima o equilibrio converge para g* = ((V/N)^2 - c)/k.
+
+    Mantem tambem a checagem original de convergencia do fluxo.
+    """
+    out = {}
+
+    # --- sanidade: convergencia do fluxo num grafo pequeno (gamma=2) ---
     n, m = 4, 4
     edges = [(0, 1), (1, 2), (2, 3), (3, 0)]
     net = Net(n, edges, 0, 3, mode="neumann", k=1.0, gamma=2.0, E=1.0, gs=1.0, I=1.0)
-    rng = __import__("numpy").random.default_rng(0)
+    rng = np.random.default_rng(0)
     g0 = rng.uniform(0.5, 2.0, m)
     tt, G = net.run(g0, 20, npts=20)
     gstar = net.minimizer(G[:, -1])
-    max_dist = float(np.max(np.abs(G[:, -1] - gstar)))
-    RES["theorem_C"] = dict(max_dist_to_minimizer=max_dist, n=n, m=m)
+    out["max_dist_to_minimizer"] = float(np.max(np.abs(G[:, -1] - gstar)))
+    out["n"], out["m"] = n, m
+
+    # --- 4(c) dobra: formula fechada vs. resolucao numerica de F' = F'' = 0 ---
+    k, gs, gam = 1.0, 1.0, 0.5
+    gc = gs * (1 - gam) / (1 + gam)
+    Ec = 2 / (1 + gam) * np.sqrt(k) * gc ** ((gam - 1) / 2)
+
+    def _fold_eqs(x):
+        g, E = x
+        Fp = -E ** 2 * gs ** 2 / (g + gs) ** 2 + k * g ** (gam - 1)
+        Fpp = 2 * E ** 2 * gs ** 2 / (g + gs) ** 3 + k * (gam - 1) * g ** (gam - 2)
+        return [Fp, Fpp]
+
+    g_num, E_num = fsolve(_fold_eqs, [gc * 1.2, Ec * 0.8])
+    out["fold"] = dict(gamma=gam, k=k, gs=gs, g_c=float(gc), E_c=float(Ec),
+                       g_c_num=float(g_num), E_c_num=float(E_num),
+                       abs_err_E_c=float(abs(E_num - Ec)),
+                       E_c_artigo=1.7548, abs_err_vs_artigo=float(abs(Ec - 1.7548)))
+
+    # --- 4(d) transcritical: V_c = N sqrt(c) verificado pela dinamica ---
+    c, kch = 0.25, 1.0
+    chain = {}
+    for N in (1, 2, 3, 4):
+        Vc = float(N * np.sqrt(c))
+        edges_ch = [(i, i + 1) for i in range(N)]
+        row = dict(Vc=Vc)
+        for tag, V in (("below", 0.9 * Vc), ("above", 1.05 * Vc)):
+            net_ch = Net(N + 1, edges_ch, 0, N, mode="dirichlet", E=V,
+                         k=kch, gamma=2.0, c=c)
+            _, Gc = net_ch.run(np.full(N, 0.5), 400, npts=20)
+            row["g_num_" + tag] = float(Gc[:, -1].mean())
+        row["g_theory_above"] = max(((1.05 * Vc / N) ** 2 - c) / kch, 0.0)
+        row["err_above"] = float(abs(row["g_num_above"] - row["g_theory_above"]))
+        chain[N] = row
+    out["chain"] = chain
+
+    RES["theorem_C"] = out
     print("test_theorem_C ok")
 
 
