@@ -38,6 +38,17 @@
 | **Prototipagem de controladores adaptativos** | O script `codigo/otra_unified.py` aceita parâmetros via linha de comando (`python codigo/otra_unified.py A B fold`), permitindo integração em pipelines de otimização. |
 | **Integração com frameworks de Machine Learning** | Os dados gerados (`results.json`, figuras) podem ser importados em notebooks Python para análise de séries temporais ou treinamento de modelos preditivos. |
 
+## Leitura direta (índice externo)
+
+Os arquivos internos do repositório (artigo em PDF, código-fonte individual,
+provas formais e documentação) estão indexados para leitura direta, sem navegar
+pelas pastas:
+
+* **Índice completo:** <https://ebiossanto.github.io/redes-adaptativas-fluxo-energetico/> (GitHub Pages — página `index.html` deste repositório)
+* **PDF do artigo (leitura direta):** <https://raw.githubusercontent.com/ebiossanto/redes-adaptativas-fluxo-energetico/master/papers/01-paper-principal/artigo-completo.pdf>
+* **Código-fonte principal:** [`codigo/otra_unified.py`](https://github.com/ebiossanto/redes-adaptativas-fluxo-energetico/blob/master/codigo/otra_unified.py)
+* **Provas formais Lean:** [`lean_project/Otra.lean`](https://github.com/ebiossanto/redes-adaptativas-fluxo-energetico/blob/master/lean_project/Otra.lean) · [`lean_project/Otra/Lyapunov.lean`](https://github.com/ebiossanto/redes-adaptativas-fluxo-energetico/blob/master/lean_project/Otra/Lyapunov.lean)
+
 ## Tabela de evidências (diretriz do projeto)
 
 Cada afirmação deste README é cruzada abaixo com o arquivo que a comprova —

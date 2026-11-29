@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Índice de leitura direta dos arquivos do projeto OTRA — Redes Adaptativas por Fluxo de Energia. Artigo em PDF, código-fonte, provas formais e documentação.">
+<title>OTRA — Índice de leitura direta</title>
+<style>
+  :root { --azul:#0b3d91; --cinza:#57606a; --borda:#d0d7de; }
+  * { box-sizing:border-box; }
+  body { font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+         margin:0; padding:2rem 1rem; color:#1f2328; background:#fff; line-height:1.5; }
+  main { max-width:60rem; margin:0 auto; }
+  h1 { color:var(--azul); border-bottom:3px solid var(--azul); padding-bottom:.4rem; }
+  h2 { margin-top:2rem; color:var(--azul); font-size:1.15rem; }
+  p.lead { color:var(--cinza); }
+  table { border-collapse:collapse; width:100%; font-size:.95rem; }
+  th, td { border:1px solid var(--borda); padding:.5rem .7rem; text-align:left; vertical-align:top; }
+  th { background:#f6f8fa; }
+  tr:nth-child(even) td { background:#f6f8fa; }
+  a { color:#0969da; text-decoration:none; }
+  a:hover { text-decoration:underline; }
+  .raw { font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:.85rem; }
+  .tag { display:inline-block; font-size:.75rem; padding:.1rem .45rem; border-radius:999px;
+         background:#ddf4ff; color:#0969da; border:1px solid #b6e3ff; margin-left:.35rem; }
+  footer { margin-top:2.5rem; padding-top:1rem; border-top:1px solid var(--borda);
+           color:var(--cinza); font-size:.85rem; }
+  code { background:#f6f8fa; padding:.1rem .35rem; border-radius:4px; font-size:.9em; }
+</style>
+</head>
+<body>
+<main>
+
+<h1>OTRA — Índice de leitura direta</h1>
+<p class="lead">
+Repositório: <a href="https://github.com/ebiossanto/redes-adaptativas-fluxo-energetico">github.com/ebiossanto/redes-adaptativas-fluxo-energetico</a><br>
+Índice dos arquivos internos do projeto <strong>Redes Adaptativas por Fluxo de Energia</strong>
+(artigo, código-fonte, provas formais e documentação), com links de visualização e de
+leitura direta (raw). Atualizado em 2026-11-29.
+</p>
+
+<h2>📄 Artigo principal <span class="tag">F1-1</span></h2>
+<table>
+<tr><th>Arquivo</th><th>Visualizar (GitHub)</th><th>Leitura direta (raw)</th></tr>
+<tr><td><strong>Artigo completo (PDF, 15 pp., 5 figuras)</strong></td>
+    <td><a href="https://github.com/ebiossanto/redes-adaptativas-fluxo-energetico/blob/master/papers/01-paper-principal/artigo-completo.pdf">artigo-completo.pdf</a></td>
+    <td><a class="raw" href="https://raw.githubusercontent.com/ebiossanto/redes-adaptativas-fluxo-energetico/master/papers/01-paper-principal/artigo-completo.pdf">abrir PDF</a></td></tr>
+<tr><td>Fonte LaTeX</td>
+    <td><a href="https://github.com/ebiossanto/redes-adaptativas-fluxo-energetico/blob/master/papers/01-paper-principal/artigo-completo.tex">artigo-completo.tex</a></td>
+    <td><a class="raw" href="https://raw.githubusercontent.com/ebiossanto/redes-adaptativas-fluxo-energetico/master/papers/01-paper-principal/artigo-completo.tex">.tex cru</a></td></tr>
+<tr><td>Fonte Markdown (canônica)</td>
+    <td><a href="https://github.com/ebiossanto/redes-adaptativas-fluxo-energetico/blob/master/papers/01-paper-principal/artigo-completo.md">artigo-completo.md</a></td>
+    <td><a class="raw" href="https://raw.githubusercontent.com/ebiossanto/redes-adaptativas-fluxo-energetico/master/papers/01-paper-principal/artigo-completo.md">.md cru</a></td></tr>
+<tr><td>Pacote-fonte do arXiv (zip: .tex + 5 figuras PDF)</td>
+    <td><a href="https://github.com/ebiossanto/redes-adaptativas-fluxo-energetico/tree/master/papers/03-submissao">pasta 03-submissao</a></td>
+    <td><em>artefato local (não versionado) — regenere conforme <code>docs/submissao-arxiv.md</code> §3</em></td></tr>
+</table>
+
+<h2>🖼️ Figuras do artigo (PNG para leitura no navegador)</h2>
+<table>
+<tr><th>Figura</th><th>PNG</th><th>PDF (original)</th></tr>
+<tr><td>Fig. 1 — Monotonicidade de F (Teorema 1)</td>
+    <td><a href="https://raw.githubusercontent.com/ebiossanto/redes-adaptativas-fluxo-energetico/master/papers/01-paper-principal/figuras/fig1_lyapunov.png">fig1_lyapunov.png</a></td>
+    <td><a class="raw" href="https://raw.githubusercontent.com/ebiossanto/redes-adaptativas-fluxo-energetico/master/papers/01-paper-principal/figuras/fig1_lyapunov.pdf">.pdf</a></td></tr>
+<tr><td>Fig. 2 — Perda de simetria, limiar γ_c = 1 (Teorema 4a)</td>
+    <td><a href="https://raw.githubusercontent.com/ebiossanto/redes-adaptativas-fluxo-energetico/master/papers/01-paper-principal/figuras/fig2_pitchfork.png">fig2_pitchfork.png</a></td>
+    <td><a class="raw" href="https://raw.githubusercontent.com/ebiossanto/redes-adaptativas-fluxo-energetico/master/papers/01-paper-principal/figuras/fig2_pitchfork.pdf">.pdf</a></td></tr>
+<tr><td>Fig. 3 — Transcrítica numa cadeia (Teorema 4d)</td>
+    <td><a href="https://raw.githubusercontent.com/ebiossanto/redes-adaptativas-fluxo-energetico/master/papers/01-paper-principal/figuras/fig3_chain.png">fig3_chain.png</a></td>
+    <td><a class="raw" href="https://raw.githubusercontent.com/ebiossanto/redes-adaptativas-fluxo-energetico/master/papers/01-paper-principal/figuras/fig3_chain.pdf">.pdf</a></td></tr>
+<tr><td>Fig. 4 — Diagrama da dobra (Teorema 4c)</td>
+    <td><a href="https://raw.githubusercontent.com/ebiossanto/redes-adaptativas-fluxo-energetico/master/papers/01-paper-principal/figuras/fig4_fold.png">fig4_fold.png</a></td>
+    <td><a class="raw" href="https://raw.githubusercontent.com/ebiossanto/redes-adaptativas-fluxo-energetico/master/papers/01-paper-principal/figuras/fig4_fold.pdf">.pdf</a></td></tr>
+<tr><td>Fig. 5 — Relaxação fracionária (Proposição 6)</td>
+    <td><a href="https://raw.githubusercontent.com/ebiossanto/redes-adaptativas-fluxo-energetico/master/papers/01-paper-principal/figuras/fig5_fractional.png">fig5_fractional.png</a></td>
+    <td><a class="raw" href="https://raw.githubusercontent.com/ebiossanto/redes-adaptativas-fluxo-energetico/master/papers/01-paper-principal/figuras/fig5_fractional.pdf">.pdf</a></td></tr>
+</table>
+
+<h2>🐍 Código-fonte Python</h2>
+<table>
+<tr><th>Arquivo</th><th>Visualizar (GitHub)</th><th>Leitura direta (raw)</th></tr>
+<tr><td><strong>Módulo unificado</strong> (ODEs, minimizador, figuras, testes A–F)</td>
+    <td><a href="https://github.com/ebiossanto/redes-adaptativas-fluxo-energetico/blob/master/codigo/otra_unified.py">codigo/otra_unified.py</a></td>
+    <td><a class="raw" href="https://raw.githubusercontent.com/ebiossanto/redes-adaptativas-fluxo-energetico/master/codigo/otra_unified.py">.py cru</a></td></tr>
+<tr><td>Métricas consolidadas</td>
+    <td><a href="https://github.com/ebiossanto/redes-adaptativas-fluxo-energetico/blob/master/codigo/results.json">codigo/results.json</a></td>
+    <td><a class="raw" href="https://raw.githubusercontent.com/ebiossanto/redes-adaptativas-fluxo-energetico/master/codigo/results.json">.json cru</a></td></tr>
+<tr><td>Suíte pytest (9 testes, 8 arquivos)</td>
+    <td><a href="https://github.com/ebiossanto/redes-adaptativas-fluxo-energetico/tree/master/tests">pasta tests/</a></td>
+    <td>—</td></tr>
+<tr><td>Configuração do pacote</td>
+    <td><a href="https://github.com/ebiossanto/redes-adaptativas-fluxo-energetico/blob/master/pyproject.toml">pyproject.toml</a></td>
+    <td><a class="raw" href="https://raw.githubusercontent.com/ebiossanto/redes-adaptativas-fluxo-energetico/master/pyproject.toml">.toml cru</a></td></tr>
+</table>
+
+<h2>🧮 Formalização Lean 4 <span class="tag">F1-2</span></h2>
+<table>
+<tr><th>Arquivo</th><th>Visualizar (GitHub)</th><th>Leitura direta (raw)</th></tr>
+<tr><td><strong>Teorema 2</strong> — núcleo puro, sem Mathlib, sem <code>sorry</code></td>
+    <td><a href="https://github.com/ebiossanto/redes-adaptativas-fluxo-energetico/blob/master/lean_project/Otra.lean">lean_project/Otra.lean</a></td>
+    <td><a class="raw" href="https://raw.githubusercontent.com/ebiossanto/redes-adaptativas-fluxo-energetico/master/lean_project/Otra.lean">.lean cru</a></td></tr>
+<tr><td><strong>Teorema 1, item (2)</strong> — identidade de Lyapunov (Mathlib, sem <code>sorry</code>)</td>
+    <td><a href="https://github.com/ebiossanto/redes-adaptativas-fluxo-energetico/blob/master/lean_project/Otra/Lyapunov.lean">lean_project/Otra/Lyapunov.lean</a></td>
+    <td><a class="raw" href="https://raw.githubusercontent.com/ebiossanto/redes-adaptativas-fluxo-energetico/master/lean_project/Otra/Lyapunov.lean">.lean cru</a></td></tr>
+<tr><td>Raiz da biblioteca com Mathlib</td>
+    <td><a href="https://github.com/ebiossanto/redes-adaptativas-fluxo-energetico/blob/master/lean_project/OtraMathlib.lean">lean_project/OtraMathlib.lean</a></td>
+    <td><a class="raw" href="https://raw.githubusercontent.com/ebiossanto/redes-adaptativas-fluxo-energetico/master/lean_project/OtraMathlib.lean">.lean cru</a></td></tr>
+<tr><td>Executável de verificação</td>
+    <td><a href="https://github.com/ebiossanto/redes-adaptativas-fluxo-energetico/blob/master/lean_project/Main.lean">lean_project/Main.lean</a></td>
+    <td><a class="raw" href="https://raw.githubusercontent.com/ebiossanto/redes-adaptativas-fluxo-energetico/master/lean_project/Main.lean">.lean cru</a></td></tr>
+<tr><td>Configuração (dependências, alvos)</td>
+    <td><a href="https://github.com/ebiossanto/redes-adaptativas-fluxo-energetico/blob/master/lean_project/lakefile.toml">lakefile.toml</a> · <a href="https://github.com/ebiossanto/redes-adaptativas-fluxo-energetico/blob/master/lean_project/lean-toolchain">lean-toolchain</a></td>
+    <td>—</td></tr>
+</table>
+
+<h2>📚 Documentação e provas</h2>
+<table>
+<tr><th>Documento</th><th>Leitura direta (raw)</th></tr>
+<tr><td>Provas formais (Teoremas 1–4, §2.6 pendências)</td>
+    <td><a class="raw" href="https://raw.githubusercontent.com/ebiossanto/redes-adaptativas-fluxo-energetico/master/papers/02-provas-formais/provas.md">provas.md</a></td></tr>
+<tr><td>Relatório de reprodução (Fase 0, linha a linha)</td>
+    <td><a class="raw" href="https://raw.githubusercontent.com/ebiossanto/redes-adaptativas-fluxo-energetico/master/docs/relatorio-reproducao.md">relatorio-reproducao.md</a></td></tr>
+<tr><td>Documento em linguagem simples (divulgação, F1-4)</td>
+    <td><a class="raw" href="https://raw.githubusercontent.com/ebiossanto/redes-adaptativas-fluxo-energetico/master/docs/documento-linguagem-simples.md">documento-linguagem-simples.md</a></td></tr>
+<tr><td>Checklist de submissão arXiv (F1-3)</td>
+    <td><a class="raw" href="https://raw.githubusercontent.com/ebiossanto/redes-adaptativas-fluxo-energetico/master/docs/submissao-arxiv.md">submissao-arxiv.md</a></td></tr>
+<tr><td>Roadmap de desenvolvimento (F0–F4)</td>
+    <td><a class="raw" href="https://raw.githubusercontent.com/ebiossanto/redes-adaptativas-fluxo-energetico/master/docs/roadmap-desenvolvimento.md">roadmap-desenvolvimento.md</a></td></tr>
+<tr><td>Análise do trabalho</td>
+    <td><a class="raw" href="https://raw.githubusercontent.com/ebiossanto/redes-adaptativas-fluxo-energetico/master/docs/analise-trabalho.md">analise-trabalho.md</a></td></tr>
+<tr><td>Resumo para revisão</td>
+    <td><a class="raw" href="https://raw.githubusercontent.com/ebiossanto/redes-adaptativas-fluxo-energetico/master/docs/resumo-para-revisao.md">resumo-para-revisao.md</a></td></tr>
+<tr><td>Roteiro operacional</td>
+    <td><a class="raw" href="https://raw.githubusercontent.com/ebiossanto/redes-adaptativas-fluxo-energetico/master/CONTINUITY.md">CONTINUITY.md</a></td></tr>
+<tr><td>README (inclui a tabela de evidências)</td>
+    <td><a class="raw" href="https://raw.githubusercontent.com/ebiossanto/redes-adaptativas-fluxo-energetico/master/README.md">README.md</a></td></tr>
+</table>
+
+<h2>🔬 Referências e citação</h2>
+<table>
+<tr><th>Arquivo</th><th>Leitura direta (raw)</th></tr>
+<tr><td>Referências verificadas (18 refs, Fase 0)</td>
+    <td><a class="raw" href="https://raw.githubusercontent.com/ebiossanto/redes-adaptativas-fluxo-energetico/master/referencias.bib">referencias.bib</a></td></tr>
+<tr><td>Citação (CFF)</td>
+    <td><a class="raw" href="https://raw.githubusercontent.com/ebiossanto/redes-adaptativas-fluxo-energetico/master/CITATION.cff">CITATION.cff</a></td></tr>
+<tr><td>Licença MIT</td>
+    <td><a class="raw" href="https://raw.githubusercontent.com/ebiossanto/redes-adaptativas-fluxo-energetico/master/LICENSE">LICENSE</a></td></tr>
+</table>
+
+<footer>
+<p><strong>Como verificar tudo localmente:</strong>
+<code>git clone https://github.com/ebiossanto/redes-adaptativas-fluxo-energetico.git</code> ·
+<code>pip install -e ".[test]"</code> · <code>python -m pytest tests/</code> (9 passed) ·
+<code>cd lean_project &amp;&amp; lake build</code> (provas sem <code>sorry</code>).<br>
+A CI do GitHub repete pytest + compilação Lean + auditoria de axiomas a cada push.<br>
+<em>Nota:</em> o <code>arxiv-source.zip</code> é artefato local de envio (não versionado — regenere conforme
+<code>docs/submissao-arxiv.md</code> §3). Este índice é servido pelo GitHub Pages.</p>
+</footer>
+
+</main>
+</body>
+</html>
