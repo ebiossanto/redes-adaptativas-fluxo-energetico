@@ -29,7 +29,7 @@ Este documento organiza as ideias de desenvolvimento do trabalho em fases, do cu
 | ID | Atividade | Entrega | Prioridade | Status |
 |----|-----------|---------|------------|--------|
 | F1-1 | Redigir artigo completo baseado em `01-paper-principal` (Resumo, Intro, Modelo, Resultados, Discussão, Referências) | `papers/01-paper-principal/artigo-completo.md` (e .tex) | Alta | ✅ `.md` + `.tex` + PDF (15 pp., 5 figuras em PDF), compilado sem erros (TinyTeX, 2026-11-29) |
-| F1-2 | Formalizar Teorema 1 em verificador de teoremas (Lean 4 / Mathlib) como prova de conceito | Projeto Lean no repositório | Média | ◐ Parcial: Teorema 2 formalizado em núcleo puro (`lean_project/Otra.lean`, sem Mathlib, sem `sorry`); Teorema 1 (convexidade/convergência) exige Mathlib — pendente |
+| F1-2 | Formalizar Teorema 1 em verificador de teoremas (Lean 4 / Mathlib) como prova de conceito | Projeto Lean no repositório | Média | ◐ Parcial: Teorema 2 em núcleo puro (`Otra.lean`, sem `sorry`) **+ Mathlib `v4.36.0-rc2` habilitado** e item (2) do Teorema 1 (identidade de Lyapunov, monotonia e decaimento estrito) formalizado em `Otra/Lyapunov.lean` sem `sorry`; itens 1, 3 e 4 (coercividade, minimizador, LaSalle) pendentes |
 | F1-3 | Submeter o artigo a periódico de sistemas complexos / física estatística / ecologia de sistemas | Pré-print (arXiv) + submissão | Alta | ◐ Preparações prontas: PDF, pacote-fonte e checklist em `docs/submissao-arxiv.md`; o envio depende de conta/endorsement (autor) e o periódico exigirá versão em inglês |
 | F1-4 | Escrever documento em linguagem simples para divulgação | `docs/documento-linguagem-simples.md` | Alta | ✅ Atualizado com estado real (referências verificadas, Teorema 1 condicional, comandos de reprodução, CI e prova Lean) |
 

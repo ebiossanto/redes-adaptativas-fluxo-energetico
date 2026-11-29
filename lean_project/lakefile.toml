@@ -1,6 +1,6 @@
 name = "otra"
 version = "0.1.0"
-defaultTargets = ["Otra"]
+defaultTargets = ["Otra", "OtraMathlib"]
 
 # Projeto Lean 4 de prova de conceito do modelo OTRA-γ.
 #
@@ -11,14 +11,26 @@ defaultTargets = ["Otra"]
 # O executável `otra` imprime uma verificação numérica concreta.
 #
 # Para a formalização completa do Teorema 1 (convexidade/convergência, que exige
-# Mathlib), adicione a dependência e troque o import:
-#
-#     require mathlib from git "https://github.com/leanprover-community/mathlib4.git" @ "v4.36.0-rc2"
-#
-# e então `lake update` + `lake build` (build frio do Mathlib é demorado).
+# Mathlib), a dependência está habilitada abaixo com tag igual ao `lean-toolchain`
+# (v4.36.0-rc2). O cache binário é obtido com `lake exe cache get` (build frio
+# do Mathlib é demorado e dispensado pelo cache).
 
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.36.0-rc2"
+
+# Biblioteca principal (núcleo puro): `Otra.lean` NÃO importa Mathlib e pode
+# ser copiada para qualquer projeto Lean 4 "cru". É a primeira `lean_lib` do
+# arquivo, portanto a raiz detectada por `axiom-audit` na CI.
 [[lean_lib]]
 name = "Otra"
+
+# Biblioteca com Mathlib: reúne os módulos que exigem a dependência
+# (hoje `Otra/Lyapunov.lean`, componente de Lyapunov do Teorema 1).
+[[lean_lib]]
+name = "OtraMathlib"
+roots = ["OtraMathlib"]
 
 [[lean_exe]]
 name = "otra"

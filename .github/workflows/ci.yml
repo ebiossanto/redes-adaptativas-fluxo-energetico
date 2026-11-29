@@ -46,6 +46,8 @@ jobs:
       # Compila lean_project/ e audita os axiomas das declarações:
       # falha se algum teorema depender de `sorryAx` (sorry/admit), de
       # axiomas caseiros ou de `native_decide` fora da allowlist abaixo.
+      # Raiz automática = primeira lean_lib (`Otra`, núcleo puro): audita
+      # os teoremas do Teorema 2 (módulo `Otra.lean`).
       - uses: leanprover/lean-action@v1
         with:
           lake-package-directory: lean_project
@@ -54,3 +56,15 @@ jobs:
           # numa instância CONCRETA fechada (a aritmética de ℚ não é redutível
           # pelo núcleo). Os teoremas gerais não o utilizam.
           axiom-audit-allow: "propext,Classical.choice,Quot.sound,Lean.ofReduceBool"
+
+      # Segunda auditoria: módulos que dependem do Mathlib (raiz `Otra.Lyapunov`,
+      # componente de Lyapunov do Teorema 1). O build já está pronto — o passo
+      # só repete a auditoria com a raiz correspondente.
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: lean_project
+          build: false
+          axiom-audit: true
+          axiom-audit-root: "Otra.Lyapunov"
+          axiom-audit-allow: "propext,Classical.choice,Quot.sound,Lean.ofReduceBool"
+          use-github-cache: false

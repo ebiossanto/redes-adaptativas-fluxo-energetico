@@ -49,15 +49,15 @@ figuras/fig5_fractional.pdf
 
 O `.tex` usa só pacotes padrão (`amsmath`, `amssymb`, `amsthm`, `booktabs`,
 `graphicx`, `hyperref`) e as referências estão embutidas (não há `.bib`/`.bbl`
-a enviar). Regenerar o zip:
+a enviar). O pacote já foi gerado: **`papers/03-submissao/arxiv-source.zip`**
+(6 arquivos: `.tex` + 5 figuras PDF). Para regenerar:
 
 ```powershell
 cd papers/01-paper-principal
 Compress-Archive -Path artigo-completo.tex, figuras/*.pdf -DestinationPath ..\03-submissao\arxiv-source.zip -Force
 ```
 
-*(criar a pasta `papers/03-submissao/` antes; o zip não é versionado — é
-artefato de envio.)*
+*(o zip não é versionado — é artefato de envio; ver `.gitignore`.)*
 
 ## 4. Passo a passo do envio (requer conta do autor)
 

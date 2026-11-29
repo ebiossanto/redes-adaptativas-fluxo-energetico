@@ -213,4 +213,13 @@ A linearização da dinâmica é −G · Hess F / τ, com a mesma inércia que H
 
 ## 6. Observações sobre formalização
 
-As demonstrações acima estão prontas para formalização em um verificador de teoremas (candidato natural: Lean 4 / Mathlib). O Teorema 1 (convexidade, coercividade, entropia relativa e lema de Barbalat) é o candidato natural, mas a formalização deve carregar explicitamente as hipóteses condicionais da §2.6. A revisão independente e a formalização ainda estão pendentes.
+As demonstrações acima estão prontas para formalização em um verificador de teoremas (candidato natural: Lean 4 / Mathlib). O Teorema 1 (convexidade, coercividade, entropia relativa e lema de Barbalat) é o candidato natural, mas a formalização deve carregar explicitamente as hipóteses condicionais da §2.6.
+
+**Status (2026-11-29):** a formalização começou. No repositório (`lean_project/`):
+
+- **Teorema 2:** formalizado integralmente em núcleo puro (`Otra.lean`, sem `sorry`, sem Mathlib) — incluindo os Corolários 2.1–2.3.
+- **Teorema 1, item (2) [Proposição 1]:** formalizado em `Otra/Lyapunov.lean` com Mathlib `v4.36.0-rc2` — a identidade de Lyapunov `dF/dt = −(1/τ)·Σ g_e·(∂_e F)²`, a monotonia `dF/dt ≤ 0` e o decaimento estrito fora dos estacionários (`lyapunov_derivative_identity`, `lyapunov_derivative_nonpos`, `lyapunov_derivative_strict`).
+- **Teorema 1, itens 1, 3 e 4:** pendentes — invariantância do ortante positivo, coercividade, existência/unicidade do minimizador interior e convergência por LaSalle (esta última exige topologia/sequências no Mathlib).
+- **Teoremas 3 e 4:** não formalizados (decomposição de Hodge e bifurcações — exigem álgebra matricial e análise de ramos; candidatos para Mathlib).
+
+A CI do GitHub compila tudo e audita os axiomas das duas raízes (`Otra` e `Otra.Lyapunov`) a cada push. A revisão independente continua pendente.

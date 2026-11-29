@@ -139,4 +139,4 @@ cd lean_project && lake build      # prova formal do Teorema 2 em Lean 4
 ```
 
 - A **CI do GitHub** repete essas verificações a cada push (pytest + compilação Lean + auditoria de axiomas).
-- A **prova formal** (`lean_project/Otra.lean`) verifica o Teorema 2 sem `sorry`; o Teorema 1 é condicional (ver `provas.md` §2.6).
+- A **prova formal** (`lean_project/Otra.lean`) verifica o Teorema 2 sem `sorry`; o componente de Lyapunov do Teorema 1 (`Otra/Lyapunov.lean`, com Mathlib) também está provado sem `sorry`. Os demais itens do Teorema 1 seguem condicionais (ver `provas.md` §2.6).

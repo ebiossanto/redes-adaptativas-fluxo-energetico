@@ -6,29 +6,31 @@ Este documento descreve os próximos passos recomendados para o desenvolvimento,
 
 ## 1. Compilar o Lean (verificação formal)
 
-### 1.1. Estado atual (2026-11-28)
+### 1.1. Estado atual (2026-11-29)
 - **Toolchain** `leanprover/lean4:v4.36.0-rc2` via ELAN (pinned em `lean_project/lean-toolchain`).
 - **`lean_project/Otra.lean`**: prova de conceito em **núcleo puro (sem Mathlib)** do Teorema 2 corrigido (identidade estacionária dissipação–custo e a "regra do meio" no caso c = 0, γ = 2), sem `sorry`.
-- **`lakefile.toml`** autocontido (sem dependências externas). Os esqueletos antigos (`_entry.lean`, `Math.lean`, `Math/Basic.lean`, `leanproject.toml`) foram movidos para `lean_project/_arquivo/`.
+- **`lean_project/Otra/Lyapunov.lean`**: com **Mathlib `v4.36.0-rc2` habilitado** (mesma tag do `lean-toolchain`), formaliza o item (2) do Teorema 1 — identidade de Lyapunov, monotonia `dF/dt ≤ 0` e decaimento estrito — sem `sorry`.
+- **`lakefile.toml`**: duas bibliotecas (`Otra` núcleo puro; `OtraMathlib` raiz dos módulos com Mathlib), `defaultTargets` compila as duas. Os esqueletos antigos (`_entry.lean`, `Math.lean`, `Math/Basic.lean`, `leanproject.toml`) estão em `lean_project/_arquivo/`.
+- **Cache do Mathlib**: `lake exe cache get` baixa os oleans pré-compilados (~9000 arquivos; a CI do `lean-action` faz isso automaticamente).
 
 ### 1.2. Como compilar e executar
 
 ```powershell
 Set-Location "D:\Redes adaptativas\repositorio-github\redes-adaptativas-fluxo-energetico\lean_project"
-lake update     # resolve a toolchain (sem dependências externas)
-lake build      # verifica os teoremas → "Build completed successfully"
-lake exe otra   # imprime a verificação numérica concreta (D = k·Σg² = 3)
+lake exe cache get  # 1ª vez apenas: baixa o cache do Mathlib
+lake build          # verifica os teoremas das duas bibliotecas → "Build completed successfully"
+lake exe otra       # imprime a verificação numérica concreta (D = k·Σg² = 3)
 ```
 
-### 1.3. Próximo passo — Teorema 1 (exige Mathlib)
+### 1.3. Próximo passo — restantes do Teorema 1 (Mathlib já habilitado)
 
-O Teorema 1 (convexidade de `F` e convergência ao minimizador) é **condicional** na revisão atual e exige `Mathlib` (`Analysis.Convex`, topologia, etc.). Para habilitá-lo:
+O Teorema 1 (convexidade de `F` e convergência ao minimizador) é **condicional** na revisão atual. O item (2) (Lyapunov) já está provado; faltam:
 
-1. Adicionar ao `lakefile.toml`:
-   ```toml
-   require mathlib from git "https://github.com/leanprover-community/mathlib4.git" @ "v4.36.0-rc2"
-   ```
-2. Rodar `lake update` + `lake build` (o build frio do Mathlib é demorado).
+1. **Item 1** — invariantância do ortante positivo (quase direto, sem Mathlib pesado).
+2. **Item 3** — convexidade estrita de `F` (`Analysis.Convex` + convexidade de `rpow` para `γ > 1`).
+3. **Item 4** — coercividade e convergência por LaSalle (topologia/sequências; o item 3 é pré-requisito natural).
+
+As hipóteses condicionais obrigatórias (§2.6 de `papers/02-provas-formais/provas.md`) devem aparecer como hipóteses explícitas nos enunciados formais.
 
 ### 1.4. Rotina de manutenção
 - Ao atualizar o Lean (`elan self update`), confira se `lean-toolchain` permanece consistente com a toolchain instalada.
@@ -243,7 +245,7 @@ Após o push, o repositório estará disponível em https://github.com/seu_usuar
 - `pyproject.toml` – configuração do pacote Python.
 - `codigo/otra_unified.py` – núcleo numérico.
 - `tests/` – suite de testes (9 testes).
-- `lean_project/` – prova de conceito Lean 4 (`Otra.lean`, `lakefile.toml` autocontido; esqueletos antigos em `_arquivo/`).
+- `lean_project/` – prova de conceito Lean 4 (`Otra.lean` núcleo puro + `Otra/Lyapunov.lean` com Mathlib; `lakefile.toml` com as duas bibliotecas; esqueletos antigos em `_arquivo/`).
 - `.gitignore` – para ignorar `__pycache__`, `.lean`, `dist/`, `results.json`, etc.
 
 ---

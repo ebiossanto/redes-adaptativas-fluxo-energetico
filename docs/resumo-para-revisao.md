@@ -126,7 +126,7 @@ Pendências em aberto:
 
 1. **Submissão arXiv (F1-3)** — revisão humana do PDF, afiliação/e-mail e endorsement (ação do autor; ver `docs/submissao-arxiv.md` §4–5).
 2. **Publicação PyPI** (`twine upload dist/*` — pacote `otra` 0.1.0 já buildado).
-3. **Lean 4 (F1-2, restante)** — formalizar o Teorema 1 (exige Mathlib: `require` + cache `lake exe cache get`).
+3. **Lean 4 (F1-2, restante)** — formalizar os itens 1, 3 e 4 do Teorema 1 (coercividade, minimizador interior, LaSalle). Mathlib `v4.36.0-rc2` já está habilitado e o item (2) (identidade de Lyapunov) está provado em `lean_project/Otra/Lyapunov.lean`.
 4. **Versão em inglês** do artigo para submissão a periódico (F1-3).
 
 ---
