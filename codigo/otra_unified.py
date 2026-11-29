@@ -21,6 +21,8 @@ Proposicoes 5..6; o codigo usa chaves curtas. Mapeamento oficial:
     chain    = Teorema 4(d)       frac     = Proposicao 6
 Atencao: a chave "C" do codigo e o **Teorema 4** do artigo (pontos criticos),
 nao o Teorema 3 — este e a chave "B".
+Aliases de CLI aceitos (numeracao do artigo): T1->A, 2->T2, 2G->T2G,
+T3->B, T4->C, T4A->pitch, T4C->fold, T4D->chain, P6->frac.
 
 Testes implementados (Teoremas 1-4, Proposicao 6):
   A   Teorema 1 (Lyapunov / convergencia condicional)    -> fig1_lyapunov.png
@@ -38,6 +40,7 @@ Testes implementados (Teoremas 1-4, Proposicao 6):
 Uso:
     python otra_unified.py                 # roda todos os testes (A, T2, T2G, B, pitch, chain, fold, C, frac)
     python otra_unified.py A B fold        # roda somente os testes indicados
+    python otra_unified.py T1 T4C P6       # idem, usando a numeracao do artigo
 
 Dependencias: numpy, scipy, matplotlib.
 Saida:  papers/01-paper-principal/figuras/fig*.png/svg/pdf  (figuras)
@@ -77,6 +80,20 @@ if RESFILE.exists():
         RES = {}
 
 # ----------------------------------------------------------------- rede
+def _solve_psd(A, b):
+    """Resolve A x = b; se A for singular, devolve a solucao de norma minima.
+
+    A poda de arestas (extincao em tempo finito para gamma < 1) pode isolar
+    nos e tornar o Laplaciano reduzido singular; `solve` lancaria LinAlgError
+    nesse caso. `lstsq` (SVD) devolve a solucao de norma minima -- phi = 0 no
+    componente isolado -- sem excecao, mantendo a integracao em andamento.
+    """
+    try:
+        return np.linalg.solve(A, b)
+    except np.linalg.LinAlgError:
+        return np.linalg.lstsq(A, b, rcond=1e-12)[0]
+
+
 class Net:
     def __init__(self, n, edges, s, t, mode="neumann", E=1.0, gs=1.0, I=1.0, k=1.0, gamma=2.0, c=0.0):
         self.n, self.edges, self.s, self.t = n, edges, s, t
@@ -89,7 +106,12 @@ class Net:
         self.k, self.gamma, self.c = k, gamma, c
 
     def potentials(self, g):
-        """devolve phi (n,), com phi_t = 0"""
+        """devolve phi (n,), com phi_t = 0
+
+        Usa `_solve_psd`: em grafos saudaveis resolve por `solve` (bit a bit
+        identico ao anterior); se a poda desconectar o grafo, cai no `lstsq`
+        de norma minima em vez de lancar LinAlgError.
+        """
         n, s, t, B = self.n, self.s, self.t, self.B
         L = B @ np.diag(g) @ B.T
         keep = [v for v in range(n) if v != t]
@@ -105,14 +127,14 @@ class Net:
             phi_r[si] = self.E
             if idx:
                 rhs_i = -Lr[np.ix_(idx, [si])][:, 0] * self.E
-                phi_r[idx] = np.linalg.solve(Lr[np.ix_(idx, idx)] + 1e-300 * np.eye(len(idx)), rhs_i)
+                phi_r[idx] = _solve_psd(Lr[np.ix_(idx, idx)], rhs_i)
             phi = np.zeros(n)
             phi[keep] = phi_r
             return phi
         else:  # thevenin
             Lr[si, si] += self.gs
             rhs[si] = self.gs * self.E
-        phi_r = np.linalg.solve(Lr, rhs)
+        phi_r = _solve_psd(Lr, rhs)
         phi = np.zeros(n)
         phi[keep] = phi_r
         return phi
@@ -144,9 +166,12 @@ class Net:
             return (self.dphi(g) ** 2 - self.c - self.k * g ** (self.gamma - 1)) / tau
         return f
 
-    def run(self, g0, T, tau=1.0, npts=400, tt=None, gmin=1e-9):
+    def run(self, g0, T, tau=1.0, npts=400, tt=None, gmin=1e-9, return_F=False):
         """Integra em u=log g. Para gamma<1 as arestas extinguem em tempo finito: evento terminal
-        quando g_e < gmin; a aresta e declarada extinta (g=0) e a integracao continua na subrede."""
+        quando g_e < gmin; a aresta e declarada extinta (g=0) e a integracao continua na subrede.
+
+        Com return_F=True devolve tambem o funcional ao longo da trajetoria:
+        (t, G, F) em vez de (t, G); por padrao a assinatura antiga e preservada."""
         tt = np.linspace(0, T, npts) if tt is None else np.asarray(tt)
         alive = np.ones(self.m, bool)
         u = np.log(np.asarray(g0, float)) if self.gamma >= 1 else np.asarray(g0, float) ** (1 - self.gamma)
@@ -192,6 +217,8 @@ class Net:
         if Tt[-1] < tt[-1] - 1e-9:
             extra = tt[tt > Tt[-1]]
             Tt = np.concatenate([Tt, extra]); Gg = np.hstack([Gg, np.tile(Gg[:, [-1]], (1, len(extra)))])
+        if return_F:
+            return Tt, Gg, np.array([self.F(Gg[:, j]) for j in range(Gg.shape[1])])
         return Tt, Gg
 
     def minimizer(self, g0):
@@ -228,8 +255,7 @@ def test_theorem_A():
         worst_mono, dist = 0.0, []
         for r in range(6):
             g0 = rng.uniform(0.05, 3.0, m)
-            tt, G = net.run(g0, 60, npts=600)
-            Fs = np.array([net.F(G[:, i]) for i in range(len(tt))])
+            tt, G, Fs = net.run(g0, 60, npts=600, return_F=True)
             worst_mono = max(worst_mono, float(np.max(np.diff(Fs))))
             gstar = net.minimizer(G[:, -1])
             dist.append(float(np.max(np.abs(G[:, -1] - gstar))))
@@ -583,8 +609,15 @@ def main(argv=None):
     fn = dict(A=test_theorem_A, T2=test_theorem_2_c0_g2, T2G=test_theorem_2_general,
               B=test_theorem_B, pitch=test_pitchfork,
               chain=test_chain_transcritical, fold=test_fold, frac=test_fractional, C=test_theorem_C)
+    # Aliases pela numeracao do artigo (ver docstring do modulo)
+    alias = {"T1": "A", "2": "T2", "2G": "T2G", "T3": "B", "T4": "C",
+             "T4A": "pitch", "T4C": "fold", "T4D": "chain", "P6": "frac"}
     for w in which:
-        fn[w]()
+        key = alias.get(w, w)
+        if key not in fn:
+            raise SystemExit(f"Alvo desconhecido: {w!r}. "
+                             f"Chaves: {', '.join(fn)} | aliases: {', '.join(alias)}")
+        fn[key]()
         print(w, "ok", flush=True)
     # Salva resultados consolidados (versao do pacote de reproducao)
     with open(RESFILE, "w", encoding="utf-8") as f:
