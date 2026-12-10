@@ -84,7 +84,7 @@ O script `codigo/otra_unified.py` reproduz a tabela de verificação do artigo. 
 | Teo. 4(d) — transcrítica | erro ≤ 1,176e-4; V_c = N√c | ✅ |
 | Prop. 6 — inclinações log-log | −0,915 / −0,712 / −0,495 (α = 0,9 / 0,7 / 0,5) | ✅ |
 
-- **Suíte pytest:** `python -m pytest tests/` → **8 passed**.
+- **Suíte pytest:** `python -m pytest tests/` → **9 passed** (8 arquivos; o 9º teste é `test_theorem_2.py`, adicionado na rodada F0).
 - **Precisão global:** ≤ 3e-9 nos espectros (pior caso: 2,9e-9).
 - **Correção feita em 2026-11-28:** o teste da Prop. 6 estava com uma rede diferente da descrita no artigo; foi alinhado (losango/Neumann) e os números do artigo atualizados para os efetivamente reproduzidos.
 

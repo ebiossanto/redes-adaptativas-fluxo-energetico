@@ -45,6 +45,8 @@ As hipóteses condicionais obrigatórias (§2.6 de `papers/02-provas-formais/pro
 - `python -m build` já foi executado e gerou:
   - `dist/otra-0.1.0.tar.gz`
   - `dist/otra-0.1.0‑py3‑none‑any.whl`
+
+> **Nota (2026-12-10):** `dist/` é um artefato local **não versionado** (gerado na máquina do autor em 29/11/2026; ver `.gitignore`). O build é reproduzível a partir do repositório com `python -m build` — regenere `dist/` antes de qualquer upload ao PyPI.
 - O `pyproject.toml` está configurado com nome `otra`, versão `0.1.0`, dependências (`numpy`, `scipy`, `matplotlib`) e entry‑point `otra = "codigo.otra_unified:main"`.
 
 ### 2.2. Passos para upload
@@ -82,9 +84,8 @@ twine upload dist/*
 ## 3. Expandir a suite pytest
 
 ### 3.1. Estrutura atual
-- 6 testes originais (`test_theorem_A.py` … `test_theorem_F.py`).
-- 1 novo teste `test_theorem_C.py` (adicionado recentemente) que valida o rótulo **C** do script `otra_unified.py`.
-- Todos os 7 testes passam (`python -m pytest tests/`).
+- 9 testes em 8 arquivos (`test_theorem_A.py`, `test_theorem_B.py`, `test_theorem_C.py`, `test_theorem_2.py`, `test_pitchfork.py`, `test_chain_transcritical.py`, `test_fold.py`, `test_fractional.py`).
+- Todos os 9 testes passam (`python -m pytest tests/` — 9 passed em 21,68 s na re-execução de 10/12/2026).
 
 ### 3.2. Como adicionar um novo teste
 
@@ -207,7 +208,7 @@ jobs:
 |---|------|
 | ✅ | **Lean** compilado (opção A ou B). |
 | ✅ | **Pacote Python** `otra` buildado e pronto para `twine upload`. |
-| ✅ | **Suite pytest** com 7 testes (todos verdes). |
+| ✅ | **Suite pytest** com 9 testes (todos verdes). |
 | ✅ | **README.md** criado com descrição completa, propósito e sugestões de aplicação. |
 | ✅ | **CONTINUITY.md** criado com orientações detalhadas para Lean, PyPI e pytest. |
 | ⏳ | **Subir ao GitHub** (ver passo‑a‑passo abaixo). |

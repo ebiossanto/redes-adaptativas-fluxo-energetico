@@ -36,6 +36,8 @@
 | Igualdade exata em Dirichlet | 1,3089032281546515 vs 1,30890322272915 | 5,4e-9 | ⚠️ ver §3.2 |
 | Igualdade exata em Thevenin | 0,3871970277829272 vs 0,387197027952852 | 1,7e-10 | ⚠️ ver §3.2 |
 
+*Nota (2026-12-10): o `P_diss` do Teorema 2 (1,8288) difere do do Teorema A (0,9142) porque as redes diferem — ver §3.11.*
+
 ### Teorema 3 — Hodge–Morse / espectro do Hessiano (`theorem_B`)
 
 | Artigo afirma | Reproduzido | Status |
@@ -129,6 +131,12 @@ O documento `OTRA_GAMMA_TRABALHO_REVISADO_TEOREMA_2.docx` corrige o Teorema 2: a
 | Neumann, c=0,3, γ=2 | fronteira (5/7 ativas) | 1,1e-11 | 0,6660 |
 
 O caso de fronteira confirma a ressalva §3.4 do documento: a identidade local vale apenas no suporte ativo E_+, mas a identidade somada permanece exata. O `results.json` agora acumula chaves (execuções parciais não apagam as demais), mantendo o arquivo coerente entre o script e os testes.
+
+---
+
+### 3.11 Teo. 2 — fator 2 aparente do P_diss (esclarecido 2026-12-10)
+
+`P_diss` é a mesma quantidade, `Σ g·(Δφ)²`, nos dois testes; os valores diferem porque as redes diferem — Teorema A usa n=7, m=12 (grafo aleatório, semente 3) e Teorema 2 usa n=5, m=7 (arestas fixas). A razão próxima de 2 em Neumann (2,00046) é coincidência; em Dirichlet (0,125) e Thévenin (0,321) não há fator 2. Não é erro e não exige mudança no código nem no artigo. Confirmado por re-execução em 10/12/2026 (razão medida 2,0004587).
 
 ---
 
