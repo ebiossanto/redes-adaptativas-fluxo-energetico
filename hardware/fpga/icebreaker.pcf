@@ -1,5 +1,7 @@
-# Pinagem da iCEBreaker (iCE40UP5K-SG48), conforme o PCF público da placa.
-# NÃO VERIFICADA em hardware neste projeto: confira com o esquema da sua placa.
+# Pinagem da iCEBreaker (iCE40UP5K-SG48), conforme o PCF publico da placa.
+# Conferida em 12/12/2026 contra a pinagem publica (docs.icebreaker-fpga.org e
+# PCF de referencia): CLK 35, LEDR_N 11, LEDG_N 37 — os tres conferem.
+# NAO TESTADA em hardware neste projeto: confira com o esquema da sua placa.
 set_io clk     35
 set_io led_r_n 11
 set_io led_g_n 37

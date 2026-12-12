@@ -41,7 +41,7 @@ Este documento organiza as ideias de desenvolvimento do trabalho em fases, do cu
 
 | ID | Atividade | Entrega | Prioridade |
 |----|-----------|---------|------------|
-| F2-1 | Provar a dobra (saddle-node) para redes gerais (n > 2), usando redução por simetria + continuação numérica | Seção no paper ou anexo técnico | Média — ◐ **Provado para c = 0, γ ∈ (0,1), fonte de Thévenin, k_e heterogêneos (2026-12-12):** E_c(G) = h(K_min), caminho mínimo por Dijkstra com pesos k_e^(1/(1+γ)); prova em `docs/f2-1-dobra-redes-gerais.md` §3 (**aguarda revisão humana**) e verificação numérica em `tests/test_fold_*.py`. Pendente: c > 0, γ_e distintos, Neumann, bacias |
+| F2-1 | Provar a dobra (saddle-node) para redes gerais (n > 2), usando redução por simetria + continuação numérica | Seção no paper ou anexo técnico | Média — ◐ **Provado para c = 0, γ ∈ (0,1), fonte de Thévenin, k_e heterogêneos (2026-12-12):** E_c(G) = h(K_min), caminho mínimo por Dijkstra com pesos k_e^(1/(1+γ)); prova em `docs/f2-1-dobra-redes-gerais.md` §3 (**revisão técnica item a item em 12/12/2026; aguarda validação humana**) e verificação numérica em `tests/test_fold_*.py`. Pendente: c > 0, γ_e distintos, Neumann, bacias |
 | F2-2 | Provar dissipação de F no fluxo fracionário de Caputo não linear e positividade (g > 0) | Proposição formal + teste numérico | Média |
 | F2-3 | Estudar acoplamento de Casimir (Ω ≠ 0): convergência e bifurcação de Hopf (critério de Matignon) | Análise de estabilidade | Baixa |
 | F2-4 | Desenvolver versão estocástica (ruído multiplicativo) e selecionar ramos para γ < 1 | Simulações estocásticas | Baixa |
@@ -55,7 +55,7 @@ Este documento organiza as ideias de desenvolvimento do trabalho em fases, do cu
 | ID | Atividade | Entrega | Prioridade |
 |----|-----------|---------|------------|
 | F3-1 | Implementar a rede de microcontroladores (nós físicos) com borda distribuída | Prototipo de hardware | Média |
-| F3-2 | Implementar a RPU (Unidade de Co-processamento de Resiliência) em FPGA usando `hardware/resilient_r_star_block.v` | Bitstream FPGA + testbench passando | Média — ◐ **Parcial (2026-12-12):** bug de overflow corrigido; bitstream iCE40UP5K gerado (126 LC, Fmax ≈ 35 MHz) e simulação pós-síntese idêntica ao modelo dourado — ver `docs/fpga-sintese-rpu.md`. **Não testado em placa** (pinagem não verificada) |
+| F3-2 | Implementar a RPU (Unidade de Co-processamento de Resiliência) em FPGA usando `hardware/resilient_r_star_block.v` | Bitstream FPGA + testbench passando | Média — ◐ **Parcial (2026-12-12):** bug de overflow corrigido; bitstream iCE40UP5K gerado (126 LC, Fmax ≈ 35 MHz) e simulação pós-síntese idêntica ao modelo dourado — ver `docs/fpga-sintese-rpu.md`. Pinagem conferida com o PCF público da iCEBreaker (CLK 35, LEDR_N 11, LEDG_N 37). **Não testado em placa** |
 | F3-3 | Medir convergência ao NESS e comparação com predições do modelo | Relatório experimental | Baixa |
 | F3-4 | Comparar com dados ecológicos empíricos (ex.: redes tróficas Ecopath/Ulanowicz) | Artigo de validação empírica | Baixa |
 

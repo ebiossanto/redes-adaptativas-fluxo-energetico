@@ -45,8 +45,8 @@ onde J é o co-conteúdo de Joule. A partir daí, **três tradições clássicas
 | `papers/02-provas-formais/provas.md` | Demonstrações em estilo SIAM (Teoremas 1 e 3 em detalhe) |
 | `papers/03-hodge-morse/artigo.md` | Extensão alta dimensão: operador de Hodge, índice de Morse, dobra em redes gerais |
 | `papers/04-computacao-resiliente/artigo.md` | Camada binária resiliente ("Super-Número"), índice R* = λ_adapt/λ_damage, RTL Verilog |
-| `codigo/otra_unified.py` | Núcleo numérico: rede, fontes (Neumann/Dirichlet/Thévenin), 8 testes, figuras, `results.json` |
-| `tests/` | 9 testes pytest (Teoremas 1–3, pitchfork, transcrítica, dobra, fracionário) |
+| `codigo/otra_unified.py` | Núcleo numérico: rede, fontes (Neumann/Dirichlet/Thévenin), 11 grupos de teste, figuras, `results.json` |
+| `tests/` | 14 testes pytest (Teoremas 1–3, pitchfork, transcrítica, dobra — incl. dobra em redes gerais F2-1 —, fracionário) |
 | `docs/` | Análise do trabalho, roadmap, **relatório de reprodução**, documento em linguagem simples |
 | `lean_project/` | Prova de conceito Lean 4 (`Otra.lean`, núcleo puro): Teorema 2 formalizado sem `sorry`; Teorema 1 (Mathlib) pendente — ver §6 |
 | `hardware/` | `resilient_r_star_block.v` + testbench (bloco R* em Verilog) |
@@ -84,7 +84,7 @@ O script `codigo/otra_unified.py` reproduz a tabela de verificação do artigo. 
 | Teo. 4(d) — transcrítica | erro ≤ 1,176e-4; V_c = N√c | ✅ |
 | Prop. 6 — inclinações log-log | −0,915 / −0,712 / −0,495 (α = 0,9 / 0,7 / 0,5) | ✅ |
 
-- **Suíte pytest:** `python -m pytest tests/` → **9 passed** (8 arquivos; o 9º teste é `test_theorem_2.py`, adicionado na rodada F0).
+- **Suíte pytest:** `python -m pytest tests/` → **14 passed** (10 arquivos; os 2 novos são `test_fold_general.py` e `test_fold_network_theorem.py`, da F2-1, em 12/12/2026).
 - **Precisão global:** ≤ 3e-9 nos espectros (pior caso: 2,9e-9).
 - **Correção feita em 2026-11-28:** o teste da Prop. 6 estava com uma rede diferente da descrita no artigo; foi alinhado (losango/Neumann) e os números do artigo atualizados para os efetivamente reproduzidos.
 

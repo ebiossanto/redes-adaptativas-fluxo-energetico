@@ -12,7 +12,7 @@ sim:                       ## RTL vs modelo dourado em Python
 	python3 golden.py $(N) > gold.txt
 	cat rtl.txt gold.txt; diff rtl.txt gold.txt && echo "SIM PASS: RTL == modelo dourado"
 
-postsynth:                 ## netlist pós-síntese (iCE40) vs modelo dourado
+postsynth: sim               ## netlist pós-síntese (iCE40) vs modelo dourado (requer gold.txt do `sim`)
 	yosys -q -p "read_verilog $(SRC); synth_ice40 -top rpu_demo_core; write_verilog -noattr post_synth.v"
 	iverilog -g2012 -P rpu_demo_tb.N=$(N) -o build_post rpu_demo_tb.v post_synth.v $(CELLS)
 	vvp build_post | grep RESULT > post.txt

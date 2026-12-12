@@ -2,7 +2,7 @@
 
 **Status (2026-12-12):** teorema **demonstrado** para c = 0, γ ∈ (0,1), fonte de Thévenin, arestas com k_e > 0 arbitrários e topologia arbitrária.
 Verificação numérica independente: `python codigo/otra_unified.py foldG foldH` · `pytest tests/test_fold_general.py tests/test_fold_network_theorem.py`.
-A prova abaixo foi escrita por Claude e conferida apenas numericamente; **precisa de revisão humana antes de entrar no artigo.**
+A prova abaixo foi escrita por Claude. **Revisão técnica (12/12/2026):** §3.1–§3.3 conferidos item a item contra a derivação (lei de aresta `|Δφ| = k^a |i|^{−b}`, telescoping com `i_e ≤ I`, minimização de `I/g_s + K I^{−b}`, existência via `E(I)`, Hessiano `diag(d_e) − (2I²/D)vvᵀ` e redução a `s < (1+γ)/((1−γ)g_s)`, autovalor único negativo no ramo `I < I*`) — sem divergência. **Ainda assim, validações humana e de publicação seguem pendentes.**
 
 ## 1. Setup e notação
 
@@ -36,7 +36,7 @@ A queda de potencial é função **decrescente** da corrente (resistência difer
 
 ### 3.2 Limite inferior (item 1)
 
-* Se I = 0, os potenciais seriam constantes em cada componente de A, logo Δφ_e = 0, contradição. Então I > 0 e s, t estão na mesma componente de A. (Pelo princípio do máximo, 0 < φ_s < E.)
+* Se I = 0, os potenciais seriam constantes em cada componente de A, logo Δφ_e = 0, contradição. Então I > 0 e s, t estão na mesma componente de A. Como I > 0 vale φ_s = E − I/g_s < E, e φ_s = φ_t + Σ_{e∈P} Δφ_e = Σ_{e∈P} Δφ_e > 0.
 * Oriente cada aresta ativa do maior para o menor potencial (possível pois Δφ_e ≠ 0). O grafo orientado D é **acíclico** (o potencial é uma ordem estrita) e as correntes i_e = g_e|Δφ_e| são positivas ao longo da orientação.
 * A lei de Kirchhoff vale em todo nó exceto s (injeção I) e t (retirada I). Um fluxo acíclico de s a t com valor I decompõe-se em caminhos dirigidos s→t com pesos positivos somando I. Logo existe um caminho dirigido **simples** P ⊂ A e **0 < i_e ≤ I** para toda e ∈ A.
 * Ao longo de P as quedas são positivas e telescopam: φ_s − φ_t = Σ_{e∈P} Δφ_e = Σ_{e∈P} k_e^a i_e^{−b} ≥ I^{−b} K_P ≥ I^{−b} K_min (usando i_e ≤ I e b > 0).
@@ -86,4 +86,4 @@ Além disso, o Hessiano numérico de F nos ramos I₊ e I₋ confirma o critéri
 2. **γ_e diferentes por aresta** e **c_e heterogêneos**.
 3. **Bacias de atração:** o teorema diz onde existem equilíbrios, não de quais condições iniciais o fluxo chega neles.
 4. Modo **Neumann** (corrente imposta) e **γ ≥ 1**: não cobertos aqui.
-5. Revisão humana da prova (em especial a decomposição de fluxo acíclico em 3.2 e a conta do Hessiano em 3.3).
+5. Revisão humana da prova. A decomposição de fluxo acíclico em 3.2 e a conta do Hessiano em 3.3 foram conferidas na revisão técnica de 12/12/2026 (ver nota de status); falta o aval humano antes de citar o teorema no artigo.
