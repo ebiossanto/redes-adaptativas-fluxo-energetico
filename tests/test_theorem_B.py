@@ -1,46 +1,20 @@
-"""
-Test for Theorem B (Hodge-Morse / spectrum of Hessian).
-Runs the unified script with test 'B' and verifies the generated results.
-"""
-import subprocess
-import json
-import pathlib
-import sys
-
-ROOT = pathlib.Path(__file__).resolve().parent.parent
-CODE_DIR = ROOT / "codigo"
-RES_FILE = CODE_DIR / "results.json"
-SCRIPT = CODE_DIR / "otra_unified.py"
+"""Teorema 3 (Hodge-Morse): espectro do Hessiano no minimizador."""
+import pytest
 
 
-def test_theorem_B():
-    proc = subprocess.run(
-        [sys.executable, str(SCRIPT), "B"],
-        cwd=str(CODE_DIR),
-        capture_output=True,
-        text=True,
-    )
-    assert proc.returncode == 0, f"Script failed:\nstdout={proc.stdout}\nstderr={proc.stderr}"
+def test_theorem_B(run_otra):
+    data = run_otra("B")
+    tb = data["theorem_B"]
+    assert len([k for k in tb if "gamma" in k.lower()]) >= 4
 
-    assert RES_FILE.exists(), "results.json not generated"
+    # Redes com ciclos: autovalor minimo = gamma-1 (nos ciclos) e gamma+1 (cortes)
+    for key in ("neumann_gamma1.5", "neumann_gamma3.0"):
+        v = tb[key]
+        assert v["eig_min"] == pytest.approx(v["predicted_cycle"], abs=1e-6), key
+        assert v["n_eig_cycle"] == v["beta1"] == 4
+        assert v["n_eig_cut"] == v["n"] - 1 == 5
 
-    with open(RES_FILE, "r", encoding="utf-8") as f:
-        data = json.load(f)
-
-    assert "theorem_B" in data, "theorem_B missing from results.json"
-
-    # Check that at least one entry has expected eigenvalues near theoretical values
-    sample_keys = [k for k in data["theorem_B"].keys() if "gamma" in k.lower()]
-    assert len(sample_keys) > 0, "no gamma entries in theorem_B"
-
-    # Verify that eigenvalues are numeric and not NaN
-    for key in sample_keys[:2]:  # check first two entries
-        eig = data["theorem_B"][key].get("eig_min")
-        assert eig is not None and isinstance(eig, float), f"eig_min missing or not float for {key}"
-        assert not (eig != eig), f"eig_min is NaN for {key}"
-
-    print("test_theorem_B PASSED")
-
-
-if __name__ == "__main__":
-    test_theorem_B()
+    # Losango (beta1=1) e Thevenin: espectro completo contra o previsto
+    for key in ("neumann_gamma0.5_diamond", "thevenin_gamma0.7_diamond"):
+        v = tb[key]
+        assert sorted(v["eig"]) == pytest.approx(sorted(v["predicted"]), abs=1e-6), key

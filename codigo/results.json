@@ -300,5 +300,79 @@
    ],
    "gs_R": 0.19978284769376606
   }
+ },
+ "fold_general": {
+  "gamma": 0.5,
+  "k": 1.0,
+  "gs": 1.0,
+  "graphs": {
+   "canal": {
+    "n": 2,
+    "m": 1,
+    "n_paths": 1,
+    "L_min": 1,
+    "g_c": 0.3333333333333333,
+    "E_c_pred": 1.7547653506033232,
+    "max_g_below": 0.0,
+    "g_above_path": 0.4180634221087753,
+    "g_above_theory": 0.41806342173332633,
+    "rel_err_g_above": 8.98066968286781e-10,
+    "max_g_off_path_above": 0.0,
+    "E_c_per_path_length": {
+     "1": 1.7547653506033232
+    }
+   },
+   "losango": {
+    "n": 4,
+    "m": 4,
+    "n_paths": 2,
+    "L_min": 2,
+    "g_c": 0.6666666666666666,
+    "E_c_pred": 2.9511517858675242,
+    "max_g_below": 0.0,
+    "g_above_path": 0.8361268434665966,
+    "g_above_theory": 0.8361268434665944,
+    "rel_err_g_above": 2.655633013819184e-15,
+    "max_g_off_path_above": 0.0,
+    "E_c_per_path_length": {
+     "2": 2.9511517858675242
+    }
+   },
+   "wheatstone": {
+    "n": 4,
+    "m": 5,
+    "n_paths": 4,
+    "L_min": 2,
+    "g_c": 0.6666666666666666,
+    "E_c_pred": 2.9511517858675242,
+    "max_g_below": 0.0,
+    "g_above_path": 0.8361268434665967,
+    "g_above_theory": 0.8361268434665944,
+    "rel_err_g_above": 2.7884146645101432e-15,
+    "max_g_off_path_above": 0.0,
+    "E_c_per_path_length": {
+     "2": 2.9511517858675242,
+     "3": 4.0
+    }
+   },
+   "theta_L3": {
+    "n": 7,
+    "m": 8,
+    "n_paths": 4,
+    "L_min": 3,
+    "g_c": 1.0,
+    "E_c_pred": 4.0,
+    "max_g_below": 0.0,
+    "g_above_path": 1.2541902651998953,
+    "g_above_theory": 1.254190265199897,
+    "rel_err_g_above": 1.4163376073702252e-15,
+    "max_g_off_path_above": 0.0,
+    "E_c_per_path_length": {
+     "3": 4.0,
+     "4": 4.963225915211197,
+     "5": 5.867411578622622
+    }
+   }
+  }
  }
 }

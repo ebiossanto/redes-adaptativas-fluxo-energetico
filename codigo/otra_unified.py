@@ -38,17 +38,19 @@ Testes implementados (Teoremas 1-4, Proposicao 6):
   frac   Proposicao 6 (memoria fracionaria de Caputo)   -> fig5_fractional.png
 
 Uso:
-    python otra_unified.py                 # roda todos os testes (A, T2, T2G, B, pitch, chain, fold, C, frac)
+    python otra_unified.py                 # roda todos os testes (A, T2, T2G, B, pitch, chain, fold, foldG, C, frac)
     python otra_unified.py A B fold        # roda somente os testes indicados
     python otra_unified.py T1 T4C P6       # idem, usando a numeracao do artigo
 
 Dependencias: numpy, scipy, matplotlib.
 Saida:  papers/01-paper-principal/figuras/fig*.png/svg/pdf  (figuras)
         codigo/results.json                        (numeros consolidados citados no artigo)
+        Defina OTRA_OUTDIR=<dir> para gravar results.json e figuras/ em outro lugar.
 """
 
 import sys
 import json
+import os
 from pathlib import Path
 
 import numpy as np
@@ -60,10 +62,24 @@ import matplotlib.pyplot as plt
 
 plt.rcParams.update({"font.size": 11, "axes.grid": True, "grid.alpha": .25, "figure.dpi": 130})
 
-# Caminhos relativos ao repositorio (este script fica em codigo/)
-ROOT   = Path(__file__).resolve().parent.parent
-FIGDIR = ROOT / "papers" / "01-paper-principal" / "figuras"
-RESFILE = ROOT / "codigo" / "results.json"
+# Caminhos de saida (results.json + figuras). Ordem de prioridade:
+#   1. variavel de ambiente OTRA_OUTDIR  -> <OTRA_OUTDIR>/results.json e /figuras
+#      (usada pela suite pytest para nao sujar arquivos versionados);
+#   2. layout do repositorio (este script fica em codigo/) -> caminhos do artigo;
+#   3. pacote instalado fora do repositorio (nao editavel) -> ./otra_output do
+#      diretorio corrente, nunca dentro do site-packages.
+ROOT = Path(__file__).resolve().parent.parent
+if os.environ.get("OTRA_OUTDIR"):
+    _OUT = Path(os.environ["OTRA_OUTDIR"]).expanduser().resolve()
+    FIGDIR = _OUT / "figuras"
+    RESFILE = _OUT / "results.json"
+elif (ROOT / "papers" / "01-paper-principal").is_dir():
+    FIGDIR = ROOT / "papers" / "01-paper-principal" / "figuras"
+    RESFILE = ROOT / "codigo" / "results.json"
+else:
+    _OUT = Path.cwd() / "otra_output"
+    FIGDIR = _OUT / "figuras"
+    RESFILE = _OUT / "results.json"
 FIGDIR.mkdir(parents=True, exist_ok=True)
 
 FIG = str(FIGDIR) + "/"
@@ -472,6 +488,99 @@ def test_fold():
     RES["fold"] = out
 
 
+# ----------------------------------------------------------------- F2-1 (chave foldG) dobra em redes gerais
+def _simple_paths(edges, s, t):
+    """Todos os caminhos simples s->t, como listas de indices de aresta."""
+    adj = {}
+    for e, (i, j) in enumerate(edges):
+        adj.setdefault(i, []).append((j, e)); adj.setdefault(j, []).append((i, e))
+    out = []
+
+    def dfs(v, seen, pe):
+        if v == t:
+            out.append(list(pe)); return
+        for w, e in adj.get(v, []):
+            if w not in seen:
+                dfs(w, seen | {w}, pe + [e])
+    dfs(s, {s}, [])
+    return out
+
+
+def fold_path_theory(L, gam, k=1.0, gs=1.0):
+    """Dobra EXATA de um caminho de L arestas em serie (fonte de Thevenin, gamma<1).
+
+    Estacionariedade em serie => mesma corrente I em todas as arestas =>
+    I^2 = k g^(gamma+1) => g igual em todas, e  E(g) = sqrt(k) g^((gamma-1)/2) (L + g/gs).
+    dE/dg = 0  =>  g_c = L gs (1-gamma)/(1+gamma),  E_c = (2 sqrt(k)/(1+gamma)) L g_c^((gamma-1)/2)
+    = L^((1+gamma)/2) * E_c(L=1).  Ramo estavel: g > g_c (dE/dg > 0).
+    """
+    gc = L * gs * (1 - gam) / (1 + gam)
+    Ec = 2 * np.sqrt(k) / (1 + gam) * L * gc ** ((gam - 1) / 2)
+    return float(gc), float(Ec)
+
+
+def _path_branch_g(E, L, gam, k=1.0, gs=1.0):
+    """Condutancia g* do ramo estavel (g > g_c) do caminho de L arestas para uma fonte E."""
+    gc, _ = fold_path_theory(L, gam, k, gs)
+    fE = lambda g: np.sqrt(k) * g ** ((gam - 1) / 2) * (L + g / gs) - E
+    return float(brentq(fE, gc, 1e3))
+
+
+def test_fold_general():
+    """F2-1 (evidencia numerica): dobra em redes gerais, gamma<1, fonte de Thevenin.
+
+    Resultado exato (reducao em serie): cada caminho simples de L arestas tem
+    E_c(L) = L^((1+gamma)/2) E_c(1). Conjectura testada aqui: a dobra da REDE
+    (menor E com equilibrio nao nulo) e a do caminho mais curto, E_c(L_min); o
+    ramo simetrico com todos os caminhos ativos (ex.: losango, E_c=3.51) e instavel
+    a quebra de simetria (vence-o-vencedor, cf. pitchfork).
+    Para cada grafo: (i) abaixo de 0.995 E_c nenhuma CI (caminho mais curto + 8
+    CIs aleatorias de suporte pleno) sobrevive; (ii) acima de 1.005 E_c a CI do
+    caminho mais curto converge ao ramo teorico g*(E) com suporte so no caminho.
+    """
+    gam, gs, k = 0.5, 1.0, 1.0
+    graphs = {
+        "canal":      ([(0, 1)], 2, 1),
+        "losango":    ([(0, 1), (0, 2), (1, 3), (2, 3)], 4, 3),
+        "wheatstone": ([(0, 1), (0, 2), (1, 2), (1, 3), (2, 3)], 4, 3),
+        "theta_L3":   ([(0, 1), (1, 2), (2, 5), (0, 3), (3, 4), (4, 6), (6, 5), (1, 4)], 7, 5),
+    }
+    rng = np.random.default_rng(7)
+    out = {"gamma": gam, "k": k, "gs": gs, "graphs": {}}
+
+    def final_g(edges, n, t, E, g0):
+        net = Net(n, edges, 0, t, mode="thevenin", E=E, gs=gs, k=k, gamma=gam)
+        _, G = net.run(np.asarray(g0, float), 400, npts=10)
+        return G[:, -1]
+
+    for name, (edges, n, t) in graphs.items():
+        m = len(edges)
+        paths = _simple_paths(edges, 0, t)
+        p_short = min(paths, key=len)
+        L = len(p_short)
+        gc, Ec = fold_path_theory(L, gam, k, gs)
+        g_path = np.full(m, 1e-6); g_path[p_short] = 3.0
+        below_runs = [final_g(edges, n, t, 0.995 * Ec, g_path)]
+        for _ in range(8):
+            below_runs.append(final_g(edges, n, t, 0.995 * Ec, rng.uniform(0.5, 4.0, m)))
+        Eup = 1.005 * Ec
+        g_up = final_g(edges, n, t, Eup, g_path)
+        g_th = _path_branch_g(Eup, L, gam, k, gs)
+        off = np.ones(m, bool); off[p_short] = False
+        out["graphs"][name] = dict(
+            n=n, m=m, n_paths=len(paths), L_min=L, g_c=gc, E_c_pred=Ec,
+            max_g_below=float(max(r.max() for r in below_runs)),
+            g_above_path=float(g_up[p_short].mean()),
+            g_above_theory=g_th,
+            rel_err_g_above=float(abs(g_up[p_short].mean() - g_th) / g_th),
+            max_g_off_path_above=float(g_up[off].max()) if off.any() else 0.0,
+            E_c_per_path_length={str(l): fold_path_theory(l, gam, k, gs)[1]
+                                 for l in sorted({len(p) for p in paths})},
+        )
+    RES["fold_general"] = out
+    print("test_fold_general ok")
+
+
 # ----------------------------------------------------------------- Proposicao 6 (chave frac) memoria fracionaria (Caputo, L1)
 def caputo_L1(f, y0, T, N, alpha):
     h = T / N
@@ -601,17 +710,19 @@ def test_theorem_C():
 def main(argv=None):
     """Entry point declarado no `pyproject.toml` (`otra = codigo.otra_unified:main`).
 
-    Uso: `otra [A T2 T2G B pitch chain fold C frac]` — sem argumentos, roda
+    Uso: `otra [A T2 T2G B pitch chain fold foldG C frac]` — sem argumentos, roda
     todos os grupos de testes e salva `results.json` + figuras.
     """
     which = list(sys.argv[1:] if argv is None else argv) or [
-        "A", "T2", "T2G", "B", "pitch", "chain", "fold", "C", "frac"]
+        "A", "T2", "T2G", "B", "pitch", "chain", "fold", "foldG", "C", "frac"]
     fn = dict(A=test_theorem_A, T2=test_theorem_2_c0_g2, T2G=test_theorem_2_general,
               B=test_theorem_B, pitch=test_pitchfork,
-              chain=test_chain_transcritical, fold=test_fold, frac=test_fractional, C=test_theorem_C)
+              chain=test_chain_transcritical, fold=test_fold, frac=test_fractional, C=test_theorem_C,
+              foldG=test_fold_general)
     # Aliases pela numeracao do artigo (ver docstring do modulo)
     alias = {"T1": "A", "2": "T2", "2G": "T2G", "T3": "B", "T4": "C",
-             "T4A": "pitch", "T4C": "fold", "T4D": "chain", "P6": "frac"}
+             "T4A": "pitch", "T4C": "fold", "T4D": "chain", "P6": "frac",
+             "F2-1": "foldG"}
     for w in which:
         key = alias.get(w, w)
         if key not in fn:

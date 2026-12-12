@@ -85,8 +85,7 @@ module resilient_r_star_tb;
 
     // Monitoramento de variáveis no terminal
     initial begin
-        $monitor("Tempo: %0tns | λ_adapt: %d | λ_damage: %d | Erro_ALU: %d | "
-                 "Próx_Dano: %d | TRIGGER_R*: %b",
+        $monitor("Tempo: %0tns | λ_adapt: %d | λ_damage: %d | Erro_ALU: %d | Próx_Dano: %d | TRIGGER_R*: %b",
                  $time, lambda_adapt, lambda_damage, alu_error_in,
                  next_damage, tipping_point_trigger);
     end

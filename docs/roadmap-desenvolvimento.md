@@ -41,7 +41,7 @@ Este documento organiza as ideias de desenvolvimento do trabalho em fases, do cu
 
 | ID | Atividade | Entrega | Prioridade |
 |----|-----------|---------|------------|
-| F2-1 | Provar a dobra (saddle-node) para redes gerais (n > 2), usando redução por simetria + continuação numérica | Seção no paper ou anexo técnico | Média |
+| F2-1 | Provar a dobra (saddle-node) para redes gerais (n > 2), usando redução por simetria + continuação numérica | Seção no paper ou anexo técnico | Média — ◐ **Parcial (2026-12-12):** fórmula exata para caminhos em série, E_c(L) = L^((1+γ)/2)·E_c(1), e conjectura "dobra da rede = caminho mais curto" com evidência numérica em 4 grafos (`docs/f2-1-dobra-redes-gerais.md`, `tests/test_fold_general.py`); prova do limite inferior pendente |
 | F2-2 | Provar dissipação de F no fluxo fracionário de Caputo não linear e positividade (g > 0) | Proposição formal + teste numérico | Média |
 | F2-3 | Estudar acoplamento de Casimir (Ω ≠ 0): convergência e bifurcação de Hopf (critério de Matignon) | Análise de estabilidade | Baixa |
 | F2-4 | Desenvolver versão estocástica (ruído multiplicativo) e selecionar ramos para γ < 1 | Simulações estocásticas | Baixa |

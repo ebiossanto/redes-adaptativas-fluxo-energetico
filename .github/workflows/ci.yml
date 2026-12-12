@@ -68,3 +68,25 @@ jobs:
           axiom-audit-root: "Otra.Lyapunov"
           axiom-audit-allow: "propext,Classical.choice,Quot.sound,Lean.ofReduceBool"
           use-github-cache: false
+
+  verilog:
+    name: Simulação Verilog (RPU)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar Icarus Verilog
+        run: sudo apt-get update && sudo apt-get install -y iverilog
+
+      - name: Testbench autoverificável (modelo de referência + overflow)
+        run: |
+          cd hardware
+          iverilog -g2012 -o selfcheck resilient_r_star_selfcheck_tb.v resilient_r_star_block.v
+          vvp selfcheck | tee selfcheck.log
+          grep -q "SELFCHECK PASS" selfcheck.log
+
+      - name: Testbench demonstrativo (deve compilar)
+        run: |
+          cd hardware
+          iverilog -g2012 -o demo resilient_r_star_tb.v resilient_r_star_block.v
+          vvp demo | grep -q "Concluída com sucesso"

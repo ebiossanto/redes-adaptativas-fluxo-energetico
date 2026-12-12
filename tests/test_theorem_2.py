@@ -17,34 +17,10 @@ Two test functions cover its scope:
   (abs_D_minus_2C must be clearly non-zero). Also covers a boundary
   equilibrium (partial pruning, active support E_+).
 """
-import subprocess
-import json
-import pathlib
-import sys
-
-ROOT = pathlib.Path(__file__).resolve().parent.parent
-CODE_DIR = ROOT / "codigo"
-RES_FILE = CODE_DIR / "results.json"
-SCRIPT = CODE_DIR / "otra_unified.py"
-
-
-def _run(key):
-    proc = subprocess.run(
-        [sys.executable, str(SCRIPT), key],
-        cwd=str(CODE_DIR),
-        capture_output=True,
-        text=True,
-    )
-    assert proc.returncode == 0, f"Script failed:\nstdout={proc.stdout}\nstderr={proc.stderr}"
-    assert RES_FILE.exists(), "results.json not generated"
-    with open(RES_FILE, "r", encoding="utf-8") as f:
-        return json.load(f)
-
-
-def test_theorem_2_c0_g2():
+def test_theorem_2_c0_g2(run_otra):
     """Special case c=0, gamma=2: D = k*sum(g^2) = 2M at the NESS, all 3 modes;
     envelope identity dJ/dg = (dphi)^2 verified per mode (finite differences)."""
-    data = _run("T2")
+    data = run_otra("T2")
 
     assert "theorem_2" in data, "theorem_2 missing from results.json"
     assert set(data["theorem_2"].keys()) >= {"neumann", "dirichlet", "thevenin"}, (
@@ -68,12 +44,12 @@ def test_theorem_2_c0_g2():
     print("test_theorem_2_c0_g2 PASSED")
 
 
-def test_theorem_2_general_identity():
+def test_theorem_2_general_identity(run_otra):
     """General identity D = gamma*C + (1-gamma)*c*sum(g) for c>0 and/or gamma!=2.
 
     Deliberate-failure criterion: requiring D = 2C outside c=0, gamma=2 must
     NOT hold (abs_D_minus_2C clearly non-zero)."""
-    data = _run("T2G")
+    data = run_otra("T2G")
 
     assert "theorem_2_general" in data, "theorem_2_general missing from results.json"
     cases = data["theorem_2_general"]
@@ -112,7 +88,3 @@ def test_theorem_2_general_identity():
 
     print("test_theorem_2_general_identity PASSED")
 
-
-if __name__ == "__main__":
-    test_theorem_2_c0_g2()
-    test_theorem_2_general_identity()

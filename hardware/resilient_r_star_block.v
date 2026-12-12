@@ -21,17 +21,22 @@ module resilient_r_star_block (
     output reg tipping_point_trigger        // Flag: 1 se R* <= 1
 );
 
-    // Fio com 1 bit extra para evitar overflow no somador de dano
-    wire [16:0] internal_damage_sum;
+    // Soma com 18 bits: a soma de TRES operandos de 16 bits chega a 3*65535
+    // (= 196605 < 2^18). Com apenas 16 (ou 17) bits o resultado dava a volta
+    // (wrap-around) e um dano enorme parecia pequeno, deixando de disparar o
+    // gatilho -- falha silenciosa corrigida em 2026-12-12.
+    wire [17:0] internal_damage_sum;
     wire is_critical;
 
     // 1. Camada combinacional: soma de entropia e dano
     // next_damage = lambda_damage + alu_error_in + landauer_entropy
-    assign internal_damage_sum = lambda_damage + alu_error_in + landauer_entropy;
+    assign internal_damage_sum = {2'b00, lambda_damage}
+                               + {2'b00, alu_error_in}
+                               + {2'b00, landauer_entropy};
 
     // 2. Comparador de limiar crítico (substitui a divisão de R*)
-    // Se lambda_adapt <= next_damage (truncado a 16 bits), então R* <= 1.0
-    assign is_critical = (lambda_adapt <= internal_damage_sum[15:0]) ? 1'b1 : 1'b0;
+    // Se lambda_adapt <= soma completa (sem truncar), então R* <= 1.0
+    assign is_critical = ({2'b00, lambda_adapt} <= internal_damage_sum) ? 1'b1 : 1'b0;
 
     // 3. Camada sequencial: atualização na borda de subida do clock
     always @(posedge clk or negedge rst_n) begin
@@ -43,9 +48,11 @@ module resilient_r_star_block (
                 tipping_point_trigger <= 1'b1;
                 // Mitigação física homeostática: shift right por 2 bits
                 // (simula a função psi(w) de atenuação do dano)
-                next_damage <= internal_damage_sum[15:0] >> 2;
+                // (soma <= 196605, logo soma>>2 <= 49151 cabe em 16 bits)
+                next_damage <= internal_damage_sum[17:2];
             end else begin
                 tipping_point_trigger <= 1'b0;
+                // Aqui soma < lambda_adapt <= 65535: cabe em 16 bits sem perda.
                 next_damage <= internal_damage_sum[15:0];
             end
         end

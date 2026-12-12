@@ -1,41 +1,22 @@
-"""
-Test for fold (saddle-node) bifurcation (gamma<1, Thevenin source).
-"""
-import subprocess
-import json
-import pathlib
-import sys
-
-ROOT = pathlib.Path(__file__).resolve().parent.parent
-CODE_DIR = ROOT / "codigo"
-RES_FILE = CODE_DIR / "results.json"
-SCRIPT = CODE_DIR / "otra_unified.py"
+"""Dobra (saddle-node) para gamma<1 com fonte de Thevenin (Teorema 4c)."""
+import pytest
 
 
-def test_fold():
-    proc = subprocess.run(
-        [sys.executable, str(SCRIPT), "fold"],
-        cwd=str(CODE_DIR),
-        capture_output=True,
-        text=True,
-    )
-    assert proc.returncode == 0, f"Script failed:\nstdout={proc.stdout}\nstderr={proc.stderr}"
-
-    assert RES_FILE.exists(), "results.json not generated"
-
-    with open(RES_FILE, "r", encoding="utf-8") as f:
-        data = json.load(f)
-
+def test_fold(run_otra):
+    data = run_otra("fold")
     assert "fold" in data, "fold missing from results.json"
+    fold = data["fold"]
 
-    # Check that critical conductance g_c and critical field E_c are present
-    fc = data["fold"].get("g_c")
-    Ec = data["fold"].get("E_c")
-    assert fc is not None and isinstance(fc, float), "g_c missing or not float"
-    assert Ec is not None and isinstance(Ec, float), "E_c missing or not float"
+    # gamma=0.5, k=1, gs=1  ->  g_c = 1/3 ; E_c = 1.7548 (artigo, 4 casas)
+    assert fold["g_c"] == pytest.approx(1 / 3, abs=1e-9)
+    assert fold["E_c"] == pytest.approx(1.7548, abs=1e-4)
 
-    print("test_fold PASSED")
-
-
-if __name__ == "__main__":
-    test_fold()
+    # Estrutura da bifurcacao: abaixo de E_c o canal e podado; acima, existe
+    # um ramo nao-nulo e a condicao inicial pequena ainda colapsa (histerese).
+    final = fold["final_g_by_E_and_g0"]
+    below, mid, above = sorted(final, key=float)
+    assert all(v < 1e-9 for v in final[below].values()), "E<E_c should collapse"
+    assert final[mid]["0.02"] < 1e-9 and final[mid]["3.0"] > 0.1, (
+        "bistability expected between E_c and the upper threshold"
+    )
+    assert all(v > 0.5 for k, v in final[above].items() if float(k) >= 0.2)

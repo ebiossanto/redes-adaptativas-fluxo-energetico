@@ -1,46 +1,21 @@
-"""
-Test for Theorem A (Lyapunov / conditional convergence).
-Runs the unified script with test 'A' and verifies the generated results.
-"""
-import subprocess
-import json
-import pathlib
-import sys
-
-ROOT = pathlib.Path(__file__).resolve().parent.parent
-CODE_DIR = ROOT / "codigo"
-RES_FILE = CODE_DIR / "results.json"
-SCRIPT = CODE_DIR / "otra_unified.py"
+"""Teorema A (Lyapunov / convergencia condicional): F nunca aumenta e o fluxo
+se aproxima do minimizador nos tres modos de fonte."""
 
 
-def test_theorem_A():
-    # Run the unified script with test 'A'
-    proc = subprocess.run(
-        [sys.executable, str(SCRIPT), "A"],
-        cwd=str(CODE_DIR),
-        capture_output=True,
-        text=True,
-    )
-    assert proc.returncode == 0, f"Script failed:\nstdout={proc.stdout}\nstderr={proc.stderr}"
-
-    # Check that results.json was created
-    assert RES_FILE.exists(), "results.json not generated"
-
-    with open(RES_FILE, "r", encoding="utf-8") as f:
-        data = json.load(f)
-
-    # Theorem A should be present
+def test_theorem_A(run_otra):
+    data = run_otra("A")
     assert "theorem_A" in data, "theorem_A missing from results.json"
+    assert set(data["theorem_A"]) >= {"neumann", "dirichlet", "thevenin"}
 
-    # Check that at least one mode has max_dF_dt_positive ~= 0 (convergence)
     for mode, vals in data["theorem_A"].items():
-        # max_dF_dt_positive should be 0 or very small (numerical tolerance)
         assert vals["max_dF_dt_positive"] == 0.0, (
-            f"max_dF_dt_positive not zero for mode {mode}: {vals['max_dF_dt_positive']}"
+            f"F increased for mode {mode}: {vals['max_dF_dt_positive']}"
         )
-
-    print("test_theorem_A PASSED")
-
-
-if __name__ == "__main__":
-    test_theorem_A()
+        # Residuo na janela finita T=60 (ver docs/relatorio-reproducao.md §3.1)
+        assert vals["max_dist_to_minimizer"] < 0.05, (
+            f"flow far from minimizer for {mode}: {vals['max_dist_to_minimizer']}"
+        )
+        # Teorema 2 (regra do meio) no mesmo equilibrio: P_diss = k*sum(g^2)
+        assert abs(vals["P_diss"] - vals["k_sum_g2"]) < 1e-6, (
+            f"P_diss != k*sum(g^2) for mode {mode}"
+        )

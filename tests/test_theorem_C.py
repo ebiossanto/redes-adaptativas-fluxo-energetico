@@ -13,34 +13,11 @@ The enriched `theorem_C` group in codigo/results.json now checks:
   above it (error < 1e-4);
 - the original flow-convergence sanity check on a small graph.
 """
-import subprocess
-import json
 import math
-import pathlib
-import sys
-
-ROOT = pathlib.Path(__file__).resolve().parent.parent
-CODE_DIR = ROOT / "codigo"
-RES_FILE = CODE_DIR / "results.json"
-SCRIPT = CODE_DIR / "otra_unified.py"
 
 
-def test_theorem_C():
-    # Run the unified script with test 'C'
-    proc = subprocess.run(
-        [sys.executable, str(SCRIPT), "C"],
-        cwd=str(CODE_DIR),
-        capture_output=True,
-        text=True,
-    )
-    assert proc.returncode == 0, f"Script failed:\nstdout={proc.stdout}\nstderr={proc.stderr}"
-
-    # Check that results.json was created
-    assert RES_FILE.exists(), "results.json not generated"
-
-    with open(RES_FILE, "r", encoding="utf-8") as f:
-        data = json.load(f)
-
+def test_theorem_C(run_otra):
+    data = run_otra("C")
     # Theorem 4 should be present
     assert "theorem_C" in data, "theorem_C missing from results.json"
     tc = data["theorem_C"]
@@ -75,6 +52,3 @@ def test_theorem_C():
 
     print("test_theorem_C PASSED")
 
-
-if __name__ == "__main__":
-    test_theorem_C()

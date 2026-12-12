@@ -2,11 +2,11 @@
 
 ## Visão geral
 
-**OTRA** (Open-source Tool for Adaptive REsources) é um pacote Python de reprodução numérica do modelo unificado Onsager‑Prigogine‑Odum para redes de fluxo de energia. O projeto combina:
+**OTRA** (**O**perador **T**ermodinâmico de **R**edes **A**daptativas — nome adotado em `anexos/rascunho-inicial.md`) é um pacote Python de reprodução numérica do modelo unificado Onsager‑Prigogine‑Odum para redes de fluxo de energia. O projeto combina:
 
 * **Modelagem em Lean 4** – uma prova de conceito formal (`lean_project/`): o Teorema 2 corrigido (identidade estacionária dissipação–custo e a "regra do meio" no caso c = 0, γ = 2) em `Otra.lean`, núcleo puro sem Mathlib, e o item (2) do Teorema 1 (identidade de Lyapunov e monotonia de F) em `Otra/Lyapunov.lean` com Mathlib — ambos sem `sorry`, com auditoria de axiomas na CI.
 * **Implementação numérica em Python** – o módulo `codigo/otra_unified.py` resolve as equações diferenciais ordinárias (via `scipy.integrate.solve_ivp`), calcula o minimizador do funcional (`L‑BFGS‑B`), e inclui seis grupos de testes (Teoremas A‑F) que verificam propriedades de estabilidade, pitchfork, transcítica, dobra e memória fracionária, entre outros.
-* **Suite de testes pytest** – nove testes (funções) em oito arquivos (`test_theorem_A.py`, `test_theorem_B.py`, `test_theorem_C.py`, `test_theorem_2.py`, `test_pitchfork.py`, `test_chain_transcritical.py`, `test_fold.py`, `test_fractional.py`) que validam a geração do ficheiro `results.json` e os resultados esperados (ver `docs/relatorio-reproducao.md` para a comparação com a tabela do artigo).
+* **Suite de testes pytest** – dez testes (funções) em nove arquivos (`test_fold_general.py`, `test_theorem_A.py`, `test_theorem_B.py`, `test_theorem_C.py`, `test_theorem_2.py`, `test_pitchfork.py`, `test_chain_transcritical.py`, `test_fold.py`, `test_fractional.py`) que validam a geração do ficheiro `results.json` e os resultados esperados (ver `docs/relatorio-reproducao.md` para a comparação com a tabela do artigo).
 
 ## O que o projeto faz
 
@@ -57,7 +57,7 @@ exageradas). "Status" reflete a última verificação (2026-11-29):
 
 | # | Afirmação no README | Evidência (arquivo) | Como verificar | Status |
 |---|---|---|---|---|
-| 1 | 9 testes em 8 arquivos validam `results.json` e os resultados esperados | `tests/test_theorem_A/B/C.py`, `test_theorem_2.py`, `test_pitchfork.py`, `test_chain_transcritical.py`, `test_fold.py`, `test_fractional.py` | `python -m pytest tests/` → `9 passed` (~41 s) | ✅ local + CI (job "Suite pytest") |
+| 1 | 10 testes em 9 arquivos validam `results.json` e os resultados esperados | `tests/test_theorem_A/B/C.py`, `test_theorem_2.py`, `test_pitchfork.py`, `test_chain_transcritical.py`, `test_fold.py`, `test_fractional.py` | `python -m pytest tests/` → `10 passed` (~25 s). Os testes gravam em diretório temporário (`OTRA_OUTDIR`) e **não** alteram `results.json` nem as figuras versionadas | ✅ local + CI (job "Suite pytest") |
 | 2 | Teorema 2 formalizado em Lean **sem `sorry`** (núcleo puro, sem Mathlib) | `lean_project/Otra.lean` | `lake build` + CI `axiom-audit` (raiz `Otra`, 6 decls auditadas) | ✅ CI run `46214503992` |
 | 3 | Item (2) do Teorema 1 (identidade de Lyapunov, monotonia, decaimento estrito) formalizado **sem `sorry`** | `lean_project/Otra/Lyapunov.lean` | CI `axiom-audit` (raiz `Otra.Lyapunov`, 4 decls auditadas) | ✅ CI run `46214503992` |
 | 4 | Lyapunov / convergência condicional (Teorema 1) verificado numericamente | `tests/test_theorem_A.py` | asserção de valor: `max_dF_dt_positive == 0.0` (monotonia de `F`) em `codigo/results.json` | ✅ |
@@ -68,10 +68,12 @@ exageradas). "Status" reflete a última verificação (2026-11-29):
 | 9 | Bifurcação pitchfork (`γ=1`, dois canais paralelos) | `tests/test_pitchfork.py` | o teste valida a geração da curva de assimetria (21 pontos); o **limiar γ_c = 1** é comparado em `docs/relatorio-reproducao.md` §4(a) | ✅ (estrutura) + ✅ (valores, Fase 0) |
 | 10 | Transcrítica exata numa cadeia (Dirichlet + custo linear `c`) | `tests/test_chain_transcritical.py` | o teste valida as métricas por `N`; o **erro do limiar `V_c = N√c`** é comparado em `docs/relatorio-reproducao.md` §4(d) | ✅ (estrutura) + ✅ (valores, Fase 0) |
 | 11 | Dobra (saddle-node) para `γ<1` com fonte de Thévenin | `tests/test_fold.py` | o teste valida `g_c`/`E_c` presentes e numéricos; **`E_c = 1,7548`** é comparado em `docs/relatorio-reproducao.md` §4(c) | ✅ (estrutura) + ✅ (valores, Fase 0) |
+| 11b | Dobra em redes gerais (F2-1): E_c(L) = L^((1+γ)/2)·E_c(1) por caminho; conjectura "dobra da rede = caminho mais curto" | `tests/test_fold_general.py`, `docs/f2-1-dobra-redes-gerais.md` | `python -m pytest tests/test_fold_general.py` (4 grafos; abaixo do limiar nada sobrevive, acima o ramo teórico é reproduzido com erro < 1e-4) | ✅ numérico; ⚠️ **conjectura, sem prova** |
 | 12 | Memória fracionária de Caputo (relaxação em lei de potência) | `tests/test_fractional.py` | o teste valida `F_monotone` e `late_slope` por `α`; as **inclinações log-log** são comparadas em `docs/relatorio-reproducao.md` §Prop. 6 | ✅ (estrutura) + ✅ (valores, Fase 0) |
 | 13 | `results.json` com métricas consolidadas, comparadas linha a linha ao artigo | `codigo/results.json` (rastreado) | `docs/relatorio-reproducao.md` (Fase 0) | ✅ |
 | 14 | Figuras PNG/SVG/PDF geradas pelo script | `papers/01-paper-principal/figuras/fig1..fig5.*` | re-execução da suíte regenera as 5 figuras | ✅ |
 | 15 | Referências bibliográficas verificadas contra fontes primárias | `referencias.bib` (18 refs) | `docs/relatorio-reproducao.md` + histórico Fase 0 | ✅ |
+| 15b | Bloco Verilog `resilient_r_star_block` (RPU: dispara quando R\* ≤ 1) sem *wrap-around* da soma de dano (bug corrigido em 2026-12-12: a soma de 3 operandos de 16 bits era truncada) | `hardware/resilient_r_star_block.v`, `hardware/resilient_r_star_selfcheck_tb.v` | `iverilog -g2012 -o sc hardware/resilient_r_star_selfcheck_tb.v hardware/resilient_r_star_block.v && vvp sc` → `SELFCHECK PASS (5007 vetores)`; o bloco anterior falha em 4174 vetores | ✅ local + CI (job "Simulação Verilog") |
 | 16 | Pacote pip `otra` 0.1.0 com entry-point `otra` | `pyproject.toml` + função `main()` em `codigo/otra_unified.py` | `python -c "from codigo.otra_unified import main"` (importa OK) e `python -m build` gera `dist/` | ⚠️ import/build local OK; **upload ao PyPI pendente** (`twine upload`) |
 | 17 | Artigo submissível (`.md` + `.tex` + PDF de 15 pp.) | `papers/01-paper-principal/artigo-completo.{md,tex,pdf}` | `pdflatex artigo-completo.tex` ×2 (TinyTeX v2026.11) | ✅; **submissão arXiv pendente** (ação do autor — `docs/submissao-arxiv.md`) |
 
@@ -105,10 +107,19 @@ python -m build                     # gera dist/otra-0.1.0.tar.gz e .whl
 twine upload dist/*                 # upload para https://pypi.org (pendente — ver Tabela de evidências)
 
 # 4. Rodar os testes pytest
-python -m pytest tests/            # deve mostrar 9 passed (Teoremas 1-3 — incl. caso c=0 γ=2 e identidade geral do Teorema 2 —, pitchfork, transcítica, dobra, fracionário)
+python -m pytest tests/            # deve mostrar 10 passed (Teoremas 1-3 — incl. caso c=0 γ=2 e identidade geral do Teorema 2 —, pitchfork, transcítica, dobra, fracionário)
 
 # 5. Simular um cenário simples
 python codigo/otra_unified.py A     # Teorema A (Lyapunov / convergência condicional)
+
+# 6. (Opcional) escolher onde gravar results.json e figuras
+$env:OTRA_OUTDIR = "saida"          # PowerShell; no bash: export OTRA_OUTDIR=saida
+python codigo/otra_unified.py fold  # grava em saida/results.json e saida/figuras/
+# Fora de um clone do repositório (pip install não editável) a saída vai para ./otra_output
+
+# 7. (Opcional) simulação do bloco Verilog (requer Icarus Verilog)
+iverilog -g2012 -o sc hardware/resilient_r_star_selfcheck_tb.v hardware/resilient_r_star_block.v
+vvp sc                              # SELFCHECK PASS
 ```
 
 ## Licença

@@ -1,44 +1,26 @@
-"""
-Test for fractional memory (Caputo) relaxation.
-"""
-import subprocess
-import json
-import pathlib
-import sys
-
-ROOT = pathlib.Path(__file__).resolve().parent.parent
-CODE_DIR = ROOT / "codigo"
-RES_FILE = CODE_DIR / "results.json"
-SCRIPT = CODE_DIR / "otra_unified.py"
+"""Memoria fracionaria de Caputo (Prop. 6): relaxacao em lei de potencia."""
+import pytest
 
 
-def test_fractional():
-    proc = subprocess.run(
-        [sys.executable, str(SCRIPT), "frac"],
-        cwd=str(CODE_DIR),
-        capture_output=True,
-        text=True,
-    )
-    assert proc.returncode == 0, f"Script failed:\nstdout={proc.stdout}\nstderr={proc.stderr}"
-
-    assert RES_FILE.exists(), "results.json not generated"
-
-    with open(RES_FILE, "r", encoding="utf-8") as f:
-        data = json.load(f)
-
+def test_fractional(run_otra):
+    data = run_otra("frac")
     assert "fractional" in data, "fractional missing from results.json"
+    frac = data["fractional"]
 
-    # Verify that entries for alpha = 1.0, 0.9, 0.7, 0.5 exist
     for a in ["1.0", "0.9", "0.7", "0.5"]:
-        assert a in data["fractional"], f"alpha={a} missing"
-        entry = data["fractional"][a]
-        assert "F_monotone" in entry, f"F_monotone missing for alpha={a}"
-        # late_slope may be None (alpha=1) or a float
-        if entry.get("late_slope") is not None:
-            assert isinstance(entry["late_slope"], float), f"late_slope not float for alpha={a}"
+        assert a in frac, f"alpha={a} missing"
+        assert "F_monotone" in frac[a], f"F_monotone missing for alpha={a}"
 
-    print("test_fractional PASSED")
+    # Com h=0.2: F monotona para alpha >= 0.7; para alpha=0.5 o esquema L1
+    # produz um aumento transitorio (limitacao documentada no artigo; com
+    # h <= 0.1 a monotonia e recuperada -- docs/relatorio-reproducao.md §3.9).
+    for a in ["1.0", "0.9", "0.7"]:
+        assert frac[a]["F_monotone"] is True, f"F should be monotone for alpha={a}"
+    assert frac["0.5"]["F_monotone"] is False
 
-
-if __name__ == "__main__":
-    test_fractional()
+    # Inclinacao log-log tardia ~ -alpha (artigo: -0.915 / -0.712 / -0.495)
+    for a, expected in [("0.9", -0.915), ("0.7", -0.712), ("0.5", -0.495)]:
+        assert frac[a]["late_slope"] == pytest.approx(expected, abs=5e-3), (
+            f"late_slope for alpha={a}: {frac[a]['late_slope']}"
+        )
+    assert frac["1.0"]["late_slope"] is None
