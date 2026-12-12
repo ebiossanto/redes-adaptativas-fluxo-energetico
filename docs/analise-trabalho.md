@@ -47,7 +47,7 @@ O trabalho é honesto ao listar o que ainda não está provado:
 
 | Item | Status | Comentário |
 |------|--------|------------|
-| Dobra (saddle-node) em redes gerais (n > 2) | Parcial | Exato para canal único e caminhos em série (E_c(L) = L^((1+γ)/2)·E_c(1)); para redes gerais há conjectura (dobra = caminho mais curto) com evidência numérica — ver `docs/f2-1-dobra-redes-gerais.md` |
+| Dobra (saddle-node) em redes gerais (n > 2) | Parcial | Para c = 0, γ < 1, Thévenin: E_c(G) = h(K_min) (caminho mínimo com pesos k_e^(1/(1+γ))), prova em `docs/f2-1-dobra-redes-gerais.md` (aguarda revisão humana). Aberto: c > 0, γ_e distintos, Neumann |
 | Fluxo fracionário não linear: Lyapunov, positividade (g > 0) | Aberto | Observado numericamente (g_min ≥ 0,629 na config. losango/Neumann; ≥ 0,008 na config. antiga) |
 | Acoplamento de Casimir (Ω ≠ 0): convergência, bifurcação de Hopf | Aberto | Critério de Matignon desloca limiar de Hopf |
 | Versão estocástica (ruído multiplicativo) | Aberto | Seleção de ramos para γ < 1 |

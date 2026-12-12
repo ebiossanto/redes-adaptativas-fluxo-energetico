@@ -1,0 +1,5 @@
+# Pinagem da iCEBreaker (iCE40UP5K-SG48), conforme o PCF público da placa.
+# NÃO VERIFICADA em hardware neste projeto: confira com o esquema da sua placa.
+set_io clk     35
+set_io led_r_n 11
+set_io led_g_n 37

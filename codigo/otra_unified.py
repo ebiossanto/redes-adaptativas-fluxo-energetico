@@ -119,7 +119,10 @@ class Net:
             B[i, e], B[j, e] = 1, -1
         self.B = B
         self.mode, self.E, self.gs, self.I = mode, E, gs, I
-        self.k, self.gamma, self.c = k, gamma, c
+        # k pode ser escalar (comportamento original, bit a bit) ou vetor por aresta (F2-1: redes heterogeneas)
+        self.k, self.gamma, self.c = (float(k) if np.ndim(k) == 0 else np.asarray(k, float)), gamma, c
+        if np.ndim(self.k) and len(self.k) != self.m:
+            raise ValueError("k vetorial deve ter uma entrada por aresta")
 
     def potentials(self, g):
         """devolve phi (n,), com phi_t = 0
@@ -171,7 +174,9 @@ class Net:
 
     def F(self, g):
         g = np.maximum(g, 0)
-        return -self.J(g) + self.c * g.sum() + self.k / self.gamma * np.sum(g ** self.gamma)
+        kg = (self.k / self.gamma * np.sum(g ** self.gamma) if np.ndim(self.k) == 0
+              else float(np.sum(self.k / self.gamma * g ** self.gamma)))
+        return -self.J(g) + self.c * g.sum() + kg
 
     def gradF(self, g):
         return -self.dphi(g) ** 2 + self.c + self.k * np.maximum(g, 1e-300) ** (self.gamma - 1)
@@ -199,7 +204,8 @@ class Net:
                 def f(_, w, idx=idx):
                     g = np.zeros(self.m); g[idx] = np.exp(w)
                     d = self.dphi(g)[idx]
-                    return (d ** 2 - self.c - self.k * np.exp(w * (self.gamma - 1))) / tau
+                    kk = self.k if np.ndim(self.k) == 0 else self.k[idx]
+                    return (d ** 2 - self.c - kk * np.exp(w * (self.gamma - 1))) / tau
                 ev = lambda _, w: np.min(w) - np.log(gmin)
                 to_g, meth, thr = np.exp, "LSODA", np.log(gmin)
             else:   # gamma<1: x = g^(1-gamma) regulariza a extincao em tempo finito (x_dot = (1-gamma)(x(dphi^2-c)-k))
@@ -208,7 +214,8 @@ class Net:
                     xi = np.maximum(w, 0.0)
                     g = np.zeros(self.m); g[idx] = xi ** p
                     d = self.dphi(g)[idx]
-                    return (1 - self.gamma) * (xi * (d ** 2 - self.c) - self.k) / tau
+                    kk = self.k if np.ndim(self.k) == 0 else self.k[idx]
+                    return (1 - self.gamma) * (xi * (d ** 2 - self.c) - kk) / tau
                 ev = lambda _, w: np.min(w) - 1e-9
                 to_g, meth, thr = (lambda w, p=p: np.maximum(w, 0.0) ** p), "RK45", 1e-9
             # evento terminal apenas quando ha extincao de arestas (gamma<1);
@@ -530,9 +537,9 @@ def test_fold_general():
     """F2-1 (evidencia numerica): dobra em redes gerais, gamma<1, fonte de Thevenin.
 
     Resultado exato (reducao em serie): cada caminho simples de L arestas tem
-    E_c(L) = L^((1+gamma)/2) E_c(1). Conjectura testada aqui: a dobra da REDE
-    (menor E com equilibrio nao nulo) e a do caminho mais curto, E_c(L_min); o
-    ramo simetrico com todos os caminhos ativos (ex.: losango, E_c=3.51) e instavel
+    E_c(L) = L^((1+gamma)/2) E_c(1). Caso k_e iguais do teorema (ver foldH e
+    docs/f2-1-dobra-redes-gerais.md): a dobra da REDE (menor E com equilibrio nao
+    nulo) e a do caminho mais curto, E_c(L_min); o ramo simetrico com todos os caminhos ativos (ex.: losango, E_c=3.51) e instavel
     a quebra de simetria (vence-o-vencedor, cf. pitchfork).
     Para cada grafo: (i) abaixo de 0.995 E_c nenhuma CI (caminho mais curto + 8
     CIs aleatorias de suporte pleno) sobrevive; (ii) acima de 1.005 E_c a CI do
@@ -579,6 +586,114 @@ def test_fold_general():
         )
     RES["fold_general"] = out
     print("test_fold_general ok")
+
+
+# ----------------------------------------------------------------- F2-1 (chave foldH) teorema da dobra de rede
+def fold_threshold(K, gam, gs=1.0):
+    """Limiar de dobra de um caminho em serie com 'comprimento' K = sum_e k_e^(1/(1+gamma)).
+
+    Em serie, I = corrente comum; queda por aresta  Dphi_e = k_e^a I^(-b)  (a = 1/(1+gamma),
+    b = (1-gamma)/(1+gamma)) e  E(I) = I/gs + K I^(-b).  E'(I) = 0  =>  I*^(1+b) = b K gs  e
+    E_c = h(K) = I* (1+b)/(b gs).  Devolve (I*, E_c).  Com k_e = 1 e K = L recupera E_c(L).
+    """
+    a, b = 1 / (1 + gam), (1 - gam) / (1 + gam)
+    Is = (b * K * gs) ** (1 / (1 + b))
+    return float(Is), float(Is * (1 + b) / (b * gs))
+
+
+def shortest_weighted_path(edges, kvec, s, t, gam):
+    """Dijkstra com pesos w_e = k_e^(1/(1+gamma)); devolve (K_min, indices das arestas do caminho)."""
+    import heapq
+    w = np.asarray(kvec, float) ** (1 / (1 + gam))
+    adj = {}
+    for e, (i, j) in enumerate(edges):
+        adj.setdefault(i, []).append((j, e)); adj.setdefault(j, []).append((i, e))
+    dist, prev, pq = {s: 0.0}, {}, [(0.0, s)]
+    while pq:
+        d, v = heapq.heappop(pq)
+        if d > dist.get(v, np.inf):
+            continue
+        for u, e in adj.get(v, []):
+            nd = d + w[e]
+            if nd < dist.get(u, np.inf) - 1e-15:
+                dist[u], prev[u] = nd, (v, e)
+                heapq.heappush(pq, (nd, u))
+    path, v = [], t
+    while v != s:
+        v, e = prev[v]; path.append(e)
+    return float(dist[t]), path[::-1]
+
+
+def path_branch(E, kpath, gam, gs=1.0, stable=True):
+    """Ramo do caminho para a fonte E (E >= E_c): estavel (I > I*) ou instavel (I < I*).
+    Devolve g_e = (I^2/k_e)^(1/(1+gamma)) por aresta do caminho. Estabilidade <=> Hessiano de F
+    positivo definido <=> s = sum 1/g_e < (1+gamma)/((1-gamma) gs)  (prova em docs/f2-1-...md §3.3)."""
+    kpath = np.asarray(kpath, float)
+    K = float(np.sum(kpath ** (1 / (1 + gam))))
+    b = (1 - gam) / (1 + gam)
+    Is, Ec = fold_threshold(K, gam, gs)
+    fE = lambda x: x / gs + K * x ** (-b) - E
+    I = brentq(fE, Is, E * gs) if stable else brentq(fE, 1e-12, Is)
+    return (I ** 2 / kpath) ** (1 / (1 + gam))
+
+
+def path_stable_branch(E, kpath, gam, gs=1.0):
+    return path_branch(E, kpath, gam, gs, stable=True)
+
+
+def test_fold_network_theorem():
+    """F2-1: TEOREMA da dobra de rede (c=0, gamma<1, Thevenin) -- verificacao numerica.
+
+    Teorema: o menor E com equilibrio nao nulo e  E_c(G) = h(K_min), K_min = distancia s-t com
+    pesos k_e^(1/(1+gamma)) (Dijkstra). Prova em docs/f2-1-dobra-redes-gerais.md (§3).
+    Aqui, em arestas HETEROGENEAS (k_e diferentes) e em grafos aleatorios:
+      (i)  abaixo de 0.99 E_c nenhuma CI (caminho otimo + 3 de suporte pleno) sobrevive;
+      (ii) acima de 1.02 E_c a CI do caminho otimo converge ao ramo estavel teorico (<1e-4) com
+           as demais arestas podadas;
+      (iii) no grafo 'hetero_trap' o caminho de MENOS arestas NAO e o otimo (a conjectura
+           'caminho mais curto em numero de arestas' so vale para k_e iguais).
+    """
+    gam, gs = 0.5, 1.0
+    rng = np.random.default_rng(11)
+    cases = {
+        # A=0-1-3 (2 arestas, k=4)  vs  B=0-2-4-3 (3 arestas, k=0.25); aresta cruzada (1,2)
+        "hetero_trap": ([(0, 1), (1, 3), (0, 2), (2, 4), (4, 3), (1, 2)], 5, 3,
+                        [4.0, 4.0, 0.25, 0.25, 0.25, 1.0]),
+    }
+    for sd in (1, 2, 3, 4):
+        edges = rand_graph(7, 11, sd)
+        cases[f"aleatorio_{sd}"] = (edges, 7, 6, list(np.exp(rng.normal(0, 0.8, len(edges)))))
+    out = {"gamma": gam, "gs": gs, "graphs": {}}
+
+    def final_g(edges, n, t, kv, E, g0):
+        net = Net(n, edges, 0, t, mode="thevenin", E=E, gs=gs, k=np.asarray(kv, float), gamma=gam)
+        _, G = net.run(np.asarray(g0, float), 600, npts=10)
+        return G[:, -1]
+
+    for name, (edges, n, t, kv) in cases.items():
+        m = len(edges)
+        kv = np.asarray(kv, float)
+        K, path = shortest_weighted_path(edges, kv, 0, t, gam)
+        Is, Ec = fold_threshold(K, gam, gs)
+        hop_path = min(_simple_paths(edges, 0, t), key=len)
+        K_hop = float(np.sum(kv[hop_path] ** (1 / (1 + gam))))
+        g_path = np.full(m, 1e-6); g_path[path] = 3.0
+        runs = [final_g(edges, n, t, kv, 0.99 * Ec, g_path)]
+        for _ in range(3):
+            runs.append(final_g(edges, n, t, kv, 0.99 * Ec, rng.uniform(0.5, 4.0, m)))
+        Eup = 1.02 * Ec
+        g_up = final_g(edges, n, t, kv, Eup, g_path)
+        g_th = path_stable_branch(Eup, kv[path], gam, gs)
+        off = np.ones(m, bool); off[path] = False
+        out["graphs"][name] = dict(
+            n=n, m=m, k=[float(x) for x in kv], path=[int(e) for e in path], L_path=len(path),
+            L_hops_min=len(hop_path), K_min=K, K_hop_path=K_hop, E_c=Ec, I_star=Is,
+            E_c_hop_path=fold_threshold(K_hop, gam, gs)[1],
+            max_g_below=float(max(r.max() for r in runs)),
+            rel_err_g_above=float(np.max(np.abs(g_up[path] - g_th) / g_th)),
+            max_g_off_path_above=float(g_up[off].max()) if off.any() else 0.0)
+    RES["fold_network"] = out
+    print("test_fold_network_theorem ok")
 
 
 # ----------------------------------------------------------------- Proposicao 6 (chave frac) memoria fracionaria (Caputo, L1)
@@ -710,19 +825,19 @@ def test_theorem_C():
 def main(argv=None):
     """Entry point declarado no `pyproject.toml` (`otra = codigo.otra_unified:main`).
 
-    Uso: `otra [A T2 T2G B pitch chain fold foldG C frac]` — sem argumentos, roda
+    Uso: `otra [A T2 T2G B pitch chain fold foldG foldH C frac]` — sem argumentos, roda
     todos os grupos de testes e salva `results.json` + figuras.
     """
     which = list(sys.argv[1:] if argv is None else argv) or [
-        "A", "T2", "T2G", "B", "pitch", "chain", "fold", "foldG", "C", "frac"]
+        "A", "T2", "T2G", "B", "pitch", "chain", "fold", "foldG", "foldH", "C", "frac"]
     fn = dict(A=test_theorem_A, T2=test_theorem_2_c0_g2, T2G=test_theorem_2_general,
               B=test_theorem_B, pitch=test_pitchfork,
               chain=test_chain_transcritical, fold=test_fold, frac=test_fractional, C=test_theorem_C,
-              foldG=test_fold_general)
+              foldG=test_fold_general, foldH=test_fold_network_theorem)
     # Aliases pela numeracao do artigo (ver docstring do modulo)
     alias = {"T1": "A", "2": "T2", "2G": "T2G", "T3": "B", "T4": "C",
              "T4A": "pitch", "T4C": "fold", "T4D": "chain", "P6": "frac",
-             "F2-1": "foldG"}
+             "F2-1": "foldG", "F2-1H": "foldH"}
     for w in which:
         key = alias.get(w, w)
         if key not in fn:

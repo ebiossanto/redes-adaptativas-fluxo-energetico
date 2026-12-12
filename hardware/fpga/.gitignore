@@ -1,0 +1,9 @@
+# artefatos de build (regeneráveis com `make check`)
+build_sim
+build_post
+post_synth.v
+*.txt
+*.log
+*.json
+*.asc
+*.bin

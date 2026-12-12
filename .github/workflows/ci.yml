@@ -90,3 +90,20 @@ jobs:
           cd hardware
           iverilog -g2012 -o demo resilient_r_star_tb.v resilient_r_star_block.v
           vvp demo | grep -q "Concluída com sucesso"
+
+  fpga:
+    name: Síntese FPGA (Yosys + nextpnr, iCE40UP5K)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar ferramentas
+        run: sudo apt-get update && sudo apt-get install -y iverilog yosys nextpnr-ice40 fpga-icestorm
+
+      - name: Simulação RTL e pós-síntese vs modelo dourado, P&R e bitstream
+        run: make -C hardware/fpga check
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rpu-bitstream-ice40
+          path: hardware/fpga/rpu_demo_top.bin

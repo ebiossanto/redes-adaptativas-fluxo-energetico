@@ -1,49 +1,89 @@
 # F2-1 — Dobra (saddle-node) em redes gerais, γ < 1
 
-**Status:** resultado exato para caminhos em série + **conjectura com evidência numérica** para redes gerais.
-Não é uma prova para redes gerais. Reprodução: `python codigo/otra_unified.py foldG` e `pytest tests/test_fold_general.py`.
+**Status (2026-12-12):** teorema **demonstrado** para c = 0, γ ∈ (0,1), fonte de Thévenin, arestas com k_e > 0 arbitrários e topologia arbitrária.
+Verificação numérica independente: `python codigo/otra_unified.py foldG foldH` · `pytest tests/test_fold_general.py tests/test_fold_network_theorem.py`.
+A prova abaixo foi escrita por Claude e conferida apenas numericamente; **precisa de revisão humana antes de entrar no artigo.**
 
-## 1. Setup
+## 1. Setup e notação
 
-Lei de adaptação do artigo, fonte de Thévenin (E, g_s), γ < 1, custo linear c = 0:
+Lei de adaptação: τ ġ_e = g_e (Δφ_e² − c − k_e g_e^{γ−1}), com c = 0, fonte de Thévenin (E, g_s), potencial φ_t = 0, corrente da fonte I = g_s (E − φ_s).
+Constantes: **a = 1/(1+γ)**, **b = (1−γ)/(1+γ) ∈ (0,1)**.
+Para o canal único, o artigo (Teorema 4c) dá g_c = g_s(1−γ)/(1+γ) e E_c = 2√k/(1+γ) · g_c^{(γ−1)/2}.
 
-τ ġ_e = g_e (Δφ_e² − k g_e^{γ−1}).
+Com γ < 1 as arestas extintas (g_e = 0) permanecem extintas e são sempre admissíveis num equilíbrio (∂F/∂g_e = +∞ em 0). Um **equilíbrio não nulo** é um g ≥ 0 com conjunto ativo A = {g_e > 0} ≠ ∅, potenciais de Kirchhoff em A e Δφ_e² = k_e g_e^{γ−1} para e ∈ A. A "dobra" da rede é o menor E para o qual existe um equilíbrio não nulo.
 
-Com γ < 1 o estado nulo é sempre atrator (extinção em tempo finito), então a "dobra" é o menor E para o qual existe um equilíbrio **não nulo**.
-Para um canal único: g_c = g_s(1−γ)/(1+γ), E_c = 2√k/(1+γ) · g_c^{(γ−1)/2} (Teorema 4c, já no artigo).
+## 2. Resultado
 
-## 2. Resultado exato — caminho de L arestas em série
+**Teorema.** Defina o "comprimento" de um caminho simples P de s a t por K_P = Σ_{e∈P} k_e^{1/(1+γ)} e K_min = min_P K_P (Dijkstra com pesos w_e = k_e^{1/(1+γ)}). Seja
 
-Em série a mesma corrente I atravessa todas as arestas; a estacionariedade Δφ_e = I/g_e, Δφ_e² = k g_e^{γ−1} dá I² = k g_e^{γ+1}, logo **todas as g_e são iguais**. Com a fonte, E = I/g_s + L·I/g, ou
+h(K) = I*(K)·(1+b)/(b g_s), onde I*(K) = (b K g_s)^{1/(1+b)}.
 
-E(g) = √k · g^{(γ−1)/2} · (L + g/g_s).
+1. **(Limite inferior)** Todo equilíbrio não nulo tem E ≥ h(K_min).
+2. **(Exatidão)** Para E ≥ h(K_min) existe equilíbrio não nulo com suporte exatamente num caminho de comprimento K_min; em E = h(K_min) o caminho está na sua dobra.
+3. **(Estabilidade)** No caminho P, o equilíbrio é estável (Hessiano de F positivo definido) se e só se I > I*(K_P), isto é, Σ_{e∈P} 1/g_e < (1+γ)/((1−γ) g_s). Arestas fora do caminho são extintas em tempo finito.
 
-dE/dg = 0 ⇒ **g_c(L) = L·g_s(1−γ)/(1+γ)** e
+Portanto **E_c(G) = h(K_min)**. Casos particulares: com k_e ≡ k, K_P = L k^{1/(1+γ)} e E_c(G) = L_min^{(1+γ)/2} · E_c(canal), onde L_min é o menor número de arestas de um caminho s–t (resultado numérico anterior, agora demonstrado). Com k_e heterogêneos o caminho ótimo **não** é o de menos arestas (§4).
 
-**E_c(L) = L^{(1+γ)/2} · E_c(1).**
+## 3. Prova
 
-O ramo com dE/dg > 0 (g > g_c) é o estável (mesmo critério do canal único; para L > 1 a estabilidade foi confirmada numericamente, não demonstrada).
+### 3.1 Lei de aresta
 
-## 3. Conjectura para redes gerais
+Para e ∈ A, Δφ_e ≠ 0 (senão g_e^{1−γ} = k_e/Δφ_e² seria infinito). De g_e = (k_e/Δφ_e²)^{1/(1−γ)} e |i_e| = g_e|Δφ_e|:
 
-> **Conjectura (dobra de rede).** Para γ < 1, fonte de Thévenin e arestas com mesmos (k, c = 0), o menor E com equilíbrio não nulo é a dobra do **caminho s–t mais curto**: E_c(G) = L_min^{(1+γ)/2} · E_c(1). Acima desse valor o equilíbrio estável tem suporte apenas nesse caminho (vence-o-vencedor).
+|i_e| = k_e^{1/(1−γ)} |Δφ_e|^{−(1+γ)/(1−γ)}, ou equivalentemente **|Δφ_e| = k_e^a |i_e|^{−b}.**
 
-**Intuição.** Caminhos paralelos competem como no pitchfork de γ < 1 (assimetria total). O ramo simétrico com vários caminhos ativos existe, mas é instável à quebra de simetria. No losango, por exemplo, o ramo simétrico tem E_c = 3,5095 (κ = 1, queda por aresta f = ½), enquanto um único caminho de 2 arestas já sobrevive a partir de E_c = 2,9512.
+A queda de potencial é função **decrescente** da corrente (resistência diferencial negativa).
 
-## 4. Evidência numérica (γ = 0,5, k = g_s = 1; dinâmica completa)
+### 3.2 Limite inferior (item 1)
 
-| Grafo | caminhos | L_min | E_c previsto | abaixo de 0,995·E_c (9 CIs) | g* acima (1,005·E_c) vs teoria | arestas fora do caminho |
-|---|---|---|---|---|---|---|
-| canal | 1 | 1 | 1,75477 | todas extintas | erro rel. < 1e-4 | — |
-| losango | 2 | 2 | 2,95115 | todas extintas | idem | podadas |
-| Wheatstone (5 arestas) | 4 | 2 | 2,95115 | todas extintas | idem | podadas |
-| theta (8 arestas) | 4 | 3 | 4,00000 | todas extintas | idem | podadas |
+* Se I = 0, os potenciais seriam constantes em cada componente de A, logo Δφ_e = 0, contradição. Então I > 0 e s, t estão na mesma componente de A. (Pelo princípio do máximo, 0 < φ_s < E.)
+* Oriente cada aresta ativa do maior para o menor potencial (possível pois Δφ_e ≠ 0). O grafo orientado D é **acíclico** (o potencial é uma ordem estrita) e as correntes i_e = g_e|Δφ_e| são positivas ao longo da orientação.
+* A lei de Kirchhoff vale em todo nó exceto s (injeção I) e t (retirada I). Um fluxo acíclico de s a t com valor I decompõe-se em caminhos dirigidos s→t com pesos positivos somando I. Logo existe um caminho dirigido **simples** P ⊂ A e **0 < i_e ≤ I** para toda e ∈ A.
+* Ao longo de P as quedas são positivas e telescopam: φ_s − φ_t = Σ_{e∈P} Δφ_e = Σ_{e∈P} k_e^a i_e^{−b} ≥ I^{−b} K_P ≥ I^{−b} K_min (usando i_e ≤ I e b > 0).
+* Assim E = I/g_s + (φ_s − φ_t) ≥ I/g_s + K_min I^{−b} ≥ min_{I>0}[I/g_s + K_min I^{−b}]. A derivada se anula em I^{1+b} = b K_min g_s, e o valor mínimo é h(K_min). ∎
 
-Bissecção independente por caminho (exploração, não no teste): limiares numéricos 2,9508 / 3,9994 / 4,9622 / 5,8659 para L = 2, 3, 4, 5 contra 2,9512 / 4,0000 / 4,9632 / 5,8674 previstos (viés ~1e-4 por tempo de integração finito, T = 400). Com 6 CIs aleatórias de suporte pleno por grafo, nenhuma sobreviveu abaixo do valor previsto.
+### 3.3 Exatidão e estabilidade (itens 2 e 3)
 
-## 5. O que falta
+**Existência.** Num caminho P em série a corrente é comum e, por 3.1, Δφ_e = k_e^a I^{−b}; então
 
-1. **Prova do limite inferior** (nenhum equilíbrio não nulo para E < E_c(L_min)); o teste só amostra condições iniciais.
-2. **Estabilidade do ramo em série para L > 1** (autovalores do Hessiano reduzido).
-3. **Arestas heterogêneas** (k_e, c_e diferentes): o caminho relevante deixa de ser o mais curto em número de arestas e passa a ser o de menor E_c(P) ponderado — verificar numericamente.
-4. Modos Neumann/Dirichlet e c > 0 (a transcrítica de c > 0 muda a estrutura).
+E(I) = I/g_s + K_P I^{−b},
+
+contínua, → ∞ em I → 0⁺ e em I → ∞, com mínimo h(K_P) em I*. Para E ≥ h(K_P) há raízes I₋ ≤ I* ≤ I₊. Com g_e = (I²/k_e)^a vale Δφ_e² = (I/g_e)² = k_e g_e^{γ−1}, e as demais arestas (g = 0) são admissíveis. Escolhendo P com K_P = K_min obtém-se o item 2.
+
+**Hessiano.** No suporte P, F(g) = −J + Σ k_e g_e^γ/γ com J = E²/(s + 1/g_s), s = Σ 1/g_e (resistência série). Com D = s + 1/g_s e I = E/D: J′(s) = −I², J″(s) = 2I²/D, ∂s/∂g_e = −1/g_e², ∂²s/∂g_e² = 2/g_e³. Usando I² = k_e g_e^{γ+1} no equilíbrio,
+
+H = diag(d_e) − (2I²/D) v vᵀ, d_e = (1+γ) k_e g_e^{γ−2} > 0, v_e = g_e^{−2}.
+
+Pelo lema do determinante, H > 0 ⇔ 1 − (2I²/D) Σ v_e²/d_e > 0. Como Σ v_e²/d_e = s/((1+γ) I²), a condição vira (1+γ)(s + 1/g_s) > 2s, isto é, s < (1+γ)/((1−γ) g_s). Com s = Σ (k_e/I²)^a = K_P I^{−(1+b)}, isso equivale a I^{1+b} > b K_P g_s, ou seja **I > I***. O ramo I₊ é estável; o ramo I₋ tem exatamente um autovalor negativo.
+Como τ ġ_e = −g_e ∂F/∂g_e é um fluxo de gradiente (F é função de Lyapunov, Teorema 1 item 2), Hessiano positivo definido implica estabilidade assintótica entre arestas ativas.
+
+**Arestas extintas.** Com x_e = g_e^{1−γ}, ẋ_e = (1−γ)(x_e Δφ_e² − k_e), e Δφ_e é limitado perto do equilíbrio; para x_e pequeno ẋ_e < 0, então a aresta se extingue em tempo finito. ∎
+
+### 3.4 Observações
+
+* **Ramo simétrico:** o losango com as duas rotas ativas e iguais existe a partir de E = 3,5095, mas é instável à quebra de simetria; a rota única sobrevive a partir de 2,9512 (consistente com o pitchfork de γ < 1).
+* **Dirichlet (g_s → ∞):** h(K) ∝ g_s^{−b/(1+b)} → 0; não há dobra, coerente com o artigo.
+* O teorema mostra que a dobra da rede é um problema de **caminho mínimo**, calculável em O(m log n).
+
+## 4. Verificação numérica (dinâmica completa, γ = 0,5, g_s = 1)
+
+Abaixo de 0,99·E_c (caminho ótimo + 3 CIs de suporte pleno) todas as condições iniciais colapsam. Acima de 1,02·E_c a CI do caminho ótimo converge ao ramo estável teórico (erro relativo < 1e-4) com as demais arestas podadas.
+
+| Grafo | arestas | caminho ótimo (nº de arestas) | caminho de menos arestas (nº) | E_c (teoria) | E_c se fosse o de menos arestas |
+|---|---|---|---|---|---|
+| `hetero_trap` (rota de 2 arestas com k = 4; rota de 3 arestas com k = 0,25; aresta cruzada k = 1) | 6 | 3 | 2 | **2,0000** | 5,9023 |
+| aleatório 1 (k log-normal) | 11 | 2 | 2 | 3,0720 | 3,4969 |
+| aleatório 2 | 11 | 3 | 3 | 4,3935 | = |
+| aleatório 3 | 11 | 1 | 1 | 1,3033 | = |
+| aleatório 4 | 11 | 2 | 2 | 2,9916 | = |
+| grafos homogêneos (canal, losango, Wheatstone, theta) | 1–8 | L_min | L_min | 1,7548 · L_min^{3/4} | = |
+
+Além disso, o Hessiano numérico de F nos ramos I₊ e I₋ confirma o critério de estabilidade para caminhos homogêneos e heterogêneos (`test_path_hessian_stability`).
+
+## 5. O que continua em aberto
+
+1. **c > 0** (custo linear): a transcrítica muda a estrutura; o análogo de 3.1 deixa de ser uma lei de potência pura.
+2. **γ_e diferentes por aresta** e **c_e heterogêneos**.
+3. **Bacias de atração:** o teorema diz onde existem equilíbrios, não de quais condições iniciais o fluxo chega neles.
+4. Modo **Neumann** (corrente imposta) e **γ ≥ 1**: não cobertos aqui.
+5. Revisão humana da prova (em especial a decomposição de fluxo acíclico em 3.2 e a conta do Hessiano em 3.3).
