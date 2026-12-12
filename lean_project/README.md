@@ -20,11 +20,13 @@ penalização quadrática `k`), usando apenas o núcleo do Lean 4 (ℚ e listas 
 Além disso, duas **instâncias concretas** (provas fechadas via `native_decide` / uso
 direto do teorema) verificam os resultados numa rede de 3 arestas.
 
-### 2. Teorema 1 (parcial) — Mathlib (`Otra/Lyapunov.lean`)
+### 2. Teorema 1 (itens 1–3) — Mathlib (`Otra/Lyapunov.lean`, `Otra/Theorem1.lean`)
 
 Com a dependência Mathlib `v4.36.0-rc2` habilitada no `lakefile.toml` (mesma tag do
-`lean-toolcache`), o módulo `Otra/Lyapunov.lean` formaliza o **item (2) do Teorema 1**
-(Proposição 1 — argumento de Lyapunov), sem `sorry`:
+`lean-toolcache`), os módulos abaixo formalizam os itens (1), (2) e (3) do Teorema 1,
+sem `sorry`:
+
+**Item (2) — `Otra/Lyapunov.lean` (Proposição 1 — argumento de Lyapunov):**
 
 | Resultado | Enunciado formalizado | Nome |
 |---|---|---|
@@ -32,13 +34,21 @@ Com a dependência Mathlib `v4.36.0-rc2` habilitada no `lakefile.toml` (mesma ta
 | Monotonia de F | `g_e ≥ 0 ⟹ dF/dt ≤ 0` | `lyapunov_derivative_nonpos` |
 | Decaimento estrito | `g_{e0} > 0 ∧ ∂_{e0}F ≠ 0 ⟹ dF/dt < 0` | `lyapunov_derivative_strict` |
 
-**Pendente do Teorema 1:** itens 1, 3 e 4 — invariantância do ortante, coercividade,
-existência/unicidade do minimizador interior e convergência via LaSalle (ver
-`papers/02-provas-formais/provas.md` §2.6).
+**Itens (1) e (3) — `Otra/Theorem1.lean`:**
 
-A raiz `OtraMathlib.lean` re-exporta os dois módulos; o `lake build` padrão compila
-as duas bibliotecas, e a CI audita os axiomas de ambas as raízes (`Otra` e
-`Otra.Lyapunov`).
+| Resultado | Enunciado formalizado | Nome |
+|---|---|---|
+| Invariância do ortante (item 1) | `ġ_e = g_e·h_e(g)` com `h` contínua ∧ `g 0 e > 0 ⟹ g t e > 0` (fator integrante + FTC) | `pos_solution_scalar_ode`, `orthant_invariant` |
+| Potência estritamente convexa | `(k/γ)·x^γ` estritamente convexa em `[0,∞)` para `γ > 1`, `k > 0` | `strictConvexOn_powerTerm` |
+| Soma separável estrita | `Σ_e g_e^γ` estritamente convexa no ortante para `γ > 1` | `strictConvexOn_sum_rpow`, `strictConvexOn_pos_smul` |
+| F estritamente convexa (item 3) | `ConcaveOn ℝ (Ici 0) J ⟹ F = −J + c·Σ g_e + (k/γ)·Σ g_e^γ` estritamente convexa | `strictConvexOn_F` |
+
+**Pendente do Teorema 1:** item 4 — coercividade, existência/unicidade do minimizador
+interior e convergência via LaSalle (ver `papers/02-provas-formais/provas.md` §2.6).
+
+A raiz `OtraMathlib.lean` re-exporta os três módulos; o `lake build` padrão compila
+as duas bibliotecas, e a CI audita os axiomas das três raízes (`Otra`,
+`Otra.Lyapunov` e `Otra.Theorem1`).
 
 ## Como compilar e executar
 
@@ -54,9 +64,9 @@ lake exe otra       # imprime uma verificação numérica concreta (Teorema 2)
   optamos por formalizá-la no núcleo do Lean 4 (`Otra.lean` permanece copiável para
   qualquer projeto Lean 4 cru, sem a dependência Mathlib).
 - O Mathlib está **habilitado** (tag `v4.36.0-rc2`, igual ao `lean-toolchain`; a tag
-  existe no repositório `mathlib4`). Ele sustenta o módulo `Otra/Lyapunov.lean` e os
-  próximos passos do Teorema 1: convexidade de `F`, coercividade e o argumento de
-  LaSalle (`Analysis.Convex`, `Topology`, etc.).
+  existe no repositório `mathlib4`). Ele sustenta os módulos `Otra/Lyapunov.lean` e
+  `Otra/Theorem1.lean`; resta do Teorema 1: coercividade e o argumento de
+  LaSalle (`Topology`, etc.).
 - O Teorema 1 é, na revisão atual, **condicional** (convexidade de `−J`, coercividade
   e minimizador interior a demonstrar por condição de contorno — ver
   `papers/02-provas-formais/provas.md` §2.6).

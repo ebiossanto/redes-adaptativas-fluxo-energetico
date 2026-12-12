@@ -69,6 +69,17 @@ jobs:
           axiom-audit-allow: "propext,Classical.choice,Quot.sound,Lean.ofReduceBool"
           use-github-cache: false
 
+      # Terceira auditoria: `Otra.Theorem1` (itens 1 e 3 do Teorema 1 —
+      # invariância do ortante e convexidade estrita de F, via Mathlib).
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: lean_project
+          build: false
+          axiom-audit: true
+          axiom-audit-root: "Otra.Theorem1"
+          axiom-audit-allow: "propext,Classical.choice,Quot.sound,Lean.ofReduceBool"
+          use-github-cache: false
+
   verilog:
     name: Simulação Verilog (RPU)
     runs-on: ubuntu-latest

@@ -212,3 +212,10 @@ Diferenças entre os valores medidos agora e os arquivados são ruído de ponto 
 - Axiomas verificados diretamente para o núcleo puro: `stationary_identity_gamma2`, `middle_rule` e `sum_mul_left` dependem só de `[propext, Classical.choice, Quot.sound]` — **nenhum `sorryAx`**.
 - `sorry`: 0 nos alvos de build (confirmado por grep nas fontes e por busca de `sorry` nos `.olean` gerados); os 3 `sorry` estão só em `lean_project/_arquivo/_entry.lean`, fora dos alvos. A verificação autoritativa `#print axioms` dos três teoremas de Lyapunov não chegou a concluir (o processo Lean, sob forte limitação de CPU, ainda carregava os oleans do Mathlib após 12 min e foi interrompido) — fica como verificação pendente de baixo custo, pois o build completo já passou e não há `sorry` nas fontes nem nos oleans.
 - Teorema 1 em Lean: item (2) presente e **compilado** (`lyapunov_derivative_identity`, monotonia, decaimento estrito); itens (1), (3) e (4) ausentes — nada mudou desde o relatório.
+
+### (e) Lean — itens (1) e (3) formalizados; `#print axioms` concluído (atualização 2026-12-12)
+
+- **Itens (1) e (3) do Teorema 1 fechados** em `lean_project/Otra/Theorem1.lean` (novo módulo, importado por `OtraMathlib.lean`), sem `sorry`: item (1) — `pos_solution_scalar_ode` + `orthant_invariant` (fator integrante `u(t)=f(t)·exp(−∫₀ᵗH)`, FTC do Mathlib); item (3) — `strictConvexOn_powerTerm`, `strictConvexOn_sum_rpow`, `strictConvexOn_pos_smul` e `strictConvexOn_F` (com a hipótese explícita `ConcaveOn ℝ (Ici 0) J` da §2.6). Só o **item 4** (coercividade, minimizador, LaSalle) segue pendente.
+- `lake build OtraMathlib` → **Build completed successfully (18186 jobs)**.
+- **`#print axioms` (a verificação pendente da §(d) concluída):** os 3 teoremas de Lyapunov (`lyapunov_derivative_identity`, `_nonpos`, `_strict`) e os 5 novos do `Theorem1` dependem só de `[propext, Classical.choice, Quot.sound]` — **nenhum `sorryAx`**.
+- CI: terceiro passo de `axiom-audit` com raiz `Otra.Theorem1` adicionado em `.github/workflows/ci.yml` (raízes auditadas: `Otra`, `Otra.Lyapunov`, `Otra.Theorem1`).

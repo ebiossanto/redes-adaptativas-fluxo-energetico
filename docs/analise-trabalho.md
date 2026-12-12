@@ -52,7 +52,7 @@ O trabalho é honesto ao listar o que ainda não está provado:
 | Acoplamento de Casimir (Ω ≠ 0): convergência, bifurcação de Hopf | Aberto | Critério de Matignon desloca limiar de Hopf |
 | Versão estocástica (ruído multiplicativo) | Aberto | Seleção de ramos para γ < 1 |
 | Validação experimental em hardware | Não realizada | Rede de microcontroladores ou dados ecológicos |
-| Formalização em verificador de teoremas (Lean 4 / Mathlib) | Parcial | Teorema 2 provado em núcleo puro (`lean_project/Otra.lean`, sem `sorry`); Mathlib `v4.36.0-rc2` habilitado e item (2) do Teorema 1 (identidade de Lyapunov) provado em `Otra/Lyapunov.lean`; itens 1, 3 e 4 (convexidade/convergência, LaSalle) pendentes |
+| Formalização em verificador de teoremas (Lean 4 / Mathlib) | Parcial | Teorema 2 provado em núcleo puro (`lean_project/Otra.lean`, sem `sorry`); Mathlib `v4.36.0-rc2` habilitado e itens (1), (2) e (3) do Teorema 1 provados — (2) identidade de Lyapunov em `Otra/Lyapunov.lean`, (1) invariância do ortante e (3) convexidade estrita de `F` em `Otra/Theorem1.lean`, todos sem `sorry`; item 4 (coercividade, LaSalle) pendente |
 | Monotonia de F no fluxo fracionário contínuo | Não provada | Artefato de discretização observado no esquema L1 |
 | Referências bibliográficas | A conferir | Citadas de memória; verificar volume/página/ano antes de publicar |
 

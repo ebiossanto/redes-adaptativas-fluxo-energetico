@@ -48,7 +48,7 @@ onde J é o co-conteúdo de Joule. A partir daí, **três tradições clássicas
 | `codigo/otra_unified.py` | Núcleo numérico: rede, fontes (Neumann/Dirichlet/Thévenin), 11 grupos de teste, figuras, `results.json` |
 | `tests/` | 14 testes pytest (Teoremas 1–3, pitchfork, transcrítica, dobra — incl. dobra em redes gerais F2-1 —, fracionário) |
 | `docs/` | Análise do trabalho, roadmap, **relatório de reprodução**, documento em linguagem simples |
-| `lean_project/` | Prova de conceito Lean 4 (`Otra.lean`, núcleo puro): Teorema 2 formalizado sem `sorry`; Teorema 1 (Mathlib) pendente — ver §6 |
+| `lean_project/` | Prova de conceito Lean 4 (`Otra.lean`, núcleo puro): Teorema 2 formalizado sem `sorry`; itens (1), (2) e (3) do Teorema 1 com Mathlib (`Otra/Lyapunov.lean`, `Otra/Theorem1.lean`) sem `sorry`; item 4 pendente — ver §6 |
 | `hardware/` | `resilient_r_star_block.v` + testbench (bloco R* em Verilog) |
 | `referencias.bib` | 18 referências verificadas contra fontes primárias (2026-11-28) |
 | `anexos/` | Rascunho inicial, notas de apoio (Hodge, linguagem segura) |
@@ -110,7 +110,7 @@ O script `codigo/otra_unified.py` reproduz a tabela de verificação do artigo. 
 | Acoplamento de Casimir (Ω ≠ 0): convergência, Hopf | Aberto | Critério de Matignon desloca limiar de Hopf |
 | Versão estocástica (ruído multiplicativo) | Aberto | Seleção de ramos para γ < 1 |
 | Monotonia de F no fluxo fracionário contínuo | Não provada | Artefato de discretização no esquema L1 (h ≥ 0,2) |
-| **Formalização em Lean 4** | **Parcial** | Teorema 2 formalizado em núcleo puro (`lean_project/Otra.lean`, sem `sorry`); Teorema 1 exige Mathlib — pendente (item F1-2) |
+| **Formalização em Lean 4** | **Parcial** | Teorema 2 formalizado em núcleo puro (`lean_project/Otra.lean`, sem `sorry`); Teorema 1 com Mathlib: itens (1), (2) e (3) formalizados (`Otra/Lyapunov.lean`, `Otra/Theorem1.lean`, sem `sorry`); item 4 (coercividade/LaSalle) pendente (item F1-2) |
 | Validação experimental em hardware | Não realizada | FPGA (`hardware/*.v`) simulado, não sintetizado |
 | Referências | ✅ Concluído | `referencias.bib` verificado em 2026-11-28 (18 refs, 6 correções) |
 
@@ -120,13 +120,13 @@ O script `codigo/otra_unified.py` reproduz a tabela de verificação do artigo. 
 
 **Fase 0 (consolidação): CONCLUÍDA** — commits `4abba38`…`c36844e` (F0-1..F0-7), **enviados ao GitHub** com CI verde (pytest + Lean + auditoria de axiomas).
 
-**Fase 1 (parcial):** F1-1 ✅ (artigo `.md` + `.tex` + PDF de 15 pp. com 5 figuras), F1-4 ✅ (`documento-linguagem-simples.md`), F1-2 ◐ (Teorema 2 formalizado em Lean; Teorema 1 exige Mathlib), F1-3 ◐ (preparações de submissão prontas — `docs/submissao-arxiv.md`).
+**Fase 1 (parcial):** F1-1 ✅ (artigo `.md` + `.tex` + PDF de 15 pp. com 5 figuras), F1-4 ✅ (`documento-linguagem-simples.md`), F1-2 ◐ (Teorema 2 formalizado em Lean; do Teorema 1, itens 1–3 com Mathlib em `Otra/Theorem1.lean`/`Otra/Lyapunov.lean`; item 4 pendente), F1-3 ◐ (preparações de submissão prontas — `docs/submissao-arxiv.md`).
 
 Pendências em aberto:
 
 1. **Submissão arXiv (F1-3)** — revisão humana do PDF, afiliação/e-mail e endorsement (ação do autor; ver `docs/submissao-arxiv.md` §4–5).
 2. **Publicação PyPI** (`twine upload dist/*` — pacote `otra` 0.1.0 já buildado).
-3. **Lean 4 (F1-2, restante)** — formalizar os itens 1, 3 e 4 do Teorema 1 (coercividade, minimizador interior, LaSalle). Mathlib `v4.36.0-rc2` já está habilitado e o item (2) (identidade de Lyapunov) está provado em `lean_project/Otra/Lyapunov.lean`.
+3. **Lean 4 (F1-2, restante)** — formalizar o item 4 do Teorema 1 (coercividade, minimizador interior, LaSalle). Mathlib `v4.36.0-rc2` já está habilitado; os itens (1) (invariância do ortante), (2) (identidade de Lyapunov) e (3) (convexidade estrita de `F`) estão provados em `lean_project/Otra/Theorem1.lean` e `lean_project/Otra/Lyapunov.lean`, sem `sorry`.
 4. **Versão em inglês** do artigo para submissão a periódico (F1-3).
 
 ---
