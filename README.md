@@ -53,13 +53,13 @@ pelas pastas:
 
 Cada afirmação deste README é cruzada abaixo com o arquivo que a comprova —
 conforme a diretriz global do projeto (rigor metodológico; sem promessas
-exageradas). "Status" reflete a última verificação (2026-11-29):
+exageradas). "Status" reflete a última verificação (2026-12-12):
 
 | # | Afirmação no README | Evidência (arquivo) | Como verificar | Status |
 |---|---|---|---|---|
 | 1 | 14 testes em 10 arquivos validam `results.json` e os resultados esperados | `tests/test_theorem_A/B/C.py`, `test_theorem_2.py`, `test_pitchfork.py`, `test_chain_transcritical.py`, `test_fold.py`, `test_fractional.py`, `test_fold_general.py`, `test_fold_network_theorem.py` | `python -m pytest tests/` → `14 passed` (62 s na máquina de referência, 12/12/2026; a medição "~25 s" não se reproduziu). Os testes gravam em diretório temporário (`OTRA_OUTDIR`) e **não** alteram `results.json` nem as figuras versionadas (verificado: `git status` limpo após a suíte) | ✅ local (12/12/2026) + CI (job "Suite pytest") |
 | 2 | Teorema 2 formalizado em Lean **sem `sorry`** (núcleo puro, sem Mathlib) | `lean_project/Otra.lean` | `lake build` + CI `axiom-audit` (raiz `Otra`, 6 decls auditadas) | ✅ CI run `46214503992` |
-| 3 | Itens (1), (2) e (3) do Teorema 1 formalizados **sem `sorry`** (identidade de Lyapunov, monotonia e decaimento estrito; invariância do ortante positivo; convexidade estrita de `F`) | `lean_project/Otra/Lyapunov.lean`, `lean_project/Otra/Theorem1.lean` | CI `axiom-audit` (raízes `Otra.Lyapunov` e `Otra.Theorem1`) | ✅ CI run `46214503992` (item 2) + run do push de 12/12/2026 (itens 1 e 3) |
+| 3 | Itens (1), (2) e (3) do Teorema 1 formalizados **sem `sorry`** (identidade de Lyapunov, monotonia e decaimento estrito; invariância do ortante positivo; convexidade estrita de `F`) | `lean_project/Otra/Lyapunov.lean`, `lean_project/Otra/Theorem1.lean` | CI `axiom-audit` (raízes `Otra.Lyapunov` e `Otra.Theorem1`) | ✅ CI run `46214503992` (item 2) + `49024479720` (itens 1 e 3) |
 | 4 | Lyapunov / convergência condicional (Teorema 1) verificado numericamente | `tests/test_theorem_A.py` | asserção de valor: `max_dF_dt_positive == 0.0` (monotonia de `F`) em `codigo/results.json` | ✅ |
 | 5 | Espectro do Hessiano / decomposição de Hodge–Morse (Teorema 3) | `tests/test_theorem_B.py` | o teste valida presença/numericidade de `eig_min` (não-NaN); a **comparação com os valores teóricos** γ−1, γ+1 está em `docs/relatorio-reproducao.md` §Teorema 3 (erro 2,9e−9) | ✅ (estrutura) + ✅ (valores, Fase 0) |
 | 6 | Pontos críticos exatos (Teorema 4): dobra `E_c` (4c) e transcítica `V_c` (4d) | `tests/test_theorem_C.py` + `otra_unified.py::test_theorem_C` (grupo enriquecido) | asserções de valor: `E_c` numérico (fsolve de `F′ = F″ = 0`) vs fórmula fechada (< 1e−6) e vs `1,7548` do artigo (< 1e−4); transcítica com poda abaixo de `V_c` (< 1e−6) e ramo teórico acima (< 1e−4) | ✅ |
