@@ -39,6 +39,12 @@ Este documento organiza as ideias de desenvolvimento do trabalho em fases, do cu
 
 **Objetivo:** resolver os itens marcados como "Aberto" no trabalho.
 
+> **Status (2026-12-14):** desenvolvimento teórico e plano de continuidade em
+> `docs/teoria-aberto-desenvolvimento-continuidade.md` — F2-1 extensão c > 0 (enunciado),
+> F2-2 monotonia local de F no fracionário (Prop. + verificação de Mittag-Leffler),
+> F2-3 Casimir corrigido p/ `−(D+ΩA)∇F` com Prop. 3.2 (m = 2 estável p/ todo Ω, verificada),
+> F2-4 transformação log + distribuição de Gibbs/Kramers. **Nenhum item ainda fechado.**
+
 | ID | Atividade | Entrega | Prioridade |
 |----|-----------|---------|------------|
 | F2-1 | Provar a dobra (saddle-node) para redes gerais (n > 2), usando redução por simetria + continuação numérica | Seção no paper ou anexo técnico | Média — ◐ **Provado para c = 0, γ ∈ (0,1), fonte de Thévenin, k_e heterogêneos (2026-12-12):** E_c(G) = h(K_min), caminho mínimo por Dijkstra com pesos k_e^(1/(1+γ)); prova em `docs/f2-1-dobra-redes-gerais.md` §3 (**revisão técnica item a item em 12/12/2026; aguarda validação humana**) e verificação numérica em `tests/test_fold_*.py`. Pendente: c > 0, γ_e distintos, Neumann, bacias |

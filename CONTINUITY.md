@@ -2,6 +2,11 @@
 
 Este documento descreve os próximos passos recomendados para o desenvolvimento, manutenção e expansão do projeto **OTRA**. Ele organiza o trabalho em três áreas principais: **Lean (compilação formal)**, **Pacote PyPI (publicação)** e **Suite pytest (expansão de testes)**.
 
+> **Teoria em aberto (F2-1…F2-4):** o desenvolvimento e o plano de continuidade das
+> extensões teóricas (dobra com c > 0, fluxo fracionário, acoplamento de Casimir/Hopf,
+> versão estocástica) estão em
+> [`docs/teoria-aberto-desenvolvimento-continuidade.md`](docs/teoria-aberto-desenvolvimento-continuidade.md).
+
 ---
 
 ## 1. Compilar o Lean (verificação formal)
