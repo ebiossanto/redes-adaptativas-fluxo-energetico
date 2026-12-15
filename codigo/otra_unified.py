@@ -749,6 +749,98 @@ def test_fractional():
     RES["fractional"] = out
 
 
+# ----------------------------------------------------------------- F2-3 (chave hopf) acoplamento de Casimir
+def test_casimir_hopf():
+    """F2-3: dois modelos de acoplamento Casimir e seus destinos lineares.
+
+    Modelo A (Onsager L = S + A, secao 3.2 do doc de teoria aberto):
+        tau * dg = -(D(g) + Omega*A) grad F(g),  A^T = -A
+    garante Fdot = -(1/tau) gradF^T D gradF <= 0 e nao altera os estacionarios.
+    TEOREMA: os autovalores de (D + Omega A)H sao os de
+    S + Omega*B com S = H^(1/2) D H^(1/2) > 0 e B = H^(1/2) A H^(1/2) antisimetrica,
+    logo Re lambda > 0 para (D+Omega A)H -- o sistema -(D+Omega A)H e estavel para
+    TODO Omega e TODO m: sem Hopf dentro do framework de Onsager.
+
+    Modelo B (fora de S >= 0; secao 3.3):
+        tau * dg = -(I - Omega*J) D grad F(g)
+    quebra Fdot <= 0 (parte simetrica D - (Omega/2)[J,D] nao e sempre definida).
+    Em m = 2: tr = tr(DH) - Omega tr(JDH), det = (1+Omega^2) detD detH > 0, entao o
+    sistema e estavel sse tr > 0 -> HOPF EXATO em Omega_c = tr(DH)/tr(JDH)
+    (quando tr(JDH) > 0; simetria (d1=d2 ou H12=0) zera tr(JDH) e nao ha Hopf).
+    """
+    rng = np.random.default_rng(20261214)
+    Ws = np.linspace(0.0, 50.0, 101)
+    out = {"Omega_grid": Ws.tolist(),
+           "model_A": "(D + Omega*A) gradF, A^T=-A  [Onsager, Fdot<=0]",
+           "model_B": "(I - Omega*J) D gradF  [Fdot nao-garantido]"}
+
+    def _scan_A(net, mm):
+        gstar = net.minimizer(np.ones(mm))
+        H = hessF_numeric(net, gstar)
+        D = np.diag(gstar)
+        R = rng.normal(size=(mm, mm)); A = (R - R.T) / 2.0
+        max_re = [float(np.linalg.eigvals(-(D + w * A) @ H).real.max()) for w in Ws]
+        return dict(gstar=gstar.tolist(), H_eig=np.linalg.eigvalsh(H).tolist(),
+                    max_re=max_re, max_re_global=float(max(max_re)),
+                    stable_all_omega=bool(max(max_re) < 0.0))
+
+    # --- Modelo A: m = 2 (paralelos) e m = 4 (losango) ---
+    out["A_m2_paralelos"] = _scan_A(
+        Net(2, [(0, 1), (0, 1)], 0, 1, mode="neumann", I=1.0, k=1.0, gamma=2.0), 2)
+    out["A_m4_losango"] = _scan_A(
+        Net(4, [(0, 1), (0, 2), (1, 3), (2, 3)], 0, 3, mode="neumann", I=1.0, k=1.0, gamma=2.0), 4)
+
+    # --- Modelo B: m = 2 assimetrico (k1 != k2) -> Hopf em Omega_c ---
+    J2 = np.array([[0., -1.], [1., 0.]])
+    netB = Net(2, [(0, 1), (0, 1)], 0, 1, mode="neumann", I=1.0, k=[1.0, 2.0], gamma=2.0)
+    gB = netB.minimizer(np.ones(2))
+    HB = hessF_numeric(netB, gB); DB = np.diag(gB)
+    trDH = float(np.trace(DB @ HB)); trJDH = float(np.trace(J2 @ DB @ HB))
+    min_re = [float(np.linalg.eigvals((np.eye(2) - w * J2) @ DB @ HB).real.min()) for w in Ws]
+    wc_pred = trDH / trJDH if trJDH > 1e-12 else None
+    wc_num, re_at_wc = None, None
+    if wc_pred:
+        re_at_wc = float(np.linalg.eigvals((np.eye(2) - wc_pred * J2) @ DB @ HB).real.min())
+        for i in range(len(Ws) - 1):          # interpolacao linear do cruzamento
+            if min_re[i] > 0.0 >= min_re[i + 1]:
+                w0, w1, f0, f1 = Ws[i], Ws[i + 1], min_re[i], min_re[i + 1]
+                wc_num = float(w0 - f0 * (w1 - w0) / (f1 - f0))
+                break
+    out["B_m2_assimetrico"] = dict(
+        gstar=gB.tolist(), H_eig=np.linalg.eigvalsh(HB).tolist(),
+        tr_DH=trDH, tr_JDH=trJDH, min_re=min_re,
+        omega_c_pred=wc_pred, omega_c_num=wc_num,
+        abs_err_omega_c=(abs(wc_num - wc_pred) if wc_pred and wc_num else None),
+        re_at_omega_c=re_at_wc,
+        stable_below_omega_c=bool(wc_pred is None or min_re[0] > 0.0),
+        unstable_above_omega_c=bool(wc_pred is not None and min_re[-1] < 0.0))
+
+    fig, axes = plt.subplots(1, 2, figsize=(10.6, 3.9))
+    ax = axes[0]
+    for key, lab in (("A_m2_paralelos", "m = 2 (paralelos)"),
+                     ("A_m4_losango", "m = 4 (losango)")):
+        ax.plot(Ws, out[key]["max_re"], "o-", ms=3, label=lab)
+    ax.axhline(0.0, color="r", ls="--", lw=1)
+    ax.set_xlabel(r"$\Omega$"); ax.set_ylabel(r"$\max \mathrm{Re}\,\lambda$")
+    ax.set_title("Modelo A: estavel para todo $\\Omega$"); ax.legend(fontsize=8)
+    ax = axes[1]
+    ax.plot(Ws, min_re, "s-", ms=3, color="C2", label=r"$\min \mathrm{Re}\,\lambda$")
+    ax.axhline(0.0, color="r", ls="--", lw=1)
+    if wc_pred:
+        ax.axvline(wc_pred, color="k", ls=":", lw=1.2,
+                   label=rf"$\Omega_c = {wc_pred:.3f}$")
+    ax.set_xlabel(r"$\Omega$"); ax.set_ylabel(r"$\min \mathrm{Re}\,\lambda$")
+    ax.set_title("Modelo B: Hopf exato em $\\Omega_c$"); ax.legend(fontsize=8)
+    plt.tight_layout()
+    plt.savefig(FIG + "fig6_casimir_hopf.png")
+    plt.savefig(FIG + "fig6_casimir_hopf.svg", format="svg")
+    plt.savefig(FIG + "fig6_casimir_hopf.pdf", metadata={"CreationDate": None})
+    plt.close()
+
+    RES["casimir_hopf"] = out
+    print("test_casimir_hopf ok")
+
+
 # ----------------------------------------------------------------- Teorema 4 (chave C) pontos criticos exatos
 def test_theorem_C():
     """Teorema 4 do artigo -- pontos criticos exatos (alinhamento de nomenclatura).
@@ -825,19 +917,20 @@ def test_theorem_C():
 def main(argv=None):
     """Entry point declarado no `pyproject.toml` (`otra = codigo.otra_unified:main`).
 
-    Uso: `otra [A T2 T2G B pitch chain fold foldG foldH C frac]` — sem argumentos, roda
+    Uso: `otra [A T2 T2G B pitch chain fold foldG foldH C frac hopf]` — sem argumentos, roda
     todos os grupos de testes e salva `results.json` + figuras.
     """
     which = list(sys.argv[1:] if argv is None else argv) or [
-        "A", "T2", "T2G", "B", "pitch", "chain", "fold", "foldG", "foldH", "C", "frac"]
+        "A", "T2", "T2G", "B", "pitch", "chain", "fold", "foldG", "foldH", "C", "frac", "hopf"]
     fn = dict(A=test_theorem_A, T2=test_theorem_2_c0_g2, T2G=test_theorem_2_general,
               B=test_theorem_B, pitch=test_pitchfork,
               chain=test_chain_transcritical, fold=test_fold, frac=test_fractional, C=test_theorem_C,
-              foldG=test_fold_general, foldH=test_fold_network_theorem)
+              foldG=test_fold_general, foldH=test_fold_network_theorem,
+              hopf=test_casimir_hopf)
     # Aliases pela numeracao do artigo (ver docstring do modulo)
     alias = {"T1": "A", "2": "T2", "2G": "T2G", "T3": "B", "T4": "C",
              "T4A": "pitch", "T4C": "fold", "T4D": "chain", "P6": "frac",
-             "F2-1": "foldG", "F2-1H": "foldH"}
+             "F2-1": "foldG", "F2-1H": "foldH", "F2-3": "hopf"}
     for w in which:
         key = alias.get(w, w)
         if key not in fn:

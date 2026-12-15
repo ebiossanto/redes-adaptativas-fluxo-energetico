@@ -91,8 +91,8 @@ twine upload dist/*
 ## 3. Expandir a suite pytest
 
 ### 3.1. Estrutura atual
-- 14 testes em 10 arquivos (`test_theorem_A.py`, `test_theorem_B.py`, `test_theorem_C.py`, `test_theorem_2.py`, `test_pitchfork.py`, `test_chain_transcritical.py`, `test_fold.py`, `test_fractional.py`, `test_fold_general.py`, `test_fold_network_theorem.py`).
-- Todos os 14 testes passam (`python -m pytest tests/` — 14 passed em 62 s na re-execução de 12/12/2026; os testes gravam em diretório temporário via `OTRA_OUTDIR` e não reescrevem `results.json`).
+- 15 testes em 11 arquivos (`test_theorem_A.py`, `test_theorem_B.py`, `test_theorem_C.py`, `test_theorem_2.py`, `test_pitchfork.py`, `test_chain_transcritical.py`, `test_fold.py`, `test_fractional.py`, `test_fold_general.py`, `test_fold_network_theorem.py`, `test_casimir_hopf.py`).
+- Todos os 15 testes passam (`python -m pytest tests/` — 15 passed em 64 s na re-execução de 15/12/2026; os testes gravam em diretório temporário via `OTRA_OUTDIR` e não reescrevem `results.json`).
 
 ### 3.2. Como adicionar um novo teste
 
@@ -215,7 +215,7 @@ jobs:
 |---|------|
 | ✅ | **Lean** compilado (opção A ou B). |
 | ✅ | **Pacote Python** `otra` buildado e pronto para `twine upload`. |
-| ✅ | **Suite pytest** com 14 testes (todos verdes). |
+| ✅ | **Suite pytest** com 15 testes (todos verdes). |
 | ✅ | **README.md** criado com descrição completa, propósito e sugestões de aplicação. |
 | ✅ | **CONTINUITY.md** criado com orientações detalhadas para Lean, PyPI e pytest. |
 | ⏳ | **Subir ao GitHub** (ver passo‑a‑passo abaixo). |
@@ -252,7 +252,7 @@ Após o push, o repositório estará disponível em https://github.com/seu_usuar
 - `CONTINUITY.md` – roteiro de desenvolvimento (Lean, PyPI, pytest).
 - `pyproject.toml` – configuração do pacote Python.
 - `codigo/otra_unified.py` – núcleo numérico.
-- `tests/` – suite de testes (14 testes).
+- `tests/` – suite de testes (15 testes).
 - `lean_project/` – prova de conceito Lean 4 (`Otra.lean` núcleo puro + `Otra/Lyapunov.lean` com Mathlib; `lakefile.toml` com as duas bibliotecas; esqueletos antigos em `_arquivo/`).
 - `.gitignore` – para ignorar `__pycache__`, `.lean`, `dist/`, `results.json`, etc.
 

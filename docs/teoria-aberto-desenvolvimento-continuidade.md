@@ -1,6 +1,11 @@
 # Teoria em aberto — Desenvolvimento e Continuidade
 
-**Data:** 2026-12-14 · **Status:** trabalho em curso (itens F2-1 … F2-4 do `docs/roadmap-desenvolvimento.md`)
+**Data:** 2026-12-14 (rev. 2026-12-15) · **Status:** trabalho em curso (itens F2-1 … F2-4 do `docs/roadmap-desenvolvimento.md`)
+
+> **Marco 2026-12-15:** F2-3 avançou de conjectura a **teorema + Hopf explícito**:
+> modelo A (Onsager) estável incondicionalmente (prova em §3.2, qualquer m/Ω) e
+> modelo B com `Ω_c = tr(DH)/tr(JDH)` verificado (§3.3) — teste
+> `tests/test_casimir_hopf.py` (chave `hopf`) na suite.
 
 Este documento desenvolve os quatro itens de teoria em aberto do projeto OTRA-γ e fixa a
 continuidade do trabalho: enunciados, estratégias de prova, verificação numérica e próximos
@@ -168,56 +173,90 @@ Linearizando em um equilíbrio interior g* (H = Hess F(g*) ≻ 0, estável):
 τ·δġ = −(D* + Ω·A)·H·δg,   D* = diag(g*).
 ```
 
-### 3.2 Resultado novo: estabilidade incondicional para m = 2
+### 3.2 Teorema (modelo A): estabilidade incondicional para TODO m — sem Hopf
 
-**Proposição.** Se m = 2 (duas arestas), todo equilíbrio interior com H ≻ 0 é
-assintoticamente estável para **todo** Ω ∈ ℝ: não há bifurcação de Hopf em duas arestas.
+**Teorema (2026-12-15).** Seja `τ·ġ = −(D(g) + Ω·A)·∇F(g)` com `D = diag(g) ≻ 0`,
+`Aᵀ = −A`, e seja g* um equilíbrio interior **não degenerado** (`H = Hess F(g*) ≻ 0`).
+Então o linearizado `−(D* + ΩA)·H` é Hurwitz para **todo Ω ∈ ℝ e todo m**: não há
+bifurcação de Hopf dentro do framework de Onsager.
 
-*Conta:* com A = [[0,−1],[1,0]] e M = D + ΩA:
+*Prova (4 linhas).* Os autovalores de `(D* + ΩA)H` são os de
+`H^{1/2}(D* + ΩA)H^{1/2} = S + Ω·B` (similaridade, `H^{1/2}` invertível), com
+`S = H^{1/2}D*H^{1/2} ≻ 0` simétrica e `B = H^{1/2}AH^{1/2}` antissimétrica.
+Para autovetor x: `λ = (x*Sx + Ω·x*Bx)/(x*x)` e `x*Bx` é puramente imaginário,
+logo `Re λ = x*Sx/(x*x) > 0` para `(D*+ΩA)H` → `Re λ < 0` para o linearizado. ∎
+
+**Consequência (LaSalle):** com `Ḟ = −(1/τ)∇FᵀD∇F ≤ 0` e subníveis pré-compactos,
+todo fluxo converge para o conjunto `∇F = 0` — **mesmo com acoplamento Casimir**.
+A "oscilação" da Prop. 5.3 do artigo é real (autovalores complexos, amortecidos,
+frequência crescente com Ω), mas a **perda de convergência linear não ocorre** neste
+modelo; perda de convergência *ao minimizador* só via mudança de bacias em F não
+convexa (γ < 1). **Prop. 3.2 anterior (m = 2) é caso especial do teorema.**
+
+**Verificação numérica (`tests/test_casimir_hopf.py`, chave `hopf`):**
+- Modelo A: m = 2 (paralelos) e m = 4 (losango), Ω ∈ [0,50] → `max Re λ < 0`
+  em toda a grade (−0,630 e −0,630; o pior caso é Ω = 0).
+- Sondagem extra (2026-12-15): 60 sorteios × m ∈ {2,3,4,6,9} × Ω ∈ {0…1000} →
+  `max Re λ = −0,021 < 0` — **nenhuma exceção** ao teorema.
+
+### 3.3 Modelo B (fora de S ≽ 0): Hopf explícito em m = 2
+
+A outra forma de acoplar — **à direita**, no mobilidade:
+`τ·ġ = −(I − Ω·J)·D·∇F` — tem parte simétrica `D − (Ω/2)[J,D]`, que **não** é
+sempre definida (a simetria de Onsager quebra: `Ḟ = −∇Fᵀ[D − (Ω/2)[J,D]]∇F` pode
+ser positivo). Fora do framework, o destino é diferente:
+
+**Proposição (m = 2).** Com J = [[0,−1],[1,0]], o sistema é estável sse
+`tr(DH) − Ω·tr(JDH) > 0` (pois `det = (1+Ω²)·det D·det H > 0` sempre). Logo:
 
 ```
-tr(M·H) = tr(D·H) + Ω·tr(A·H) = tr(D·H)        (tr(A·S) = 0 p/ S simétrica ✓)
-det(M·H) = det(M)·det(H) = (d₁d₂ + Ω²)·det(H) > 0
+tr(JDH) > 0  ⇒  HOPF EXATO em  Ω_c = tr(DH)/tr(JDH)      (cruza o eixo imaginário)
+tr(JDH) = 0  ⇒  estável para todo Ω                       (simetria: d₁ = d₂ ou H₁₂ = 0)
 ```
 
-raízes de λ² − tr(MH)·λ + det(MH) = 0 têm soma `tr(DH) > 0` (pois D, H ≻ 0)
-e produto > 0 → Re λ > 0 para MH → Re λ < 0 para −MH (o sistema). ∎
+`tr(JDH) = (d₁ − d₂)·H₁₂` — o Hopf exige **assimetria** (k₁ ≠ k₂) **e** acoplamento
+(H₁₂ ≠ 0; dois canais paralelos de Dirichlet têm H₁₂ = 0 e não têm Hopf).
 
-**Verificação numérica (2026-12-14):** 300 sorteios de (H ≻ 0, D ≻ 0) × 26 valores
-de Ω ∈ [0,50] → `max Re(λ) = −0,057 < 0`; identidades de tr e det confirmadas
-(exato em precisão de máquina). *Obs.: a primeira versão desta nota usou
-`(I − ΩJ)·D·H` e foi **refutada pela mesma checagem* (`tr(J·D·H) ≠ 0` porque D·H
-não é simétrica) — corrigida para `(D + ΩA)·H`.*
+**Verificação numérica (2026-12-15):**
+- k = [1,2]: `Ω_c(pred) = 6,000` vs `Ω_c(num) = 6,000`, `Re(λ)|_{Ω_c} = 2,2e−16`;
+  estável em Ω < Ω_c, instável em Ω > Ω_c.
+- k = [1,4]: `Ω_c = 3,333` (Re = 5,6e−16). k = [1,1] (simétrico): `tr(JDH) = 0`,
+  sem Hopf — confirma a hipótese de assimetria.
+- Sondagem geral: 200 pares (H, D) aleatórios → critério confirmado com folga
+  mínima 0,128 (nunca violado).
 
-**Consequência:** em duas arestas o acoplamento Casimir só **desloca os autovalores
-para o plano complexo** (oscilação amortecida, frequência crescente com Ω), sem
-perder estabilidade — exatamente a "aparência de oscilação" da Prop. 5.3.
+**Leitura da Prop. 5.3 do artigo:** a instabilidade/"perda de convergência" que ela
+prevê corresponde ao **modelo B** (fora de L = S + A com S ≽ 0), não ao modelo A —
+no modelo A a estabilidade é incondicional (3.2). *Obs. de método: a primeira versão
+desta nota usou `(I − ΩJ)D·H` com a leitura de Onsager e foi **refutada pela própria
+checagem*** (`tr(J·D·H) ≠ 0`) — a correção separou os dois modelos.*
 
-### 3.3 Caso geral (m ≥ 3) e critério de Hopf
+### 3.4 Caso fracionário (Matignon)
 
-- **Conjectura (Hopf para m ≥ 3):** com `tr = tr(DH) > 0` fixa, um par complexo
-  pode cruzar o eixo imaginário quando outro autovalor é muito negativo
-  (troca de assinatura de Krein). Critério: existe ω > 0 com
-  `det(iω·I + (D + ΩA)·H) = 0` — resolver Re/Im = 0 em (ω, Ω);
-  Ω_c = primeiro zero do determinante em Ω > 0.
-- **Estabilidade conforme Matignon** (já citada no artigo): para
-  `D_t^α x = A·x`, o sistema é estável sse `|arg λ_i(A)| > α·π/2` para todo i.
-  Com α < 1 o setor instável **alarga-se** (autovalores com |arg λ| < απ/2), logo a
-  ordem fracionária **facilita** a instabilidade ao redor do eixo imaginário —
-  o limiar Ω_c(α) ≤ Ω_c(1). A provar/computar.
+Para `D_t^α x = M·x`, estabilidade sse `|arg λ_i(M)| > α·π/2` (Matignon, já citado
+no artigo). Com α < 1 o setor instável alarga-se ao redor do eixo positivo → para o
+modelo B, `Ω_c(α) ≤ Ω_c(1)` (a ordem fracionária **adianta** o Hopf); para o modelo A,
+margem de estabilidade `|arg λ| ≥ π/2 > απ/2` é preservada — **sem Hopf também no
+caso fracionário**. A computação numérica de Ω_c(α) permanece aberta (3.6).
 
-### 3.4 Verificação numérica prevista
+### 3.5 Verificação — como reproduzir
 
-- Autovalores de `−(D + ΩA)·H` numéricos (`numpy.linalg.eigvals`) para losango
-  (m = 4) e dois canais (m = 2) varrendo Ω ∈ [0, 50]: m = 2 → Re λ < 0 sempre
-  (confirma 3.2); m = 4 → procurar cruzamento (confirma/refuta 3.3).
-- Novo teste sugerido: `tests/test_casimir_hopf.py` (chave `hopf` em `otra_unified.py`).
+```powershell
+python codigo/otra_unified.py hopf      # chave F2-3 (alias: F2-3)
+python -m pytest tests/test_casimir_hopf.py -q   # 1 passed
+```
 
-### 3.5 Aberto
+Saída: `results.json` → `casimir_hopf` (modelos A/B, Ω_c, autovalores) +
+`figuras/fig6_casimir_hopf.png` (painel esquerdo: max Re λ do modelo A; direito:
+min Re λ do modelo B com Ω_c marcado).
 
-1. Prova formal de 3.2 (escrita) e de 3.3 (existência de Ω_c para m ≥ 3).
-2. Ω_c(α) no caso fracionário (Matignon + autovalores de A).
-3. Simulação não linear perto de Ω_c (ciclo limite? atrator estranho?).
+### 3.6 Aberto
+
+1. Ω_c(α) no caso fracionário (Matignon aplicado aos autovalores de B).
+2. Simulação **não linear** do modelo B perto de Ω_c (ciclo limite? a instabilidade
+   linear é confirmada; o atrator não linear é a pergunta).
+3. Nível de detalhe na redação da Prop. 5.3 do artigo (modelo A vs B) — decisão de
+   autor antes de citar.
 
 ---
 
@@ -286,19 +325,20 @@ du_e = [ (Δφ_e² − c − k_e·e^{(γ−1)u_e})/τ − σ²/2 ]·dt + σ·dW_
 
 | # | Item | Entrega | Esforço |
 |---|------|---------|---------|
-| 1 | F2-3 m = 2 (Prop. 3.2) | prova escrita + `test_casimir_hopf.py` | pequeno |
+| ~~1~~ | ~~F2-3 m = 2 (Prop. 3.2)~~ | ✅ **FECHADO 2026-12-15:** teorema (modelo A, todo m) + Hopf Ω_c (modelo B) + `tests/test_casimir_hopf.py` | concluído |
 | 2 | F2-2 monotonia local (Prop. 2.2) | prova + extensão de `test_fractional.py` | médio |
 | 3 | F2-1 c > 0 (§1.2) | prova completa + `fold` com c > 0 no script | médio |
 | 4 | F2-4 Gibbs/Kramers (§4.2) | simulação Euler–Maruyama + teste | médio |
-| 5 | F2-3 m ≥ 3 (Hopf numérico) | varredura Ω + teste | pequeno |
+| 5 | F2-3 fracionário Ω_c(α) (§3.4) | varredura α × Ω + teste | pequeno |
 
 ### 5.2 Rotina de verificação
 
 ```powershell
 Set-Location "D:\Redes adaptativas\repositorio-github\redes-adaptativas-fluxo-energetico"
-python -m pytest tests/ -q            # 14 passed (baseline)
+python -m pytest tests/ -q            # 15 passed (baseline 2026-12-15)
 python codigo/otra_unified.py frac    # Prop. 6 / F2-2
 python codigo/otra_unified.py foldG foldH   # F2-1
+python codigo/otra_unified.py hopf    # F2-3 (modelos A/B, Omega_c)
 ```
 
 CI (GitHub Actions): 4 jobs — Lean (`axiom-audit` ×4 raízes), pytest, Verilog, FPGA —
@@ -311,7 +351,9 @@ alteração de workflow.
   + teste numérico com c > 0 reproduzindo E_c(G) em ≥ 3 grafos.
 - **F2-2:** proposição 2.2 com resto de Taylor controlado + teste de monotonia de F
   com h pequeno (já observado: max ΔF ≤ −2,7e-7 para h ≤ 0,1).
-- **F2-3:** Prop. 3.2 escrita; Ω_c computado para m ≥ 3 com teste automatizado.
+- **F2-3:** ✅ **FECHADO (2026-12-15):** teorema do modelo A escrito (§3.2) + Prop. do
+  modelo B com Ω_c fechado (§3.3) + teste automatizado `test_casimir_hopf.py`.
+  Restam apenas os itens fracionário/não linear (§3.6), que são extensões.
 - **F2-4:** π(g) confirmada por histograma (KS ou χ²) e regressão de Kramers
   com R² > 0,99.
 
