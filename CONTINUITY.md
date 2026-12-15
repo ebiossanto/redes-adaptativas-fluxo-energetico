@@ -11,6 +11,7 @@ Este documento descreve os próximos passos recomendados para o desenvolvimento,
 - **`lean_project/Otra.lean`**: prova de conceito em **núcleo puro (sem Mathlib)** do Teorema 2 corrigido (identidade estacionária dissipação–custo e a "regra do meio" no caso c = 0, γ = 2), sem `sorry`.
 - **`lean_project/Otra/Lyapunov.lean`**: com **Mathlib `v4.36.0-rc2` habilitado** (mesma tag do `lean-toolchain`), formaliza o item (2) do Teorema 1 — identidade de Lyapunov, monotonia `dF/dt ≤ 0` e decaimento estrito — sem `sorry`.
 - **`lean_project/Otra/Theorem1.lean`**: formaliza os itens (1) e (3) do Teorema 1 com Mathlib — invariância do ortante positivo (`pos_solution_scalar_ode`, `orthant_invariant`) e convexidade estrita de `F` (`strictConvexOn_F`, com `ConcaveOn J` explícita) — sem `sorry`.
+- **`lean_project/Otra/Convergence.lean`**: formaliza o item (4) do Teorema 1 com Mathlib — coercividade (`Coercive`, subníveis pré-compactos), existência (`exists_isMinOn_of_compact`) e unicidade (`unique_minOn_of_strictConvexOn`) do minimizador, condição de primeira ordem (`firstOrder_convexOn`) e convergência (`tendsto_atTop_of_dissipation`) — sem `sorry`.
 - **`lakefile.toml`**: duas bibliotecas (`Otra` núcleo puro; `OtraMathlib` raiz dos módulos com Mathlib), `defaultTargets` compila as duas. Os esqueletos antigos (`_entry.lean`, `Math.lean`, `Math/Basic.lean`, `leanproject.toml`) estão em `lean_project/_arquivo/`.
 - **Cache do Mathlib**: `lake exe cache get` baixa os oleans pré-compilados (~9000 arquivos; a CI do `lean-action` faz isso automaticamente).
 
@@ -29,7 +30,7 @@ O Teorema 1 (convexidade de `F` e convergência ao minimizador) é **condicional
 
 1. **Item 1** — invariantância do ortante positivo — **FECHADO** (`lean_project/Otra/Theorem1.lean`: `pos_solution_scalar_ode` + `orthant_invariant`; prova via fator integrante `u(t)=f(t)·exp(−∫₀ᵗH)` e FTC do Mathlib).
 2. **Item 3** — convexidade estrita de `F` — **FECHADO** (`strictConvexOn_powerTerm`, `strictConvexOn_sum_rpow`, `strictConvexOn_pos_smul`, `strictConvexOn_F`; usa `strictConvexOn_rpow`/`convexOn_rpow` + hipótese explícita de concavidade de `J`).
-3. **Item 4** — coercividade e convergência por LaSalle (topologia/sequências; o item 3 é pré-requisito natural) — **pendente** (esforço alto).
+3. **Item 4** — coercividade, existência/unicidade do minimizador e convergência — **FECHADO** (`lean_project/Otra/Convergence.lean`: `Coercive` + `isBounded_sublevel_of_coercive`/`isCompact_sublevel_of_coercive` (Heine–Borel), `exists_isMinOn_of_compact`, `unique_minOn_of_strictConvexOn`, `firstOrder_convexOn` e `tendsto_atTop_of_dissipation`; rota B sem sequências — cluster points + bolas disjuntas; auditoria de axiomas na CI como 4º passo `axiom-audit-root: Otra.Convergence`).
 
 As hipóteses condicionais obrigatórias (§2.6 de `papers/02-provas-formais/provas.md`) devem aparecer como hipóteses explícitas nos enunciados formais — é o caso de `ConcaveOn ℝ (Ici 0) J` em `strictConvexOn_F`.
 

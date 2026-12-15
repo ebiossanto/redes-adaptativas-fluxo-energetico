@@ -42,13 +42,14 @@ sem `sorry`:
 | Potência estritamente convexa | `(k/γ)·x^γ` estritamente convexa em `[0,∞)` para `γ > 1`, `k > 0` | `strictConvexOn_powerTerm` |
 | Soma separável estrita | `Σ_e g_e^γ` estritamente convexa no ortante para `γ > 1` | `strictConvexOn_sum_rpow`, `strictConvexOn_pos_smul` |
 | F estritamente convexa (item 3) | `ConcaveOn ℝ (Ici 0) J ⟹ F = −J + c·Σ g_e + (k/γ)·Σ g_e^γ` estritamente convexa | `strictConvexOn_F` |
+| Coercividade e subníveis (item 4) | `Coercive F` ⟹ subníveis limitados e pré-compactos (Heine–Borel) | `Coercive`, `isBounded_sublevel_of_coercive`, `isCompact_sublevel_of_coercive` |
+| Minimizador (item 4) | existência (semicont. inferior + compacidade) e unicidade (convexidade estrita) | `exists_isMinOn_of_compact`, `unique_minOn_of_strictConvexOn` |
+| Condição de 1ª ordem (item 4) | `F` convexa: `F y ≥ F x + ∇F x·(y − x)` | `firstOrder_convexOn` |
+| Convergência (item 4) | dissipação uniforme + monotonia + limitação ⟹ `F(u t) → m = F g*` | `tendsto_atTop_of_dissipation` |
 
-**Pendente do Teorema 1:** item 4 — coercividade, existência/unicidade do minimizador
-interior e convergência via LaSalle (ver `papers/02-provas-formais/provas.md` §2.6).
-
-A raiz `OtraMathlib.lean` re-exporta os três módulos; o `lake build` padrão compila
-as duas bibliotecas, e a CI audita os axiomas das três raízes (`Otra`,
-`Otra.Lyapunov` e `Otra.Theorem1`).
+A raiz `OtraMathlib.lean` re-exporta os quatro módulos; o `lake build` padrão compila
+as duas bibliotecas, e a CI audita os axiomas das quatro raízes (`Otra`,
+`Otra.Lyapunov`, `Otra.Theorem1` e `Otra.Convergence`).
 
 ## Como compilar e executar
 
@@ -64,9 +65,9 @@ lake exe otra       # imprime uma verificação numérica concreta (Teorema 2)
   optamos por formalizá-la no núcleo do Lean 4 (`Otra.lean` permanece copiável para
   qualquer projeto Lean 4 cru, sem a dependência Mathlib).
 - O Mathlib está **habilitado** (tag `v4.36.0-rc2`, igual ao `lean-toolchain`; a tag
-  existe no repositório `mathlib4`). Ele sustenta os módulos `Otra/Lyapunov.lean` e
-  `Otra/Theorem1.lean`; resta do Teorema 1: coercividade e o argumento de
-  LaSalle (`Topology`, etc.).
+  existe no repositório `mathlib4`). Ele sustenta os módulos `Otra/Lyapunov.lean`,
+  `Otra/Theorem1.lean` e `Otra/Convergence.lean` — os quatro itens do Teorema 1
+  estão formalizados, sem `sorry`.
 - O Teorema 1 é, na revisão atual, **condicional** (convexidade de `−J`, coercividade
   e minimizador interior a demonstrar por condição de contorno — ver
   `papers/02-provas-formais/provas.md` §2.6).

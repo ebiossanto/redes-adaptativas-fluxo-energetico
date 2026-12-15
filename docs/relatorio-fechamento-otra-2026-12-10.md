@@ -219,3 +219,9 @@ Diferenças entre os valores medidos agora e os arquivados são ruído de ponto 
 - `lake build OtraMathlib` → **Build completed successfully (18186 jobs)**.
 - **`#print axioms` (a verificação pendente da §(d) concluída):** os 3 teoremas de Lyapunov (`lyapunov_derivative_identity`, `_nonpos`, `_strict`) e os 5 novos do `Theorem1` dependem só de `[propext, Classical.choice, Quot.sound]` — **nenhum `sorryAx`**.
 - CI: terceiro passo de `axiom-audit` com raiz `Otra.Theorem1` adicionado em `.github/workflows/ci.yml` (raízes auditadas: `Otra`, `Otra.Lyapunov`, `Otra.Theorem1`).
+
+### (f) Lean — item (4) formalizado; Teorema 1 completo (atualização 2026-12-14)
+
+- **Item (4) do Teorema 1 fechado** em `lean_project/Otra/Convergence.lean` (novo módulo, importado por `OtraMathlib.lean`), sem `sorry`: coercividade (`Coercive`, `isBounded_sublevel_of_coercive`, `isCompact_sublevel_of_coercive` — Heine–Borel), existência do minimizador (`exists_isMinOn_of_compact` — semicontinuidade inferior + compacidade), unicidade (`unique_minOn_of_strictConvexOn` — convexidade estrita), condição de primeira ordem (`firstOrder_convexOn`) e convergência (`tendsto_atTop_of_dissipation` — dissipação uniforme + monotonia + limitação; rota B com cluster points, sem sequências).
+- `lake build OtraMathlib` → **Build completed successfully** (4 módulos Mathlib, 0 `sorry`).
+- CI: quarto passo de `axiom-audit` com raiz `Otra.Convergence` adicionado em `.github/workflows/ci.yml` (raízes auditadas: `Otra`, `Otra.Lyapunov`, `Otra.Theorem1`, `Otra.Convergence`).

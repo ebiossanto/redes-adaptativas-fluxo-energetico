@@ -80,6 +80,17 @@ jobs:
           axiom-audit-allow: "propext,Classical.choice,Quot.sound,Lean.ofReduceBool"
           use-github-cache: false
 
+      # Quarta auditoria: `Otra.Convergence` (item 4 do Teorema 1 — coercividade,
+      # existência/unicidade do minimizador e convergência, via Mathlib).
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: lean_project
+          build: false
+          axiom-audit: true
+          axiom-audit-root: "Otra.Convergence"
+          axiom-audit-allow: "propext,Classical.choice,Quot.sound,Lean.ofReduceBool"
+          use-github-cache: false
+
   verilog:
     name: Simulação Verilog (RPU)
     runs-on: ubuntu-latest
