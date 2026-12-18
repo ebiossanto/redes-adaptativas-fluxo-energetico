@@ -1,6 +1,8 @@
 # Documento de Continuidade – OTRA – Redes Adaptativas por Fluxo de Energia
 
-Este documento descreve os próximos passos recomendados para o desenvolvimento, manutenção e expansão do projeto **OTRA**. Ele organiza o trabalho em três áreas principais: **Lean (compilação formal)**, **Pacote PyPI (publicação)** e **Suite pytest (expansão de testes)**.
+Este documento descreve os próximos passos recomendados para o desenvolvimento, manutenção e expansão do projeto **OTRA**. Ele organiza o trabalho em três áreas principais: **Lean (compilação formal)**, **Pacote Python local** e **Suite pytest (expansão de testes)**.
+
+> **Decisão do autor (18/12/2026):** o trabalho **não será publicado** — sem arXiv, periódico, Zenodo ou PyPI como meta. O objetivo é terminá-lo e aprender com ele. As seções e marcos de publicação abaixo ficam como **registro histórico** do preparativo, não como pendências. Prioridades atuais: validação humana do F2-1 (roteiro em `docs/f2-1-roteiro-validacao-humana.md`), F2-4 (teste de Kramers) e ponte modelo↔Lean. F2-2 e F2-3 estão fechados e incorporados ao artigo.
 
 > **Teoria em aberto (F2-1…F2-4):** o desenvolvimento e o plano de continuidade das
 > extensões teóricas (dobra com c > 0, fluxo fracionário, acoplamento de Casimir/Hopf,
@@ -46,7 +48,7 @@ As hipóteses condicionais obrigatórias (§2.6 de `papers/02-provas-formais/pro
 
 ---
 
-## 2. Publicar o pacote PyPI
+## 2. Pacote Python local (publicação fora de escopo desde 18/12/2026 — histórico)
 
 ### 2.1. Estado atual
 - `python -m build` já foi executado e gerou:
@@ -219,7 +221,7 @@ jobs:
 | ✅ | **README.md** criado com descrição completa, propósito e sugestões de aplicação. |
 | ✅ | **CONTINUITY.md** criado com orientações detalhadas para Lean, PyPI e pytest. |
 | ⏳ | **Subir ao GitHub** (ver passo‑a‑passo abaixo). |
-| ⏳ | **Publicar no PyPI** (executar `twine upload dist/*`). |
+| — | ~~Publicar no PyPI~~ — fora de escopo por decisão do autor (18/12/2026). |
 | ⏳ | **Adicionar mais testes** ou funcionalidades conforme necessidade. |
 
 ---
@@ -249,7 +251,7 @@ git push -u origin main
 Após o push, o repositório estará disponível em https://github.com/seu_usuario/otra e conterá:
 
 - `README.md` – descrição detalhada, propósito e sugestões de aplicação.
-- `CONTINUITY.md` – roteiro de desenvolvimento (Lean, PyPI, pytest).
+- `CONTINUITY.md` – roteiro de desenvolvimento (Lean, pacote local, pytest).
 - `pyproject.toml` – configuração do pacote Python.
 - `codigo/otra_unified.py` – núcleo numérico.
 - `tests/` – suite de testes (15 testes).
@@ -263,7 +265,7 @@ Após o push, o repositório estará disponível em https://github.com/seu_usuar
 | Marco | Data alvo | O que entregar |
 |-------|-----------|----------------|
 | **M1 – Lean compilado** | + 1 semana | ✅ Concluído (2026-11-29): `lake build` bem‑sucedido (Teorema 2 verificado), `lake exe otra` imprime a verificação e a CI valida com `axiom-audit`. |
-| **M2 – PyPI publicação** | + 2 semanas | Pacote `otra` indexado em https://pypi.org/project/otra/. |
+| **M2 – ~~PyPI publicação~~** | — | Fora de escopo (18/12/2026); pacote só local. |
 | **M3 – Suite pytest expandida** | + 3 semanas | Pelo menos mais 2 testes novos (`test_theorem_D`, `test_stability_hessian`). |
 | **M4 – Documentação adicional** | + 4 semanas | Exemplos de uso em notebooks, guias de parámetros, diagrama de fluxo da simulação. |
 

@@ -22,15 +22,15 @@ Este documento organiza as ideias de desenvolvimento do trabalho em fases, do cu
 
 ---
 
-## Fase 1 — Formalização e publicação do modelo principal (2–6 meses)
+## Fase 1 — Formalização e consolidação do modelo principal (2–6 meses)
 
-**Objetivo:** transformar o rascunho em artigo científico submetível.
+**Objetivo:** transformar o rascunho em artigo consolidado de aprendizagem/conclusão. (O objetivo original de submissão foi encerrado por decisão do autor em 18/12/2026: sem arXiv/periódico; terminar e aprender.)
 
 | ID | Atividade | Entrega | Prioridade | Status |
 |----|-----------|---------|------------|--------|
 | F1-1 | Redigir artigo completo baseado em `01-paper-principal` (Resumo, Intro, Modelo, Resultados, Discussão, Referências) | `papers/01-paper-principal/artigo-completo.md` (e .tex) | Alta | ✅ `.md` + `.tex` + PDF (15 pp., 5 figuras em PDF), compilado sem erros (TinyTeX, 2026-11-29) |
 | F1-2 | Formalizar Teorema 1 em verificador de teoremas (Lean 4 / Mathlib) como prova de conceito | Projeto Lean no repositório | Média | ✅ Teorema 2 em núcleo puro (`Otra.lean`, sem `sorry`) **+ Mathlib `v4.36.0-rc2` habilitado** e **todos os 4 itens** do Teorema 1 formalizados sem `sorry` — item (2) em `Otra/Lyapunov.lean`, itens (1) e (3) em `Otra/Theorem1.lean`, item (4) em `Otra/Convergence.lean` (coercividade, existência/unicidade do minimizador, convergência `tendsto_atTop_of_dissipation`) |
-| F1-3 | Submeter o artigo a periódico de sistemas complexos / física estatística / ecologia de sistemas | Pré-print (arXiv) + submissão | Alta | ◐ Preparações prontas: PDF, pacote-fonte e checklist em `docs/submissao-arxiv.md`; o envio depende de conta/endorsement (autor) e o periódico exigirá versão em inglês |
+| F1-3 | ~~Submeter o artigo a periódico / arXiv~~ | — | — | ✕ Fora de escopo por decisão do autor (18/12/2026); preparativos em `docs/submissao-arxiv.md` ficam como registro histórico |
 | F1-4 | Escrever documento em linguagem simples para divulgação | `docs/documento-linguagem-simples.md` | Alta | ✅ Atualizado com estado real (referências verificadas, Teorema 1 condicional, comandos de reprodução, CI e prova Lean) |
 
 ---
@@ -79,7 +79,7 @@ Este documento organiza as ideias de desenvolvimento do trabalho em fases, do cu
 | ID | Atividade | Entrega | Prioridade |
 |----|-----------|---------|------------|
 | F4-1 | Acoplar métrica de resiliência R* à dinâmica de condutâncias g_e (computação resiliente como substrato da rede adaptativa) | Modelo integrado OTRA-γ + RPU | Baixa |
-| F4-2 | Publicar biblioteca Python (`otra-py`) no PyPI | Pacote instalável | Baixa |
+| F4-2 | ~~Publicar biblioteca Python no PyPI~~ | Pacote só local | ✕ Fora de escopo (18/12/2026) |
 | F4-3 | Integrar com o simulador SYLVA ODUM (ecossistema regenerativo) | Ligação entre modelos | Baixa |
 
 ---
@@ -88,5 +88,5 @@ Este documento organiza as ideias de desenvolvimento do trabalho em fases, do cu
 
 - Precisão numérica mantida em ≤ 3e-9 nos espectros (pior caso observado: 2,9e-9).
 - Todos os teoremas possuem pelo menos um teste automatizado.
-- Artigo principal submetido a periódico com revisão por pares.
+- Artigo consolidado, coerente com código, Lean e estado declarado de cada resultado (sem meta de publicação, decisão de 18/12/2026).
 - Pelo menos uma validação em hardware (simulação Verilog ou microcontroladores).

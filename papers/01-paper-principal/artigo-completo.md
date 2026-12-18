@@ -1,10 +1,10 @@
 # Redes Adaptativas por Fluxo de Energia: um modelo unificado Onsager–Prigogine–Odum, com teoremas de Lyapunov, índice de Morse de Hodge e bifurcações exatas
 
 **Euzébio Soares dos Santos**  
-Versão final — 29/11/2026  
+Versão de trabalho consolidada — 18/12/2026 (base de 29/11/2026, com F2-2 e F2-3 incorporados)  
 Repositório: https://github.com/ebiossanto/redes-adaptativas-fluxo-energetico  
 
-> **Nota de método:** as demonstrações e o código foram produzidos com apoio de IA e verificados numericamente (script anexo, precisão ~1e-9 nos espectros). Isso não substitui revisão por pares nem formalização independente.
+> **Nota de método e de destino (18/12/2026):** as demonstrações e o código foram produzidos com apoio de IA e verificados numericamente (script anexo, precisão ~1e-9 nos espectros). Isso não substitui revisão por pares. Por decisão do autor, este trabalho **não será submetido** a arXiv, periódico ou outro canal de publicação: o objetivo é terminá-lo e aprender com ele. O texto é um arquivo de conclusão e aprendizagem, com o estado de cada resultado declarado (provado, condicional, aguardando validação humana ou em análise).
 
 ---
 
@@ -24,7 +24,11 @@ A lei é um fluxo de gradiente, com mobilidade g_e, do funcional F(g) = −J(g) 
 
 (iv) Pontos críticos exatos: γ_c = 1 (laços); γ_c = (g_s·R − 1)/(g_s·R + 1) (modo de escala); dobra em E_c = (2√k/(1 + γ))·[g_s(1 − γ)/(1 + γ)]^((γ − 1)/2); transcrítica em V_c = N·√c (Teorema 4).
 
-(v) A memória de Caputo troca a relaxação exponencial por uma lei de potência t^(−α) (Proposição 6).
+(v) A memória de Caputo troca a relaxação exponencial por uma lei de potência t^(−α) (Proposição 6); perto de um mínimo interior não degenerado, a energia quadrática do fluxo fracionário linearizado é não crescente e decai como t^(−2α) (Proposição 6.1, item F2-2, provada em 18/12/2026). A monotonia global do fluxo fracionário não linear e a positividade g > 0 nesse regime permanecem abertas.
+
+(vi) Acoplamento antissimétrico (Casimir) à esquerda, no sentido de Onsager L = S + A — modelo A, τ·ġ = −(D(g) + ΩA)∇F — preserva Ḟ ≤ 0 e os estacionários e é **incondicionalmente estável** em equilíbrio interior não degenerado, para todo m e todo Ω, sem bifurcação de Hopf (Teorema 7, item F2-3). A forma à direita — modelo B, τ·ġ = −(I − ΩJ)D∇F, fora do quadro de Onsager — tem, em m = 2, Hopf exato em Ω_c = tr(DH)/tr(JDH) quando tr(JDH) > 0.
+
+(vii) Estado de formalização e dos itens em aberto: os quatro itens do Teorema 1 estão formalizados em Lean 4/Mathlib sem `sorry`, **condicionais sob hipóteses explícitas** — a formalização não deriva essas hipóteses do funcional/rede concretos. A dobra em redes gerais com c = 0 (F2-1) tem prova escrita e revisão técnica, mas aguarda **validação humana do autor** antes de ser citada como resultado do artigo; a extensão c > 0 é enunciado e estratégia. A versão estocástica (F2-4) está em análise, com teste de Kramers pendente.
 
 **Palavras-chave:** redes adaptativas, fluxo de energia, termodinâmica de processos irreversíveis, estruturas dissipativas, princípio da potência máxima, Onsager, Prigogine, Odum, Lyapunov, decomposição de Hodge, bifurcação, computação resiliente.
 
@@ -193,7 +197,17 @@ Uma cadeia de N arestas em série tem estacionário g* = ((V/N)² − c)/k, exis
 
 1. Com acoplamento de Onsager L = S + A (S simétrica ≽ 0, A antissimétrica), a produção de entropia σ = xᵀLx = xᵀSx ≥ 0: a parte antissimétrica (giroscópica/Casimir) não produz entropia.
 2. **Seta do tempo na adaptação:** Ḟ = −τ · Σ ġ_e²/g_e ≤ 0, estrito fora de estacionários. Não há órbitas periódicas nem recorrência: a reversão temporal de uma trajetória não-estacionária aumentaria F, logo não é solução.
-3. Acoplamento de Casimir no setor g mantém Ḟ ≤ 0 e o conjunto de estacionários, mas pode perder convergência global e aparecer oscilação.
+3. Acoplamento de Casimir **à esquerda** (modelo A, §3.1 abaixo) mantém Ḟ ≤ 0 e o conjunto de estacionários e não perde estabilidade linear; oscilação amortecida pode aparecer. A perda de estabilidade prevista em versões anteriores desta proposição corresponde ao modelo B (à direita, fora de Onsager), não ao modelo A — correção registrada em 14–15/12/2026.
+
+### Teorema 7 (Casimir/Hopf — F2-3, fechado em 15/12/2026)
+
+Sejam D(g) = diag(g) ≻ 0, A antissimétrica (Aᵀ = −A), Ω ∈ ℝ e g* equilíbrio interior não degenerado, H = Hess F(g*) ≻ 0.
+
+**Modelo A (Onsager, à esquerda):** τ·ġ = −(D(g) + ΩA)∇F(g). Então Ḟ = −(1/τ)∇FᵀD∇F ≤ 0 exatamente (pois ∇FᵀA∇F = 0), os estacionários são os mesmos do fluxo de gradiente (D + ΩA é invertível) e o linearizado −(D* + ΩA)H é Hurwitz para **todo m e todo Ω**: por similaridade, os autovalores de (D* + ΩA)H são os de S + ΩB, com S = H^{1/2}D*H^{1/2} ≻ 0 simétrica e B = H^{1/2}AH^{1/2} antissimétrica; para autovetor x, Re λ = x*Sx/(x*x) > 0. Logo **não há Hopf dentro do quadro de Onsager**; por LaSalle, com subníveis pré-compactos, o fluxo converge para {∇F = 0} mesmo com acoplamento. Oscilação amortecida é possível; perda de convergência ao minimizador, só por mudança de bacias em F não convexa (γ < 1).
+
+**Modelo B (fora de Onsager, à direita):** τ·ġ = −(I − ΩJ)D∇F, com J = [[0,−1],[1,0]] em m = 2. A parte simétrica D − (Ω/2)[J,D] não é sempre definida e Ḟ pode ser positivo. Como det = (1 + Ω²)·det D·det H > 0 sempre, a estabilidade equivale a tr(DH) − Ω·tr(JDH) > 0: se tr(JDH) > 0 há **Hopf exato em Ω_c = tr(DH)/tr(JDH)**; se tr(JDH) = (d₁ − d₂)H₁₂ = 0 (simetria d₁ = d₂ ou desacoplamento H₁₂ = 0), é estável para todo Ω. O Hopf exige assimetria e acoplamento.
+
+Verificação numérica (`tests/test_casimir_hopf.py`, chave `hopf`, Fig. 6): modelo A com m = 2 e m = 4, Ω ∈ [0,50], max Re λ < 0 em toda a grade; modelo B com k = [1,2]: Ω_c predito e numérico 6,000, Re(λ) em Ω_c da ordem de 1e−16; k = [1,4]: Ω_c = 3,333; k = [1,1]: sem Hopf. Em aberto: Ω_c(α) no caso fracionário (Matignon) e a dinâmica não linear do modelo B perto de Ω_c (ciclo limite?). Prova e detalhes em `docs/teoria-aberto-desenvolvimento-continuidade.md` §3.
 
 ### Proposição 6 (memória fracionária de Caputo)
 
@@ -202,6 +216,12 @@ Substituindo τ·ġ por τ^α · D^α_t g (0 < α < 1), perto de g* cada modo sa
 ε_i(t) = E_α(−λ_i·t^α/τ^α) · ε_i(0),
 
 e E_α(−x) ~ 1/(x·Γ(1−α)) para x → ∞. Logo ||g − g*|| ~ t^(−α): **relaxação em lei de potência**, com tempo de relaxação divergente (envelhecimento). Testes numéricos (losango, Neumann, γ = 2, esquema L1) deram inclinações log-log −0,915, −0,712 e −0,495 para α = 0,9, 0,7, 0,5 (reproduzíveis com `python otra_unified.py frac`).
+
+### Proposição 6.1 (monotonia local de F no fluxo fracionário — F2-2, provada em 18/12/2026)
+
+Seja F ∈ C² perto de um mínimo interior não degenerado g* (H = Hess F(g*) ≻ 0, γ ≥ 1) e o fluxo fracionário linearizado τ^α·D_t^α ε = −M·H·ε, com ε = g − g*, M = diag(g*) ≻ 0 e α ∈ (0,1]. Então: (1) a solução exata é ε(t) = E_α(−t^α·M·H/τ^α)·ε₀; (2) M·H tem autovalores reais λᵢ > 0 (é semelhante a M^{1/2}HM^{1/2} ≻ 0); (3) autovetores de M·H com autovalores distintos são H-ortogonais (de Hvᵢ = λᵢM^{−1}vᵢ segue (λᵢ − λⱼ)vᵢᵀM^{−1}vⱼ = 0), e blocos degenerados admitem base H-ortonormal; (4) a energia quadrática F(g(t)) − F* = ½·Σᵢ cᵢ²(vᵢᵀHvᵢ)·E_α(−λᵢt^α/τ^α)² + O(‖ε‖³) é **não crescente**, pois x ↦ E_α(−x) é positiva e decrescente para α ∈ (0,1] (monotonia completa, Pollard 1948); (5) F(g(t)) − F* ~ C·t^(−2α), C > 0. O sentido de "local" é o do resto O(‖ε‖³) controlado perto de g*; a monotonia vale exatamente para a energia quadrática do fluxo linearizado.
+
+Verificação numérica (bloco `prop22` da chave `frac`, `tests/test_fractional.py`): erro do lemma de ortogonalidade 4,0e−16; λ = {0,629961; 1,889882 (×3)}; F modal não crescente para α ∈ {1,0; 0,9; 0,7; 0,5}; inclinações tardias −1,841/−1,435/−0,993 contra −2α = −1,8/−1,4/−1,0. O backend de Mittag-Leffler (`ml_neg`) usa série em precisão adaptativa (mpmath), com α decimal exato. **Permanecem abertos:** a monotonia global do fluxo fracionário não linear e a positividade g > 0 nesse regime. Prova completa em `docs/teoria-aberto-desenvolvimento-continuidade.md` §2.2.
 
 ---
 
@@ -222,10 +242,15 @@ O script anexo `otra_unified.py` (pasta `codigo/`) reproduz os teoremas com prec
 | Teo. 4(c): dobra | E_c = 1,7548; bacias de atração conforme previsto |
 | Teo. 4(d): transcrítica | Erro ≤ 1,2e-4, V_c = N√c |
 | Prop. 6 | Inclinações −0,915 / −0,712 / −0,495 |
+| Prop. 6.1 (F2-2) | Lemma de ortogonalidade 4,0e−16; F modal não crescente (α = 1,0/0,9/0,7/0,5); inclinações −1,841/−1,435/−0,993 vs −2α |
+| Teo. 7 (F2-3) | Modelo A: max Re λ < 0, Ω ∈ [0,50], m = 2 e 4; modelo B: Ω_c = 6,000 (k=[1,2]), 3,333 (k=[1,4]), sem Hopf se simétrico |
+| Lean 4 | Teorema 2 (núcleo puro) e itens 1–4 do Teorema 1 formalizados sem `sorry`, **condicionais sob hipóteses explícitas**; auditoria de axiomas na CI |
+| F2-1 | Dobra em redes gerais (c = 0): prova escrita + revisão técnica (12/12/2026); **validação humana pendente** — não citada como resultado fechado |
+| F2-4 | Versão estocástica (Gibbs/Kramers): em análise; teste de Kramers pendente |
 
-Limitação: no esquema L1 explícito com passo h = 0,2 e α = 0,5, F não é monótona: o aumento máximo é 3,7e-2 (ocorre no 2º passo; o 1º passo diminui F) — artefato de discretização; com h ≤ 0,1, F é monótona (verificado: max ΔF ≤ −2,7e-7). A monotonia contínua do fluxo fracionário não está provada neste trabalho.
+Limitação: no esquema L1 explícito com passo h = 0,2 e α = 0,5, F não é monótona: o aumento máximo é 3,7e-2 (ocorre no 2º passo; o 1º passo diminui F) — artefato de discretização; com h ≤ 0,1, F é monótona (verificado: max ΔF ≤ −2,7e-7). A monotonia **local** contínua está provada (Proposição 6.1); a monotonia **global** do fluxo fracionário não linear não está provada neste trabalho.
 
-**Figuras.** O script gera também as Figs. 1–5 (em `figuras/`, formatos PNG/SVG/PDF):
+**Figuras.** O script gera também as Figs. 1–6 (em `figuras/`, formatos PNG/SVG/PDF):
 
 **Fig. 1** — Monotonicidade de F(t) − F\* nos 3 modos de fonte (Teorema 1).
 
@@ -247,6 +272,10 @@ Limitação: no esquema L1 explícito com passo h = 0,2 e α = 0,5, F não é mo
 
 ![Fig. 5 — relaxação fracionária](figuras/fig5_fractional.png)
 
+**Fig. 6** — Casimir/Hopf (Teorema 7): max Re λ do modelo A (sempre negativo) e do modelo B, com Ω_c marcado.
+
+![Fig. 6 — Casimir/Hopf](figuras/fig6_casimir_hopf.png)
+
 ---
 
 ## 5. Discussão e trabalho relacionado
@@ -265,7 +294,7 @@ Limitação: no esquema L1 explícito com passo h = 0,2 e α = 0,5, F não é mo
 
 Unificamos Onsager, Prigogine e Odum num único funcional F(g) e numa única lei de adaptação, obtendo resultados exatos de convergência, estabilidade espectral, identidade estacionária entre dissipação e custo (com a regra do meio como caso c = 0, γ = 2) e bifurcações. O trabalho fornece uma base matemática para prever o comportamento de redes adaptativas descentralizadas, com verificação numérica rigorosa.
 
-Trabalhos futuros: prova da dobra em redes gerais, demonstração da monotonia do fluxo fracionário, versão estocástica, formalização em verificador de teoremas (Lean 4/Mathlib) e validação experimental em hardware (rede de microcontroladores ou dados ecológicos).
+Estado em 18/12/2026 e trabalhos restantes, na ordem do gargalo: (1) **validação humana da prova F2-1** (dobra em redes gerais, c = 0) pelo autor — roteiro em `docs/f2-1-roteiro-validacao-humana.md`; só depois ela entra como resultado citado, e a extensão c > 0 segue como enunciado e estratégia; (2) monotonia global e positividade do fluxo fracionário não linear; (3) versão estocástica F2-4, com o teste de Kramers; (4) Ω_c(α) fracionário e dinâmica não linear do modelo B perto de Ω_c; (5) ponte modelo↔Lean, derivando as hipóteses hoje explícitas do funcional/rede concretos; (6) validação experimental em hardware. F2-2 e F2-3 estão fechados e incorporados acima (Proposição 6.1 e Teorema 7).
 
 ---
 
@@ -293,5 +322,7 @@ Trabalhos futuros: prova da dobra em redes gerais, demonstração da monotonia d
 
 ## Anexo: arquivos reproduzíveis
 
-- `codigo/otra_unified.py` — modelo, testes numéricos e figuras (Figs. 1–5).
+- `codigo/otra_unified.py` — modelo, testes numéricos e figuras (Figs. 1–6).
+- `docs/teoria-aberto-desenvolvimento-continuidade.md` — provas e estado de F2-1…F2-4.
+- `lean_project/` — formalização Lean 4 (Teorema 2; Teorema 1 itens 1–4, condicional sob hipóteses explícitas).
 - `results.json` — valores numéricos citados no texto.

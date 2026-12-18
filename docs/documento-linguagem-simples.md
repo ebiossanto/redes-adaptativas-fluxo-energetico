@@ -74,7 +74,9 @@ O autor demonstra, com contas matemáticas e simulações no computador, que:
 
 5. **Existem pontos críticos exatos.** O trabalho calcula, com precisão, quando a rede "desperta" (transição de nada para algo), quando entra em biestabilidade (pode ficar em dois estados diferentes) e quando colapsa. Isso permite prever o comportamento de redes grandes apenas calculando o espectro de uma matriz, sem precisar simular milhares de vezes.
 
-6. **Memória de longo prazo.** Usando cálculo fracionário, o trabalho mostra que algumas redes relaxam para o equilíbrio de forma mais lenta do que o esperado (em lei de potência, não exponencial), como se "lembrassem" do passado por mais tempo.
+6. **Memória de longo prazo.** Usando cálculo fracionário, o trabalho mostra que algumas redes relaxam para o equilíbrio de forma mais lenta do que o esperado (em lei de potência, não exponencial), como se "lembrassem" do passado por mais tempo. Perto do equilíbrio, foi provado em 18/12/2026 que a "energia de desvio" da rede só diminui (nunca sobe) e cai com uma lei precisa, t^(−2α) — é a Proposição 6.1. Longe do equilíbrio, essa garantia ainda está em aberto.
+
+7. **Giro não desestabiliza — se for do tipo certo.** Se a rede tiver um acoplamento "giratório" (antissimétrico, tipo Casimir) montado do jeito que a termodinâmica de Onsager permite, ela continua estável sempre, por mais forte que seja o giro: pode oscilar, mas a oscilação amortece e ela converge. Se o giro for montado do outro jeito (fora das regras de Onsager), aí sim existe um ponto exato, calculável, em que a rede perde a estabilidade e começa a oscilar sem amortecer (bifurcação de Hopf) — e isso só acontece se a rede for assimétrica. Teorema 7, fechado em 15/12/2026.
 
 ---
 
@@ -110,11 +112,13 @@ Este trabalho é relevante hoje porque vivemos em um mundo de redes cada vez mai
 
 O trabalho é um rascunho de pesquisa avançado, mas ainda não é um produto final:
 
-- Os resultados precisam de **revisão por pares** (outros cientistas precisam confirmar as demonstrações).
+- Por decisão do autor (18/12/2026), este trabalho **não será publicado** em arXiv, revista ou outro canal: o objetivo é terminá-lo e aprender com ele. Não houve revisão por pares.
 - As referências bibliográficas foram verificadas contra as fontes primárias em 2026-11-28 (18 referências, 6 correções) — ver `referencias.bib`.
 - Ainda não há **validação experimental** em hardware real (apenas simulações).
 - A convergência (Teorema 1) é **condicional**: as obrigações de prova pendentes estão explicitadas em `papers/02-provas-formais/provas.md` (§2.6).
-- Algumas partes (bifurcações em redes muito grandes, versão com aleatoriedade) estão em aberto.
+- A dobra em redes gerais (quando a rede "desperta" de uma vez) tem prova escrita e revisada tecnicamente, mas ainda falta a **validação humana do próprio autor**, passo a passo — é o gargalo atual, com roteiro próprio (`docs/f2-1-roteiro-validacao-humana.md`).
+- A versão com aleatoriedade (ruído) está em análise; falta o teste numérico principal (Kramers).
+- A formalização em Lean 4 cobre os quatro itens do Teorema 1 sem `sorry`, mas **condicional sob hipóteses explícitas**: o computador verificou a lógica a partir das hipóteses, não derivou as hipóteses da rede concreta.
 
 ---
 
@@ -134,9 +138,9 @@ O trabalho é um rascunho de pesquisa avançado, mas ainda não é um produto fi
 
 ```bash
 python -m pip install -e ".[test]"
-python -m pytest tests/            # 9 testes, ~40 s
-cd lean_project && lake build      # prova formal do Teorema 2 em Lean 4
+python -m pytest tests/            # 15 testes em 11 arquivos
+cd lean_project && lake build      # provas formais em Lean 4 (Teorema 2; Teorema 1 itens 1-4, condicional)
 ```
 
 - A **CI do GitHub** repete essas verificações a cada push (pytest + compilação Lean + auditoria de axiomas).
-- A **prova formal** (`lean_project/Otra.lean`) verifica o Teorema 2 sem `sorry`; o componente de Lyapunov do Teorema 1 (`Otra/Lyapunov.lean`, com Mathlib) também está provado sem `sorry`. Os demais itens do Teorema 1 seguem condicionais (ver `provas.md` §2.6).
+- A **prova formal** verifica o Teorema 2 (`lean_project/Otra.lean`, núcleo puro) e os quatro itens do Teorema 1 (`Otra/Lyapunov.lean`, `Otra/Theorem1.lean`, `Otra/Convergence.lean`, com Mathlib), todos sem `sorry` — sempre **condicionais sob hipóteses explícitas**, que ainda não foram derivadas do funcional/rede concretos.

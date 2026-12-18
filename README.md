@@ -6,7 +6,8 @@
 
 * **Modelagem em Lean 4** – uma prova de conceito formal (`lean_project/`): o Teorema 2 corrigido (identidade estacionária dissipação–custo e a "regra do meio" no caso c = 0, γ = 2) em `Otra.lean`, núcleo puro sem Mathlib, e os **quatro itens** do Teorema 1 (invariância do ortante, identidade de Lyapunov/monotonia de F, convexidade estrita de F, coercividade/minimizador/convergência) em `Otra/Lyapunov.lean`, `Otra/Theorem1.lean` e `Otra/Convergence.lean` com Mathlib — todos sem `sorry`, com auditoria de axiomas na CI.
 * **Implementação numérica em Python** – o módulo `codigo/otra_unified.py` resolve as equações diferenciais ordinárias (via `scipy.integrate.solve_ivp`), calcula o minimizador do funcional (`L‑BFGS‑B`), e inclui seis grupos de testes (Teoremas A‑F) que verificam propriedades de estabilidade, pitchfork, transcítica, dobra e memória fracionária, entre outros.
-* **Suite de testes pytest** – quatorze testes (funções) em dez arquivos (`test_fold_network_theorem.py`, `test_fold_general.py`, `test_theorem_A.py`, `test_theorem_B.py`, `test_theorem_C.py`, `test_theorem_2.py`, `test_pitchfork.py`, `test_chain_transcritical.py`, `test_fold.py`, `test_fractional.py`) que validam a geração do ficheiro `results.json` e os resultados esperados (ver `docs/relatorio-reproducao.md` para a comparação com a tabela do artigo).
+* **Suite de testes pytest** – quinze testes (funções) em onze arquivos (`test_fold_network_theorem.py`, `test_fold_general.py`, `test_theorem_A.py`, `test_theorem_B.py`, `test_theorem_C.py`, `test_theorem_2.py`, `test_pitchfork.py`, `test_chain_transcritical.py`, `test_fold.py`, `test_fractional.py`, `test_casimir_hopf.py`) que validam a geração do ficheiro `results.json` e os resultados esperados (ver `docs/relatorio-reproducao.md` para a comparação com a tabela do artigo).
+* **Estado e destino (18/12/2026)** – F2-2 (monotonia local de F no fluxo fracionário, Prop. 6.1 do artigo) e F2-3 (Casimir/Hopf, Teorema 7) fechados e incorporados ao artigo; F2-1 (dobra em redes gerais, c = 0) aguarda validação humana do autor; F2-4 (estocástico) em análise. Por decisão do autor, o trabalho **não será publicado** (sem arXiv, periódico, Zenodo ou PyPI como meta): o objetivo é terminá-lo e aprender com ele. O histórico de preparativos de publicação permanece nos documentos como registro.
 
 ## O que o projeto faz
 
@@ -20,7 +21,7 @@
 
 3. **Geração de figuras e dados** – produz fichas PNG/SVG (ex.: `fig1_lyapunov.png`) e um ficheiro `results.json` com métricas consolidadas (erros, minimizadores, espectros, etc.).
 
-4. **Pacote PyPI** – o `pyproject.toml` define o nome `otra`, versão `0.1.0`, dependências (`numpy`, `scipy`, `matplotlib`) e um entry‑point de linha de comando `otra = "codigo.otra_unified:main"`.
+4. **Pacote Python local** – o `pyproject.toml` define o nome `otra`, versão `0.1.0`, dependências (`numpy`, `scipy`, `matplotlib`, `mpmath`) e um entry‑point de linha de comando `otra = "codigo.otra_unified:main"`, para instalação local/editável. Não há meta de publicação no PyPI (decisão de 18/12/2026).
 
 ## Para que serve
 
@@ -53,11 +54,11 @@ pelas pastas:
 
 Cada afirmação deste README é cruzada abaixo com o arquivo que a comprova —
 conforme a diretriz global do projeto (rigor metodológico; sem promessas
-exageradas). "Status" reflete a última verificação (2026-12-14):
+exageradas). "Status" reflete a última verificação documental (2026-12-18); o CI do HEAD `61f5837` não foi confirmado nesta revisão (ver linha 1):
 
 | # | Afirmação no README | Evidência (arquivo) | Como verificar | Status |
 |---|---|---|---|---|
-| 1 | 15 testes em 11 arquivos validam `results.json` e os resultados esperados | `tests/test_theorem_A/B/C.py`, `test_theorem_2.py`, `test_pitchfork.py`, `test_chain_transcritical.py`, `test_fold.py`, `test_fractional.py`, `test_fold_general.py`, `test_fold_network_theorem.py`, `test_casimir_hopf.py` | `python -m pytest tests/` → `15 passed` (64 s na máquina de referência, 15/12/2026; a medição "~25 s" não se reproduziu). Os testes gravam em diretório temporário (`OTRA_OUTDIR`) e **não** alteram `results.json` nem as figuras versionadas (verificado: `git status` limpo após a suíte) | ✅ local (15/12/2026) + CI (job "Suite pytest") |
+| 1 | 15 testes em 11 arquivos validam `results.json` e os resultados esperados | `tests/test_theorem_A/B/C.py`, `test_theorem_2.py`, `test_pitchfork.py`, `test_chain_transcritical.py`, `test_fold.py`, `test_fractional.py`, `test_fold_general.py`, `test_fold_network_theorem.py`, `test_casimir_hopf.py` | `python -m pytest tests/` → `15 passed` (64 s na máquina de referência, 15/12/2026; a medição "~25 s" não se reproduziu). Os testes gravam em diretório temporário (`OTRA_OUTDIR`) e **não** alteram `results.json` nem as figuras versionadas (verificado: `git status` limpo após a suíte) | ✅ local (15/12/2026); ⚠️ CI do HEAD `61f5837` (18/12) não confirmado nesta revisão — conferir o run no GitHub Actions |
 | 2 | Teorema 2 formalizado em Lean **sem `sorry`** (núcleo puro, sem Mathlib) | `lean_project/Otra.lean` | `lake build` + CI `axiom-audit` (raiz `Otra`, 6 decls auditadas) | ✅ CI run `46214503992` |
 | 3 | Itens (1), (2), (3) e (4) do Teorema 1 formalizados **sem `sorry`** (identidade de Lyapunov, monotonia e decaimento estrito; invariância do ortante positivo; convexidade estrita de `F`; coercividade, existência/unicidade do minimizador e convergência) | `lean_project/Otra/Lyapunov.lean`, `lean_project/Otra/Theorem1.lean`, `lean_project/Otra/Convergence.lean` | CI `axiom-audit` (raízes `Otra.Lyapunov`, `Otra.Theorem1` e `Otra.Convergence`) | ✅ CI run `46214503992` (item 2) + `49024479720` (itens 1 e 3) + `49427543843` (item 4) |
 | 4 | Lyapunov / convergência condicional (Teorema 1) verificado numericamente | `tests/test_theorem_A.py` | asserção de valor: `max_dF_dt_positive == 0.0` (monotonia de `F`) em `codigo/results.json` | ✅ |
@@ -70,13 +71,15 @@ exageradas). "Status" reflete a última verificação (2026-12-14):
 | 11 | Dobra (saddle-node) para `γ<1` com fonte de Thévenin | `tests/test_fold.py` | o teste valida `g_c`/`E_c` presentes e numéricos; **`E_c = 1,7548`** é comparado em `docs/relatorio-reproducao.md` §4(c) | ✅ (estrutura) + ✅ (valores, Fase 0) |
 | 11b | Dobra em redes gerais (F2-1): E_c(G) = h(K_min), caminho mínimo (Dijkstra, pesos k_e^(1/(1+γ))), c = 0, γ < 1, Thévenin; inclui k_e heterogêneos | `docs/f2-1-dobra-redes-gerais.md` (prova §3), `tests/test_fold_general.py`, `tests/test_fold_network_theorem.py` | `python -m pytest tests/test_fold_general.py tests/test_fold_network_theorem.py` (grafos homogêneos, armadilha heterogênea e 4 grafos aleatórios; Hessiano nos dois ramos: 1 autovalor < 0 no ramo instável) | ✅ numérico; ✅ revisão técnica da prova item a item em 12/12/2026 (lei de aresta, limite inferior, existência, conta do Hessiano e critério I > I\* conferidos analiticamente); ⚠️ **pendente validação humana antes de entrar no artigo** |
 | 12 | Memória fracionária de Caputo (relaxação em lei de potência) | `tests/test_fractional.py` | o teste valida `F_monotone` e `late_slope` por `α`; as **inclinações log-log** são comparadas em `docs/relatorio-reproducao.md` §Prop. 6 | ✅ (estrutura) + ✅ (valores, Fase 0) |
+| 12b | Monotonia local de F no fluxo fracionário (F2-2, Prop. 6.1): energia modal não crescente, assíntota `t^(−2α)` | `docs/teoria-aberto-desenvolvimento-continuidade.md` §2.2 (prova), bloco `prop22` da chave `frac`, `tests/test_fractional.py` | lemma de ortogonalidade 4,0e−16; inclinações −1,841/−1,435/−0,993 vs `−2α` | ✅ fechado (18/12/2026); monotonia global e positividade abertas |
+| 12c | Casimir/Hopf (F2-3, Teorema 7): modelo A estável ∀ m, Ω; modelo B com Hopf exato `Ω_c = tr(DH)/tr(JDH)` | `docs/teoria-aberto-desenvolvimento-continuidade.md` §3, `tests/test_casimir_hopf.py`, fig6 | `Ω_c` = 6,000 (k=[1,2]) e 3,333 (k=[1,4]); sem Hopf no caso simétrico | ✅ fechado (15/12/2026); `Ω_c(α)` e não linear abertos |
 | 13 | `results.json` com métricas consolidadas, comparadas linha a linha ao artigo | `codigo/results.json` (rastreado) | `docs/relatorio-reproducao.md` (Fase 0) | ✅ |
-| 14 | Figuras PNG/SVG/PDF geradas pelo script | `papers/01-paper-principal/figuras/fig1..fig5.*` | re-execução da suíte regenera as 5 figuras | ✅ |
+| 14 | Figuras PNG/SVG/PDF geradas pelo script | `papers/01-paper-principal/figuras/fig1..fig6.*` | re-execução da suíte regenera as 6 figuras | ✅ |
 | 15 | Referências bibliográficas verificadas contra fontes primárias | `referencias.bib` (18 refs) | `docs/relatorio-reproducao.md` + histórico Fase 0 | ✅ |
 | 15b | Bloco Verilog `resilient_r_star_block` (RPU: dispara quando R\* ≤ 1) sem *wrap-around* da soma de dano (bug corrigido em 2026-12-12: a comparação usava a soma truncada a 16 bits) | `hardware/resilient_r_star_block.v`, `hardware/resilient_r_star_selfcheck_tb.v` | `iverilog -g2012 -o sc hardware/resilient_r_star_selfcheck_tb.v hardware/resilient_r_star_block.v && vvp sc` → `SELFCHECK PASS (5007 vetores)`; o bloco anterior falha na mesma suíte (**4130 erros** com Verilator 5.54; o número exato depende do gerador `$random` de cada simulador) | ✅ local (Verilator 5.54, 12/12/2026) + CI (job "Simulação Verilog", **novo — executa no push**) |
 | 15c | RPU sintetizada para iCE40UP5K: 126 LC e Fmax ≈ 35 MHz com Yosys 0.33/nextpnr 0.6 (com Yosys 0.71: 101 LC e 41 MHz — contagem depende da versão), netlist pós-síntese idêntica a um modelo dourado em Python | `hardware/fpga/`, `docs/fpga-sintese-rpu.md` | `make -C hardware/fpga check` | ✅ re-verificado em 12/12/2026 (RTL×dourado e pós-síntese×dourado PASS; bitstream 104 090 bytes; 12 MHz PASS) + CI (job "Síntese FPGA", **novo — executa no push**); ✅ pinagem conferida com o PCF público da iCEBreaker (CLK 35, LEDR_N 11, LEDG_N 37); ⚠️ **não testado em placa** |
-| 16 | Pacote pip `otra` 0.1.0 com entry-point `otra` | `pyproject.toml` + função `main()` em `codigo/otra_unified.py` | `python -c "from codigo.otra_unified import main"` (importa OK) e `python -m build` gera `dist/` | ⚠️ import/build local OK; **upload ao PyPI pendente** (`twine upload`) |
-| 17 | Artigo submissível (`.md` + `.tex` + PDF de 15 pp.) | `papers/01-paper-principal/artigo-completo.{md,tex,pdf}` | `pdflatex artigo-completo.tex` ×2 (TinyTeX v2026.11) | ✅; **submissão arXiv pendente** (ação do autor — `docs/submissao-arxiv.md`) |
+| 16 | Pacote pip `otra` 0.1.0 com entry-point `otra` | `pyproject.toml` + função `main()` em `codigo/otra_unified.py` | `python -c "from codigo.otra_unified import main"` (importa OK) e `python -m build` gera `dist/` | ✅ import/build local OK; publicação no PyPI **fora de escopo** por decisão do autor (18/12/2026) |
+| 17 | Artigo consolidado de aprendizagem/conclusão (`.md` + `.tex` + PDF), com F2-2/F2-3 incorporados | `papers/01-paper-principal/artigo-completo.{md,tex,pdf}` | `pdflatex artigo-completo.tex` ×2 | ✅ texto atualizado (18/12/2026); **não será submetido** (decisão do autor — sem arXiv/periódico); `docs/submissao-arxiv.md` fica como registro histórico |
 
 ## Documentos-chave
 
@@ -84,10 +87,12 @@ exageradas). "Status" reflete a última verificação (2026-12-14):
 * `referencias.bib` — referências bibliográficas verificadas contra fontes primárias (Fase 0).
 * `docs/roadmap-desenvolvimento.md` — plano em fases (F0–F4).
 * `docs/analise-trabalho.md` — análise do corpo de trabalho (contribuições, limitações, itens abertos).
-* `docs/submissao-arxiv.md` — pacote e checklist de submissão do pré-print (F1-3).
+* `docs/teoria-aberto-desenvolvimento-continuidade.md` — provas e estado de F2-1…F2-4 (F2-2 e F2-3 fechados; F2-1 aguarda validação humana; F2-4 em análise).
+* `docs/f2-1-roteiro-validacao-humana.md` — roteiro passo a passo para o autor validar a prova F2-1 (gargalo atual).
+* `docs/submissao-arxiv.md` — registro histórico do preparativo de submissão (F1-3); fora de escopo desde 18/12/2026.
 * `docs/documento-linguagem-simples.md` — divulgação em linguagem simples (F1-4).
 * `CITATION.cff` / `CITATION.bib` — como citar este trabalho.
-* `CONTINUITY.md` — roteiro operacional (Lean, PyPI, pytest).
+* `CONTINUITY.md` — roteiro operacional (Lean, pacote local, pytest).
 
 ## Como começar
 
@@ -103,9 +108,8 @@ python -m venv .venv
 # 3. Instalar dependências (pacote + extra de testes; não há requirements.txt)
 pip install -e ".[test]"
 
-# 3. (Opcional) Build do pacote PyPI
-python -m build                     # gera dist/otra-0.1.0.tar.gz e .whl
-twine upload dist/*                 # upload para https://pypi.org (pendente — ver Tabela de evidências)
+# 3. (Opcional) Build local do pacote (sem publicação — decisão de 18/12/2026)
+python -m build                     # gera dist/otra-0.1.0.tar.gz e .whl, só para uso local
 
 # 4. Rodar os testes pytest
 python -m pytest tests/            # deve mostrar 15 passed (Teoremas 1-3 — incl. caso c=0 γ=2 e identidade geral do Teorema 2 —, pitchfork, transcítica, dobra, fracionário, Casimir/Hopf)

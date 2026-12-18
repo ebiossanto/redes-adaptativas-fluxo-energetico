@@ -13,17 +13,19 @@
 % Numeração contínua de Teorema 1..4 e Proposição 5..6 (fiel ao Markdown).
 \newtheorem{theorem}{Teorema}
 \newtheorem{proposition}[theorem]{Proposição}
+\newtheorem*{theorem*}{Teorema}
+\newtheorem*{proposition*}{Proposição}
 
 \title{Redes Adaptativas por Fluxo de Energia: um modelo unificado Onsager--Prigogine--Odum, com teoremas de Lyapunov, índice de Morse de Hodge e bifurcações exatas}
 \author{Euzébio Soares dos Santos}
-\date{Versão final --- 29/11/2026\\
+\date{Versão de trabalho consolidada --- 18/12/2026 (base de 29/11/2026, com F2-2 e F2-3 incorporados)\\
 Repositório: \url{https://github.com/ebiossanto/redes-adaptativas-fluxo-energetico}}
 
 \begin{document}
 \maketitle
 
 \begin{quote}
-\textbf{Nota de método:} as demonstrações e o código foram produzidos com apoio de IA e verificados numericamente (script anexo, precisão $\sim 10^{-9}$ nos espectros). Isso não substitui revisão por pares nem formalização independente.
+\textbf{Nota de método e de destino (18/12/2026):} as demonstrações e o código foram produzidos com apoio de IA e verificados numericamente (script anexo, precisão $\sim 10^{-9}$ nos espectros). Isso não substitui revisão por pares. Por decisão do autor, este trabalho \textbf{não será submetido} a arXiv, periódico ou outro canal de publicação: o objetivo é terminá-lo e aprender com ele, com o estado de cada resultado declarado (provado, condicional, aguardando validação humana ou em análise).
 \end{quote}
 
 \section*{Resumo}
@@ -40,7 +42,9 @@ A lei é um fluxo de gradiente, com mobilidade $g_e$, do funcional $F(g) = -J(g)
   \item Todo equilíbrio interior da lei adaptativa satisfaz a identidade estacionária $D = \gamma C_\gamma + (1-\gamma)\,c\sum g$, entre a dissipação de Joule $D$ e o custo estrutural $C_\gamma$ (Teorema~2). A ``regra do meio'' de Odum--Pinkerton --- dissipação $= 2 \times$ custo de manutenção --- emerge dessa identidade como caso especial exato quando $c = 0$ e $\gamma = 2$ (Corolário~2.2); para $c > 0$ vale $D = 2M - c\sum g$ e a regra deixa de valer. Com potencial imposto o NESS maximiza a potência líquida (Odum); com corrente imposto minimiza dissipação + manutenção (Prigogine/Thomson): duas faces de um mesmo $F$.
   \item O Hessiano de $F$ em qualquer estado estacionário interior é congruente a $2\widetilde\Pi + (\gamma - 1)I$, onde $\widetilde\Pi$ vem da decomposição de Hodge (corte $\oplus$ ciclo) do espaço de arestas; o índice de Morse é o número de ciclos independentes $\beta_1 = m - n + 1$ para $-1 < \gamma < 1$ (com $\gamma = 1$ degenerado e $\gamma \le -1$ sem garantia de índice), e a instabilidade dos modos de ciclo ocorre exatamente em $\gamma_c = 1$ (Teorema~3).
   \item Pontos críticos exatos: $\gamma_c = 1$ (laços); $\gamma_c = \dfrac{g_s R - 1}{g_s R + 1}$ (modo de escala); dobra em $E_c = \dfrac{2\sqrt{k}}{1 + \gamma}\left[g_s \dfrac{1 - \gamma}{1 + \gamma}\right]^{(\gamma - 1)/2}$; transcrítica em $V_c = N\sqrt{c}$ (Teorema~4).
-  \item A memória de Caputo troca a relaxação exponencial por uma lei de potência $t^{-\alpha}$ (Proposição~6).
+  \item A memória de Caputo troca a relaxação exponencial por uma lei de potência $t^{-\alpha}$ (Proposição~6); perto de mínimo interior não degenerado, a energia quadrática do fluxo fracionário linearizado é não crescente e decai como $t^{-2\alpha}$ (Proposição~6.1, F2-2, provada em 18/12/2026). Monotonia global e positividade permanecem abertas.
+  \item Acoplamento antissimétrico à esquerda (modelo A, Onsager) é incondicionalmente estável para todo $m$ e todo $\Omega$, sem Hopf; a forma à direita (modelo B, fora de Onsager) tem em $m=2$ Hopf exato em $\Omega_c = \mathrm{tr}(DH)/\mathrm{tr}(JDH)$ quando $\mathrm{tr}(JDH)>0$ (Teorema~7, F2-3).
+  \item Os quatro itens do Teorema~1 estão formalizados em Lean~4/Mathlib sem \texttt{sorry}, \textbf{condicionais sob hipóteses explícitas}. F2-1 (dobra em redes gerais, $c=0$) aguarda validação humana do autor; F2-4 (estocástico) está em análise, com teste de Kramers pendente.
 \end{enumerate}
 
 \noindent\textbf{Palavras-chave:} redes adaptativas, fluxo de energia, termodinâmica de processos irreversíveis, estruturas dissipativas, princípio da potência máxima, Onsager, Prigogine, Odum, Lyapunov, decomposição de Hodge, bifurcação, computação resiliente.
@@ -235,9 +239,16 @@ Uma cadeia de $N$ arestas em série tem estacionário $g^* = \dfrac{(V/N)^2 - c}
 \begin{enumerate}
   \item Com acoplamento de Onsager $L = S + A$ ($S$ simétrica $\succeq 0$, $A$ antissimétrica), a produção de entropia $\sigma = x^{\mathsf T} L x = x^{\mathsf T} S x \ge 0$: a parte antissimétrica (giroscópica/Casimir) não produz entropia.
   \item \textbf{Seta do tempo na adaptação:} $\dot F = -\tau \sum \dfrac{\dot g_e^2}{g_e} \le 0$, estrito fora de estacionários. Não há órbitas periódicas nem recorrência: a reversão temporal de uma trajetória não-estacionária aumentaria $F$, logo não é solução.
-  \item Acoplamento de Casimir no setor $g$ mantém $\dot F \le 0$ e o conjunto de estacionários, mas pode perder convergência global e aparecer oscilação.
+  \item Acoplamento de Casimir à esquerda (modelo A, Teorema~7) mantém $\dot F \le 0$ e os estacionários e não perde estabilidade linear; a perda prevista em versões anteriores corresponde ao modelo B (à direita, fora de Onsager) --- correção de 14--15/12/2026.
 \end{enumerate}
 \end{proposition}
+
+\begin{theorem*}[7 --- Casimir/Hopf, F2-3, fechado em 15/12/2026]
+Sejam $D(g)=\mathrm{diag}(g)\succ 0$, $A^{\mathsf T}=-A$, $\Omega\in\mathbb{R}$ e $g^*$ equilíbrio interior não degenerado, $H=\mathrm{Hess}\,F(g^*)\succ 0$.
+\textbf{Modelo A (Onsager, à esquerda):} $\tau\dot g=-(D(g)+\Omega A)\nabla F(g)$ satisfaz $\dot F=-(1/\tau)\nabla F^{\mathsf T}D\nabla F\le 0$, preserva os estacionários e o linearizado $-(D^*+\Omega A)H$ é Hurwitz para todo $m$ e todo $\Omega$ (similaridade a $S+\Omega B$, $S\succ0$ simétrica, $B$ antissimétrica; $\mathrm{Re}\,\lambda=x^*Sx/(x^*x)>0$): não há Hopf em Onsager; por LaSalle, converge para $\{\nabla F=0\}$ com subníveis pré-compactos.
+\textbf{Modelo B (fora de Onsager, à direita):} $\tau\dot g=-(I-\Omega J)D\nabla F$ em $m=2$ é estável sse $\mathrm{tr}(DH)-\Omega\,\mathrm{tr}(JDH)>0$; se $\mathrm{tr}(JDH)>0$, Hopf exato em $\Omega_c=\mathrm{tr}(DH)/\mathrm{tr}(JDH)$; se $\mathrm{tr}(JDH)=(d_1-d_2)H_{12}=0$, estável para todo $\Omega$.
+Verificação (\texttt{tests/test\_casimir\_hopf.py}, Fig.~6): modelo A, $m=2,4$, $\Omega\in[0,50]$, $\max\mathrm{Re}\,\lambda<0$; modelo B, $\Omega_c=6{,}000$ ($k=[1,2]$), $3{,}333$ ($k=[1,4]$), sem Hopf se simétrico. Abertos: $\Omega_c(\alpha)$ fracionário e dinâmica não linear perto de $\Omega_c$. Detalhes em \texttt{docs/teoria-aberto-desenvolvimento-continuidade.md} \S3.
+\end{theorem*}
 
 \begin{proposition}[memória fracionária de Caputo]
 Substituindo $\tau\,\dot g$ por $\tau^{\alpha}\, D_t^{\alpha} g$ ($0 < \alpha < 1$), perto de $g^*$ cada modo satisfaz
@@ -246,6 +257,11 @@ Substituindo $\tau\,\dot g$ por $\tau^{\alpha}\, D_t^{\alpha} g$ ($0 < \alpha < 
 \]
 e $\mathrm{E}_\alpha(-x) \sim \dfrac{1}{x\, \Gamma(1-\alpha)}$ para $x \to \infty$. Logo $\|g - g^*\| \sim t^{-\alpha}$: \textbf{relaxação em lei de potência}, com tempo de relaxação divergente (envelhecimento). Testes numéricos (losango, Neumann, $\gamma = 2$, esquema L1) deram inclinações log-log $-0{,}915$, $-0{,}712$ e $-0{,}495$ para $\alpha = 0{,}9$, $0{,}7$, $0{,}5$ (reproduzíveis com \texttt{python otra\_unified.py frac}).
 \end{proposition}
+
+\begin{proposition*}[6.1 --- monotonia local de $F$ no fluxo fracionário, F2-2, provada em 18/12/2026]
+Seja $F\in C^2$ perto de mínimo interior não degenerado $g^*$ ($H=\mathrm{Hess}\,F(g^*)\succ0$, $\gamma\ge1$) e $\tau^{\alpha}D_t^{\alpha}\varepsilon=-MH\varepsilon$, $\varepsilon=g-g^*$, $M=\mathrm{diag}(g^*)\succ0$, $\alpha\in(0,1]$. Então: (1) $\varepsilon(t)=\mathrm{E}_{\alpha}(-t^{\alpha}MH/\tau^{\alpha})\varepsilon_0$; (2) $MH$ tem autovalores reais $\lambda_i>0$; (3) autovetores de autovalores distintos são $H$-ortogonais; (4) $F(g(t))-F^*=\tfrac12\sum_i c_i^2(v_i^{\mathsf T}Hv_i)\,\mathrm{E}_{\alpha}(-\lambda_i t^{\alpha}/\tau^{\alpha})^2+O(\|\varepsilon\|^3)$ é não crescente, pois $x\mapsto\mathrm{E}_{\alpha}(-x)$ é positiva e decrescente (Pollard 1948); (5) $F(g(t))-F^*\sim C t^{-2\alpha}$, $C>0$.
+Verificação (bloco \texttt{prop22}, \texttt{tests/test\_fractional.py}): erro do lemma $4{,}0\times10^{-16}$; $F$ modal não crescente para $\alpha\in\{1{,}0;0{,}9;0{,}7;0{,}5\}$; inclinações $-1{,}841/-1{,}435/-0{,}993$ vs $-2\alpha$. Abertos: monotonia global não linear e positividade $g>0$. Prova em \texttt{docs/teoria-aberto-desenvolvimento-continuidade.md} \S2.2.
+\end{proposition*}
 
 \section{Verificação numérica}
 
@@ -277,13 +293,21 @@ Teo.\ 4(c): dobra & $E_c = 1{,}7548$; bacias de atração conforme previsto \\
 Teo.\ 4(d): transcrítica & Erro $\le 1{,}2 \times 10^{-4}$, $V_c = N\sqrt{c}$ \\
 \addlinespace
 Prop.\ 6 & Inclinações $-0{,}915$ / $-0{,}712$ / $-0{,}495$ \\
+\addlinespace
+Prop.\ 6.1 (F2-2) & Lemma $4{,}0\times10^{-16}$; $F$ modal não crescente; inclinações $-1{,}841/-1{,}435/-0{,}993$ vs $-2\alpha$ \\
+\addlinespace
+Teo.\ 7 (F2-3) & Modelo A: $\max\mathrm{Re}\,\lambda<0$ ($\Omega\in[0,50]$); modelo B: $\Omega_c=6{,}000$ / $3{,}333$, sem Hopf se simétrico \\
+\addlinespace
+Lean 4 & Teorema 2 e itens 1--4 do Teorema 1 sem \texttt{sorry}, condicionais sob hipóteses explícitas \\
+\addlinespace
+F2-1 / F2-4 & Dobra em redes gerais: validação humana pendente. Estocástico: em análise, teste de Kramers pendente \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-Limitação: no esquema L1 explícito com passo $h = 0{,}2$ e $\alpha = 0{,}5$, $F$ não é monótona: o aumento máximo é $3{,}7 \times 10^{-2}$ (ocorre no 2º passo; o 1º passo diminui $F$) --- artefato de discretização; com $h \le 0{,}1$, $F$ é monótona (verificado: $\max \Delta F \le -2{,}7 \times 10^{-7}$). A monotonia contínua do fluxo fracionário não está provada neste trabalho.
+Limitação: no esquema L1 explícito com passo $h = 0{,}2$ e $\alpha = 0{,}5$, $F$ não é monótona: o aumento máximo é $3{,}7 \times 10^{-2}$ (ocorre no 2º passo; o 1º passo diminui $F$) --- artefato de discretização; com $h \le 0{,}1$, $F$ é monótona (verificado: $\max \Delta F \le -2{,}7 \times 10^{-7}$). A monotonia local contínua está provada (Proposição~6.1); a monotonia global do fluxo fracionário não linear não está provada neste trabalho.
 
-\paragraph{Figuras.} O script gera também as Figuras~\ref{fig:lyapunov}--\ref{fig:fractional} (em \texttt{figuras/}, formatos PNG/SVG/PDF).
+\paragraph{Figuras.} O script gera também as Figuras~\ref{fig:lyapunov}--\ref{fig:casimir} (em \texttt{figuras/}, formatos PNG/SVG/PDF).
 
 \begin{figure}[htbp]
 \centering
@@ -320,6 +344,13 @@ Limitação: no esquema L1 explícito com passo $h = 0{,}2$ e $\alpha = 0{,}5$, 
 \label{fig:fractional}
 \end{figure}
 
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{figuras/fig6_casimir_hopf.pdf}
+\caption{Casimir/Hopf (Teorema~7): $\max\mathrm{Re}\,\lambda$ do modelo A (sempre negativo) e do modelo B, com $\Omega_c$ marcado.}
+\label{fig:casimir}
+\end{figure}
+
 \section{Discussão e trabalho relacionado}
 
 \textbf{Sobre a ``bifurcação de Prigogine.'' } O rascunho inicial afirmava que ruído amplificado numa bifurcação de Prigogine reconfiguraria a rede. Corrigimos: Prigogine não maximiza dissipação longe do equilíbrio (Glansdorff--Prigogine dão apenas uma desigualdade). O modelo $\gamma = 2$, $c = 0$ não bifurca. Bifurcações genuínas requerem $\gamma < 1$, $c > 0$ ou impedância de fonte.
@@ -334,7 +365,7 @@ Limitação: no esquema L1 explícito com passo $h = 0{,}2$ e $\alpha = 0{,}5$, 
 
 Unificamos Onsager, Prigogine e Odum num único funcional $F(g)$ e numa única lei de adaptação, obtendo resultados exatos de convergência, estabilidade espectral, identidade estacionária entre dissipação e custo (com a regra do meio como caso $c = 0$, $\gamma = 2$) e bifurcações. O trabalho fornece uma base matemática para prever o comportamento de redes adaptativas descentralizadas, com verificação numérica rigorosa.
 
-Trabalhos futuros: prova da dobra em redes gerais, demonstração da monotonia do fluxo fracionário, versão estocástica, formalização em verificador de teoremas (Lean 4/Mathlib) e validação experimental em hardware (rede de microcontroladores ou dados ecológicos).
+Estado em 18/12/2026 e trabalhos restantes, na ordem do gargalo: (1) validação humana da prova F2-1 pelo autor (roteiro em \texttt{docs/f2-1-roteiro-validacao-humana.md}); extensão $c>0$ como enunciado e estratégia; (2) monotonia global e positividade do fluxo fracionário; (3) versão estocástica F2-4 e teste de Kramers; (4) $\Omega_c(\alpha)$ e dinâmica não linear do modelo B; (5) ponte modelo$\leftrightarrow$Lean; (6) validação experimental em hardware. F2-2 e F2-3 estão fechados (Proposição~6.1 e Teorema~7).
 
 \section*{Referências}
 
@@ -361,7 +392,9 @@ Trabalhos futuros: prova da dobra em redes gerais, demonstração da monotonia d
 \section*{Anexo: arquivos reproduzíveis}
 
 \begin{itemize}
-  \item \texttt{codigo/otra\_unified.py} --- modelo, testes numéricos e figuras (Figs.\ 1--5).
+  \item \texttt{codigo/otra\_unified.py} --- modelo, testes numéricos e figuras (Figs.\ 1--6).
+  \item \texttt{docs/teoria-aberto-desenvolvimento-continuidade.md} --- provas e estado de F2-1\ldots F2-4.
+  \item \texttt{lean\_project/} --- formalização Lean 4 (Teorema 2; Teorema 1 itens 1--4, condicional sob hipóteses explícitas).
   \item \texttt{results.json} --- valores numéricos citados no texto.
 \end{itemize}
 
