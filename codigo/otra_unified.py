@@ -56,6 +56,7 @@ from pathlib import Path
 import numpy as np
 from scipy.integrate import solve_ivp
 from scipy.optimize import minimize, fsolve, brentq
+from scipy.special import erfcx, gammaln
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -696,6 +697,64 @@ def test_fold_network_theorem():
     print("test_fold_network_theorem ok")
 
 
+# ----------------------------------------------------------------- Mittag-Leffler E_a(-x)
+_ML_CACHE = {}          # alpha -> (K, dps, [1/Gamma(1+a k)])
+
+
+def ml_neg(alpha, x):
+    """E_alpha(-x) para x >= 0 e alpha em (0, 1].
+
+    Backends: alpha = 1 -> exp(-x); alpha = 1/2 -> erfcx(x) (identidade
+    E_{1/2}(-x) = e^{x^2} erfc(x)); demais -> serie direta
+    sum_k (-x)^k / Gamma(1+alpha k) em precisao adaptativa (mpmath).
+
+    Duas armadilhas evitadas (verificado em 2026-12-18):
+      1. alpha como float: 1 + alpha*k erra o argumento de Gamma em ~1e-15 e o
+         erro relativo (psi * erro) vezes o pico da serie (~e^{x^{1/alpha}})
+         inviabiliza a soma (alpha=0.3, x=3 dao -24.8 em vez de +0.212).
+         Solucao: alpha decimal exato, mp.mpf('0.3').
+      2. x^k e Gamma separados em float64 explodem (inf/inf) para x grande.
+         Solucao: termos em mp com corte adaptativo apos o pico.
+    Validado contra erfcx (alpha=1/2), a assintotica
+    E_a(-x) ~ sum (-1)^{k-1} x^{-k}/Gamma(1-ak) e pela monotonia/positividade
+    de E_alpha em grade (2026-12-18).
+    """
+    if x <= 0.0:
+        return 1.0
+    if alpha >= 1.0:
+        return float(np.exp(-x))
+    if abs(alpha - 0.5) < 1e-12:
+        return float(erfcx(x))
+    import mpmath as mp
+    # estimativas em float (so para escolher K e a precisao)
+    K0 = int(10.0 * x ** (1.0 / alpha)) + 200
+    ks = np.arange(1, K0)
+    lt = ks * np.log(x) - gammaln(1.0 + alpha * ks)
+    lmax = float(lt.max())
+    dps = max(30, int(lmax / np.log(10.0)) + 25)
+    need = lmax - (dps + 15) * np.log(10.0)
+    post = np.nonzero((lt <= need) & (np.arange(len(lt)) > int(np.argmax(lt))))[0]
+    K = int(post[0]) + 1 if len(post) else K0      # soma em k = 0..K
+    key = repr(alpha)
+    hit = _ML_CACHE.get(key)
+    if hit is None or K > hit[0] or dps > hit[1]:
+        Kc = max(K, hit[0] if hit else 0)
+        dc = max(dps, hit[1] if hit else 0)
+        with mp.workdps(dc):
+            am = mp.mpf(repr(alpha))               # decimal exato
+            inv = [1 / mp.gamma(1 + am * k) for k in range(Kc + 1)]
+        _ML_CACHE[key] = (Kc, dc, inv)
+    Kc, dc, inv = _ML_CACHE[key]
+    with mp.workdps(dc):
+        xm = mp.mpf(x)                             # double exato
+        s, p = mp.mpf(0), mp.mpf(1)
+        for k in range(K + 1):
+            if k:
+                p = -p * xm
+            s += p * inv[k]
+        return float(s)
+
+
 # ----------------------------------------------------------------- Proposicao 6 (chave frac) memoria fracionaria (Caputo, L1)
 def caputo_L1(f, y0, T, N, alpha):
     h = T / N
@@ -746,6 +805,66 @@ def test_fractional():
     ax[1].set_xlabel("t"); ax[1].set_title("F(t) - F_min (nao crescente)")
     ax[1].set_yscale("log")
     ax[0].legend(); plt.tight_layout(); plt.savefig(FIG + "fig5_fractional.png"); plt.savefig(FIG + "fig5_fractional.svg", format="svg"); plt.savefig(FIG + "fig5_fractional.pdf", metadata={"CreationDate": None}); plt.close()
+    # --- Prop. 2.2 (F2-2): energia modal exata do fluxo linearizado --------
+    # tau^a D^a eps = -Mg H eps com Mg = diag(g*). Mg H e semelhante a
+    # Mg^(1/2) H Mg^(1/2) > 0 -> autovalores reais positivos; os autovetores de
+    # autovalores distintos sao H-ortogonais (lemma da prova): de
+    # H v_i = l_i Mg^{-1} v_i segue v_i^T H v_j = l_j v_i^T Mg^{-1} v_j =
+    # l_i v_i^T Mg^{-1} v_j, logo (l_i - l_j) v_i^T Mg^{-1} v_j = 0.
+    Hm = hessF_numeric(net, gstar); Hm = (Hm + Hm.T) / 2.0
+    Mg = np.diag(gstar)
+    wv, Vv = np.linalg.eig(Mg @ Hm)
+    if np.iscomplexobj(Vv):
+        assert np.max(np.abs(Vv.imag)) < 1e-8 and np.max(np.abs(wv.imag)) < 1e-8, \
+            "autovalores de Mg H devem ser reais"
+        wv, Vv = wv.real, Vv.real
+    assert np.min(wv) > 0.0, "autovalores de Mg H devem ser positivos"
+    ord_ = np.argsort(wv); wv, Vv = wv[ord_], Vv[:, ord_]
+    grp = np.zeros(len(wv), dtype=int)
+    for i in range(1, len(wv)):
+        grp[i] = grp[i - 1] if abs(wv[i] - wv[i - 1]) <= 1e-8 * max(1.0, abs(wv[i])) \
+            else grp[i - 1] + 1
+    # (a) lemma: autovetores de grupos distintos sao H-ortogonais (sem GS)
+    cross = 0.0
+    for i in range(len(wv)):
+        for j in range(i + 1, len(wv)):
+            if grp[i] != grp[j]:
+                vi, vj = Vv[:, i], Vv[:, j]
+                cross = max(cross, abs(vi @ Hm @ vj) /
+                            (np.sqrt(abs(vi @ Hm @ vi)) * np.sqrt(abs(vj @ Hm @ vj))))
+    # (b) base H-ortonormal (GS intra-bloco) e coeficientes do modo
+    B = []
+    for j in range(len(wv)):
+        w = Vv[:, j].astype(float).copy()
+        for b in B:
+            w -= (b @ Hm @ w) * b
+        B.append(w / np.sqrt(w @ Hm @ w))
+    basis_err = max((abs(B[i] @ Hm @ B[j])
+                     for i in range(len(B)) for j in range(i + 1, len(B))), default=0.0)
+    eps0 = np.cos(np.arange(1, m + 1))              # condicao inicial generica
+    cvec = np.array([b @ Hm @ eps0 for b in B])
+    # (c) energia modal F(t) - F* = 1/2 sum_i c_i^2 E_a(-l_i t^a)^2  (Prop. 2.2)
+    tm = np.linspace(0.0, 120.0, 61)
+    modal_out = {}
+    for a_ in (1.0, 0.9, 0.7, 0.5):
+        Eg = {int(g): np.array([ml_neg(a_, float(wv[grp == g].mean()) * t ** a_)
+                                for t in tm]) for g in np.unique(grp)}
+        Cmat = np.array([cvec[i] * Eg[int(grp[i])] for i in range(len(wv))])
+        eps_t = np.array(B).T @ Cmat
+        Fdir = 0.5 * np.einsum("ij,ij->j", eps_t, Hm @ eps_t)
+        Fmod = 0.5 * np.sum(Cmat ** 2, axis=0)      # base H-ortonormal -> soma de quadrados
+        dF = np.diff(Fmod)
+        i0, i1 = int(0.5 * len(tm)), int(0.95 * len(tm))
+        sl = np.polyfit(np.log(tm[i0:i1]), np.log(Fmod[i0:i1] + 1e-300), 1)[0] if a_ < 1 else None
+        modal_out[str(a_)] = dict(
+            F_modal_monotone=bool(np.all(dF <= 1e-10)), max_dF_modal=float(dF.max()),
+            E_alpha_monotone=bool(all(np.all(np.diff(Eg[g]) <= 1e-10) for g in Eg)),
+            E_alpha_min=float(min(Eg[g].min() for g in Eg)),
+            modal_late_slope=None if sl is None else float(sl),
+            modal_vs_direct_err=float(np.max(np.abs(Fdir - Fmod))))
+    out["prop22"] = dict(lemma_cross_err=float(cross), basis_err=float(basis_err),
+                         lambdas=wv.tolist(), n_modes=len(wv), alphas=modal_out)
+
     RES["fractional"] = out
 
 

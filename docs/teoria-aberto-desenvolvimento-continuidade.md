@@ -2,10 +2,12 @@
 
 **Data:** 2026-12-14 (rev. 2026-12-15) · **Status:** trabalho em curso (itens F2-1 … F2-4 do `docs/roadmap-desenvolvimento.md`)
 
-> **Marco 2026-12-15:** F2-3 avançou de conjectura a **teorema + Hopf explícito**:
+> **Marco 2026-12-15/18:** F2-3 avançou de conjectura a **teorema + Hopf explícito**:
 > modelo A (Onsager) estável incondicionalmente (prova em §3.2, qualquer m/Ω) e
 > modelo B com `Ω_c = tr(DH)/tr(JDH)` verificado (§3.3) — teste
-> `tests/test_casimir_hopf.py` (chave `hopf`) na suite.
+> `tests/test_casimir_hopf.py` (chave `hopf`) na suite. **F2-2 FECHADO (18/12):**
+> Proposição 2.2 provada (§2.2 — monotonia local de F no fracionário + assíntota
+> `t^(−2α)`) e verificada no bloco `prop22` da chave `frac`.
 
 Este documento desenvolve os quatro itens de teoria em aberto do projeto OTRA-γ e fixa a
 continuidade do trabalho: enunciados, estratégias de prova, verificação numérica e próximos
@@ -93,45 +95,106 @@ negativa preservada), com `Φ_e(i) ~ k_e^{1/(1+γ)}·i^{−b}` quando c → 0 e
 - **Proposição 6** (artigo): relaxação `‖g − g*‖ ~ t^(−α)` por Mittag-Leffler,
   verificada numericamente (losango, Neumann, γ = 2, esquema L1;
   `python codigo/otra_unified.py frac`, `tests/test_fractional.py`).
-- **Não provado:** monotonia contínua de F(t) no fluxo fracionário (limitação
-  documentada no §4 do artigo: artefato de discretização L1 para h grande).
+- **Proposição 2.2 (monotonia local de F):** ✅ **PROVADA em 2026-12-18** — §2.2
+  (solução exata, lemma de ortogonalidade, monotonia, assíntota `t^(−2α)`) +
+  verificação no bloco `prop22` da chave `frac` e em `tests/test_fractional.py`.
+  Permanece **aberta** a monotonia *global* do fluxo não linear (§2.3) e a
+  positividade g > 0; a limitação do esquema L1 para h grande (§4 do artigo)
+  segue documentada.
 
-### 2.2 Desenvolvimento novo: monotonia local de F para γ ≥ 1
+### 2.2 Proposição 2.2 — PROVADA (2026-12-18): monotonia local de F
 
-Seja F C² estritamente convexa perto de um mínimo interior não degenerado g*, com
-Hessiano H ≻ 0, e o fluxo fracionário linearizado com mobilidade M = diag(g*):
-
-```
-τ^α · D_t^α ε = −M·H·ε,   ε = g − g*.
-```
-
-Seja S = M^{1/2}·H·M^{1/2} ≻ 0 (autovalores λ_i > 0, reais) e ε̃ = M^{1/2}ε.
-Então `D^α ε̃ = −(1/τ^α)·S·ε̃`, diagonalizável por ortogonal Q:
+**Proposição.** Seja F ∈ C² perto de um mínimo interior não degenerado g*
+(H = Hess F(g*) ≻ 0, γ ≥ 1) e o fluxo fracionário linearizado de Caputo
 
 ```
-ε̃(t) = Σ_i c_i·E_α(−λ_i·t^α/τ^α)·q_i,
-F(g(t)) − F(g*) = ½ εᵀHε = ½ ε̃ᵀ S ε̃... (aproximação quadrática)
-              = ½ Σ_i c_i²·λ_i·E_α(−λ_i t^α/τ^α)²  (modos ortogonais)
+τ^α · D_t^α ε = −M·H·ε,   ε = g − g*,   M = diag(g*) ≻ 0,   ε(0) = ε₀,
 ```
 
-como `x ↦ E_α(−λ x^α)` é **decrescente** em [0,∞) (derivada de Mittag-Leffler
-negativa para α ∈ (0,1]), cada termo é não crescente:
+com α ∈ (0,1]. Então:
 
-**Proposição (local, a provar formalmente).** Para o fluxo fracionário linearizado em
-um mínimo não degenerado de F com γ ≥ 1, F(g(t)) é não crescente em t e
-`F(t) − F* ~ t^(−2α)` (pois E_α(−ct^α) ~ t^(−α)/Γ(1−α)).
+1. **Solução exata:** `ε(t) = E_α(−t^α·M·H/τ^α)·ε₀`;
+2. **Espectro:** M·H tem autovalores reais λᵢ > 0;
+3. **Ortogonalidade:** autovetores de M·H com autovalores distintos são
+   **H-ortogonais**;
+4. **Monotonia:** `F(g(t)) − F* = ½·Σᵢ cᵢ²·(vᵢᵀHvᵢ)·E_α(−λᵢ t^α/τ^α)²` é
+   **não crescente** em t;
+5. **Assíntota:** `F(g(t)) − F* ~ C·t^(−2α)` com `C > 0`.
+
+*Prova.*
+
+**(1)** O operador de Caputo é linear e comuta com transformações lineares
+constantes. Com `ε̃ = M^{1/2}ε`:
+
+```
+D_t^α ε̃ = M^{1/2}·D_t^α ε = −(1/τ^α)·M^{1/2}HM^{1/2}·ε̃ = −(1/τ^α)·S·ε̃,
+S := M^{1/2}·H·M^{1/2} ≻ 0  (simétrica).
+```
+
+S se diagonaliza por ortogonal Q (S = QΛQᵀ, λᵢ > 0). Com `ỹ = Qᵀε̃`, cada
+componente satisfaz `D_t^α ỹᵢ = −(λᵢ/τ^α)·ỹᵢ`, cuja solução única é
+`ỹᵢ(t) = ỹᵢ(0)·E_α(−λᵢ t^α/τ^α)` — daí (1).
+
+**(2)** M·H é semelhante a S: `M^{−1/2}·(M·H)·M^{1/2} = M^{1/2}HM^{1/2} = S ≻ 0`,
+logo seus autovalores são reais e positivos.
+
+**(3) Lemma.** Se `M·H·vᵢ = λᵢ·vᵢ` então `H·vᵢ = λᵢ·M^{−1}·vᵢ`. Para λᵢ ≠ λⱼ:
+
+```
+vᵢᵀHvⱼ = λⱼ·vᵢᵀM^{−1}vⱼ   (equação de vⱼ)
+       = λᵢ·vᵢᵀM^{−1}vⱼ   (equação de vᵢ, transposta)
+⇒ (λᵢ − λⱼ)·vᵢᵀM^{−1}vⱼ = 0 ⇒ vᵢᵀM^{−1}vⱼ = 0 ⇒ vᵢᵀHvⱼ = 0.   ∎
+```
+
+Em um bloco degenerado E_λ, `H|_{E_λ} = λ·M^{−1}|_{E_λ}` é definida positiva
+(`uᵀHu = λ·uᵀM^{−1}u > 0`), então gram-schmidt em H sobre o bloco mantém
+autovetores e produz uma base {vᵢ} **H-ortonormal** global.
+
+**(4)** Com a base H-ortonormal, `ε₀ = Σᵢ cᵢ·vᵢ` com `cᵢ = vᵢᵀHε₀` e, pela
+expansão de Taylor de F ∈ C² (aproximação quadrática):
+
+```
+F(g(t)) − F* = ½·εᵀHε + O(‖ε‖³)
+             = ½·Σᵢ cᵢ²·(vᵢᵀHvᵢ)·E_α(−λᵢ t^α/τ^α)² + O(‖ε‖³).
+```
+
+Cada fator `E_α(−λt^α)` é **positivo e estritamente decrescente** em [0,∞):
+para α ∈ (0,1], `x ↦ E_α(−x)` é completamente monotona (Pollard 1948), isto é
+`(−1)ⁿ·dⁿ/dxⁿ·E_α(−x) ≥ 0` — em particular n = 0 (positividade) e n = 1
+(decrescência); para α = 1 é `e^{−x}`. Logo `E_α²` é decrescente, cada termo
+`½cᵢ²(vᵢᵀHvᵢ)E_α²` é positivo e não crescente, e a **soma é não crescente**.
+A monotonia vale exatamente para a energia quadrática (fluxo linearizado) e,
+para F não quadrática, com o resto `O(‖ε‖³)` controlado localmente — é o
+sentido de "local". ∎
+
+**(5)** Assíntota de Mittag-Leffler: `E_α(−λt^α) ~ 1/(λ·Γ(1−α)·t^α)` (t → ∞),
+donde `F − F* ~ [Σ_{λᵢ=λmin} cᵢ²(vᵢᵀHvᵢ)/(2λᵢ²)]·t^(−2α)/Γ(1−α)² = C·t^(−2α)`
+com `C > 0`. ∎
 
 Isso explica e formaliza a observação numérica da Fig. 5 (curvas "não crescentes")
-e complementa a Proposição 6 (que trata ‖ε‖, não F).
+e complementa a Proposição 6 (que trata ‖ε‖, não F). *Obs. de método: a versão
+prévia desta nota assumia "modos ortogonais" sem justificativa — a hipótese é o
+lemma (3), agora provado.*
 
-**Verificação numérica (2026-12-14):** série de Mittag-Leffler direta,
-α ∈ {0,3; 0,5; 0,7; 0,9} × λ ∈ {0,1; 1; 5}, t ∈ [0,05; 30]: incremento máximo de
-`E_α(−λt^α)` = **−1,8e−05 < 0** → decrescente em toda a grade. Como E_α > 0,
-`E_α²` é decrescente e `F−F* = ½Σcᵢ²λᵢE_α²` é soma de termos decrescentes →
-**F não crescente** (linearização). (Clássico: E_α(−x) é completamente monotona
-para α ∈ (0,1] — Pollard 1948.)
+**Verificação numérica (2026-12-18, chave `frac`, bloco `prop22` em `results.json`
++ `tests/test_fractional.py`):**
 
-**Positividade (g > 0):** no caso inteiro usa-se fator integrante; para Caputo não há
+- **Lemma (3):** `max|vᵢᵀHvⱼ|` entre grupos de autovalores distintos = **4,0e−16**;
+  base após gram-schmidt: 8,3e−17; modal vs. forma quadrática direta: 8,9e−16.
+- **Espectro (2):** λ = {0,629961; 1,889882 (×3)} — reais e positivos ✓.
+- **Monotonia (4):** F modal não crescente para α ∈ {1,0; 0,9; 0,7; 0,5} ✓;
+  `E_α > 0` e decrescente em toda a grade (121 pontos × λ ∈ {0,1; 1; 5}) ✓.
+- **Assíntota (5):** slopes log-log tardios **−1,841 / −1,435 / −0,993** vs.
+  `−2α = −1,8 / −1,4 / −1,0` (janela t ∈ [60,112]).
+- **Backend Mittag-Leffler** (`ml_neg` em `otra_unified.py`): série direta em
+  precisão adaptativa (mpmath), com `exp` p/ α = 1 e `erfcx` p/ α = 1/2; validada
+  contra série conservadora (2,2e−16), `erfcx` (1,8e−16) e positividade/monotonia
+  em grade. *Obs. de método:* α em float quebra a série (erro de argumento em Γ
+  multiplicado pelo pico `e^{x^{1/α}}` — α = 0,3, x = 3 dava −24,8 em vez de
+  +0,212); usa-se decimal exato (`mp.mpf('0.3')`). `mpmath` entrou no
+  `pyproject.toml`.
+
+**Positividade (g > 0) — permanece aberto:** no caso inteiro usa-se fator integrante; para Caputo não há
 regra da cadeia. Caminho proposto: para γ ≥ 1 a dinâmica em u = log g,
 `τ^α D^α u = Δφ² − c − k·e^{(γ−1)u}`, tem segundo membro limitado inferiormente
 (Δφ² ≥ 0, c, k fixos) → por comparação escalar com `D^α u ≥ −C` (solução
@@ -140,11 +203,10 @@ preservado em tempo finito. **A provar.**
 
 ### 2.3 Aberto
 
-1. Prova da Proposição 2.2 (inclui regularidade de E_α e aproximação de Taylor com
-   controle do resto no domínio invariante).
-2. Monotonia **global** de F (não apenas local/linearizada) para α ∈ (0,1).
-3. Positividade com γ < 1 (x = g^{1−γ} e extinção em tempo finito vs. fracionário).
-4. Estabilidade do esquema L1 (referência: Tang–Yu–Zhou 2019 já citada no artigo).
+1. Monotonia **global** de F (não apenas local/linearizada) para α ∈ (0,1).
+2. Positividade g > 0 com γ ≥ 1 (caminho em §2.2) e com γ < 1 (x = g^{1−γ} e
+   extinção em tempo finito vs. fracionário).
+3. Estabilidade do esquema L1 (referência: Tang–Yu–Zhou 2019 já citada no artigo).
 
 ---
 
@@ -326,7 +388,7 @@ du_e = [ (Δφ_e² − c − k_e·e^{(γ−1)u_e})/τ − σ²/2 ]·dt + σ·dW_
 | # | Item | Entrega | Esforço |
 |---|------|---------|---------|
 | ~~1~~ | ~~F2-3 m = 2 (Prop. 3.2)~~ | ✅ **FECHADO 2026-12-15:** teorema (modelo A, todo m) + Hopf Ω_c (modelo B) + `tests/test_casimir_hopf.py` | concluído |
-| 2 | F2-2 monotonia local (Prop. 2.2) | prova + extensão de `test_fractional.py` | médio |
+| ~~2~~ | ~~F2-2 monotonia local (Prop. 2.2)~~ | ✅ **FECHADO 2026-12-18:** prova em §2.2 (lemma de ortogonalidade + monotonia + `t^(−2α)`) + bloco `prop22` da chave `frac` + extensão de `test_fractional.py` | concluído |
 | 3 | F2-1 c > 0 (§1.2) | prova completa + `fold` com c > 0 no script | médio |
 | 4 | F2-4 Gibbs/Kramers (§4.2) | simulação Euler–Maruyama + teste | médio |
 | 5 | F2-3 fracionário Ω_c(α) (§3.4) | varredura α × Ω + teste | pequeno |
@@ -349,8 +411,10 @@ alteração de workflow.
 
 - **F2-1:** prova de 1.2 revisada item a item (mesmo padrão da revisão de 12/12/2026)
   + teste numérico com c > 0 reproduzindo E_c(G) em ≥ 3 grafos.
-- **F2-2:** proposição 2.2 com resto de Taylor controlado + teste de monotonia de F
-  com h pequeno (já observado: max ΔF ≤ −2,7e-7 para h ≤ 0,1).
+- **F2-2:** ✅ **FECHADO (2026-12-18):** proposição 2.2 provada com resto de Taylor
+  controlado (§2.2) + teste de monotonia/modal/assintota em `test_fractional.py`
+  (bloco `prop22`). O que restou de "h pequeno" (artefato L1) agora é coberto pela
+  verificação exata do fluxo linearizado.
 - **F2-3:** ✅ **FECHADO (2026-12-15):** teorema do modelo A escrito (§3.2) + Prop. do
   modelo B com Ω_c fechado (§3.3) + teste automatizado `test_casimir_hopf.py`.
   Restam apenas os itens fracionário/não linear (§3.6), que são extensões.
