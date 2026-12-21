@@ -12,10 +12,10 @@ Teorema 1, que é a Proposição 1 do rascunho:
     (para g_e ≥ 0), com igualdade só em pontos estacionários.
 
 Este módulo prova exatamente essa identidade e as desigualdades associadas.
-É o núcleo analítico do argumento de Lyapunov; os demais itens do Teorema 1 —
-coercividade, existência/unicidade do minimizador, interioridade e o
-princípio de invariância de LaSalle (itens 1, 3 e 4) — permanecem
-pendentes de formalização (ver papers/02-provas-formais/provas.md §2.6).
+É o núcleo analítico do argumento de Lyapunov; os demais itens do Teorema 1
+(1, 3 e 4) foram formalizados em `Otra/Theorem1.lean` e
+`Otra/Convergence.lean`, sob hipóteses explícitas registradas nesses
+arquivos.
 
 O módulo `Otra.lean` (Teorema 2) continua independente de Mathlib; este
 arquivo é o primeiro a exigir a dependência declarada no `lakefile.toml`.

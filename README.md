@@ -4,10 +4,24 @@
 
 **OTRA** (**O**perador **T**ermodinâmico de **R**edes **A**daptativas — nome adotado em `anexos/rascunho-inicial.md`) é um pacote Python de reprodução numérica do modelo unificado Onsager‑Prigogine‑Odum para redes de fluxo de energia. O projeto combina:
 
-* **Modelagem em Lean 4** – uma prova de conceito formal (`lean_project/`): o Teorema 2 corrigido (identidade estacionária dissipação–custo e a "regra do meio" no caso c = 0, γ = 2) em `Otra.lean`, núcleo puro sem Mathlib, e os **quatro itens** do Teorema 1 (invariância do ortante, identidade de Lyapunov/monotonia de F, convexidade estrita de F, coercividade/minimizador/convergência) em `Otra/Lyapunov.lean`, `Otra/Theorem1.lean` e `Otra/Convergence.lean` com Mathlib — todos sem `sorry`, com auditoria de axiomas na CI.
+* **Modelagem em Lean 4** – uma prova de conceito formal (`lean_project/`): o Teorema 2 corrigido (identidade estacionária dissipação–custo e a "regra do meio" no caso c = 0, γ = 2) em `Otra.lean`, núcleo puro sem Mathlib, e os **quatro itens** do Teorema 1 (invariância do ortante, identidade de Lyapunov/monotonia de F, convexidade estrita de F, coercividade/minimizador/convergência) em `Otra/Lyapunov.lean`, `Otra/Theorem1.lean` e `Otra/Convergence.lean` com Mathlib — todos sem `sorry`, com auditoria de axiomas na CI — formalização **condicional sob hipóteses explícitas** (concavidade de J, coercividade de F, existência de solução global e afastamento da fronteira assumidos; ver tabela da fronteira modelo↔Lean abaixo).
 * **Implementação numérica em Python** – o módulo `codigo/otra_unified.py` resolve as equações diferenciais ordinárias (via `scipy.integrate.solve_ivp`), calcula o minimizador do funcional (`L‑BFGS‑B`), e inclui seis grupos de testes (Teoremas A‑F) que verificam propriedades de estabilidade, pitchfork, transcítica, dobra e memória fracionária, entre outros.
 * **Suite de testes pytest** – quinze testes (funções) em onze arquivos (`test_fold_network_theorem.py`, `test_fold_general.py`, `test_theorem_A.py`, `test_theorem_B.py`, `test_theorem_C.py`, `test_theorem_2.py`, `test_pitchfork.py`, `test_chain_transcritical.py`, `test_fold.py`, `test_fractional.py`, `test_casimir_hopf.py`) que validam a geração do ficheiro `results.json` e os resultados esperados (ver `docs/relatorio-reproducao.md` para a comparação com a tabela do artigo).
 * **Estado e destino (18/12/2026)** – F2-2 (monotonia local de F no fluxo fracionário, Prop. 6.1 do artigo) e F2-3 (Casimir/Hopf, Teorema 7) fechados e incorporados ao artigo; F2-1 (dobra em redes gerais, c = 0) aguarda validação humana do autor; F2-4 (estocástico) em análise. Por decisão do autor, o trabalho **não será publicado** (sem arXiv, periódico, Zenodo ou PyPI como meta): o objetivo é terminá-lo e aprender com ele. O histórico de preparativos de publicação permanece nos documentos como registro.
+
+### Fronteira modelo↔Lean
+
+Definições: *gₑ* = condutância da aresta *e*; *F(g)* = funcional OTRA, *F(g) = −J(g) + c·Σgₑ + (k/γ)·Σgₑ^γ*; *J* = termo de fonte (depende do modo Neumann/Dirichlet/Thévenin); *γ* = expoente de custo; *c, k* = parâmetros de custo; *τ* = escala de tempo; *Δφₑ* = diferença de potencial na aresta *e*.
+
+| Hipótese / peça | Onde é assumida no Lean | Derivada do modelo concreto? | O que falta para derivar |
+|---|---|---|---|
+| Identidade de Lyapunov dF/dt = −(1/τ)Σ gₑ(∂ₑF)² | `Otra/Lyapunov.lean` — provada, sem hipótese sobre F | Sim, como identidade algébrica do campo gradiente | Nada; é a peça fechada |
+| Invariância do ortante (gₑ > 0 preservado) | `Otra/Theorem1.lean` item (1) — provada para campo ġₑ = gₑ·hₑ(g) com h contínuo | Parcial: forma do campo é a do modelo, mas a **existência de solução global é assumida** | Existência global da EDO no ortante, por modo de fonte |
+| Convexidade estrita de F | `Otra/Theorem1.lean` item (3) — provada **sob** `ConcaveOn ℝ (Ici 0) J`, γ > 1, k > 0 | Não: concavidade de J é hipótese explícita | Provar J côncava a partir do Laplaciano/potenciais, por modo (sugestão: Dirichlet primeiro, a mais tratável) |
+| Coercividade de F, minimizador, convergência | `Otra/Convergence.lean` item (4) — provado sob S invariante e pré-compacto, minimizador interior, F diferenciável com gradiente contínuo, afastamento uniforme da fronteira (∃ δ > 0) | Não: `Coercive F` e δ > 0 são hipóteses abstratas | Coercividade do F concreto por modo; δ > 0 é onde γ < 1 (extinção em tempo finito) e arestas podadas moram |
+| Ponte ∂F/∂gₑ = −((Δφₑ)² − c − k·gₑ^(γ−1)) | Não aparece: no Lean, `dF` é função abstrata e `ι` é um tipo finito qualquer, sem grafo nem Laplaciano | Não | Formalizar a rede (grafo, Laplaciano, potenciais) e derivar o gradiente — é a fronteira entre "esqueleto formalizado" e "OTRA formalizado" |
+
+Leitura honesta da tabela: 1 peça fechada sem hipótese, 1 parcial, 3 condicionais. A frase correta é **"Teorema 1 formalizado 4/4 em Lean, condicional sob hipóteses explícitas"**.
 
 ## O que o projeto faz
 
@@ -30,6 +44,8 @@
 * **Protótipo de software** – base para desenvolvimentos comerciais ou acadêmicos que necessitem de simulação de redes adaptativas com parâmetros de custo variáveis.
 
 ## Sugestões de aplicação
+
+Sugestões exploratórias, sem validação no modelo atual; o destino declarado do trabalho (18/12/2026) é terminar e aprender, sem publicação.
 
 | Área | Como usar o OTRA |
 |------|------------------|

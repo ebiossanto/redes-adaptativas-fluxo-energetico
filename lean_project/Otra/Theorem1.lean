@@ -20,7 +20,7 @@ concavidade de J (condição de contorno, §2.6), o funcional
 é estritamente convexo no ortante para γ > 1 e k > 0 (para qualquer c;
 em particular c ≥ 0 do modelo) — donde unicidade do minimizador (no
 máximo um ponto crítico global). A coercividade e a convergência (item
-4) seguem pendentes.
+4) estão em `Otra/Convergence.lean`, sob hipóteses explícitas.
 
 Sem `sorry`; auditoria de axiomas na CI (raiz `Otra.Theorem1`).
 -/
