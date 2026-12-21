@@ -1,13 +1,16 @@
 # Teoria em aberto — Desenvolvimento e Continuidade
 
-**Data:** 2026-12-14 (rev. 2026-12-15) · **Status:** trabalho em curso (itens F2-1 … F2-4 do `docs/roadmap-desenvolvimento.md`)
+**Data:** 2026-12-14 (rev. 2026-12-21) · **Status:** trabalho em curso (itens F2-1 … F2-4 do `docs/roadmap-desenvolvimento.md`)
 
-> **Marco 2026-12-15/18:** F2-3 avançou de conjectura a **teorema + Hopf explícito**:
+> **Marco 2026-12-15/18/21:** F2-3 avançou de conjectura a **teorema + Hopf explícito**:
 > modelo A (Onsager) estável incondicionalmente (prova em §3.2, qualquer m/Ω) e
 > modelo B com `Ω_c = tr(DH)/tr(JDH)` verificado (§3.3) — teste
 > `tests/test_casimir_hopf.py` (chave `hopf`) na suite. **F2-2 FECHADO (18/12):**
 > Proposição 2.2 provada (§2.2 — monotonia local de F no fracionário + assíntota
-> `t^(−2α)`) e verificada no bloco `prop22` da chave `frac`.
+> `t^(−2α)`) e verificada no bloco `prop22` da chave `frac`. **F2-1 c > 0 FECHADO
+> (21/12):** teorema completo em §1.2 (a dobra persiste com custo linear; `E_c(G) =
+> min_P min_I E_P(I)`, estabilidade `H ≻ 0 ⟺ I > I*` por lema de singularidade) +
+> chave `foldC` + `tests/test_fold_cost.py`.
 
 Este documento desenvolve os quatro itens de teoria em aberto do projeto OTRA-γ e fixa a
 continuidade do trabalho: enunciados, estratégias de prova, verificação numérica e próximos
@@ -25,66 +28,217 @@ passos. Cada seção indica o que já está **provado**, o que foi **desenvolvid
   `E_c(G) = h(K_min)` com caminho mínimo por Dijkstra (pesos `k_e^{1/(1+γ)}`).
   Verificação: `python codigo/otra_unified.py foldG foldH` + `tests/test_fold_general.py`,
   `tests/test_fold_network_theorem.py`.
+- **Provado (2026-12-21): extensão c > 0** — §1.2: a dobra persiste com custo linear;
+  `E_c(G) = min_P min_I E_P(I)` (busca em caminhos simples, sem Dijkstra), estabilidade
+  `H ≻ 0 ⟺ I > I*` e `E_c` crescente em c. Verificação: `python codigo/otra_unified.py
+  foldC` + `tests/test_fold_cost.py`.
 
-### 1.2 Desenvolvimento novo: extensão a c > 0
+### 1.2 Custo linear c > 0 — TEOREMA PROVADO (2026-12-21): a dobra persiste
 
-Com custo linear c > 0 a lei de aresta deixa de ser potência pura. Para e ativo,
-com corrente i_e:
+**Modelo.** Lei de adaptação `τ ġ_e = g_e(Δφ_e² − c − k_e g_e^{γ−1})` com c ≥ 0,
+γ ∈ (0,1), fonte de Thévenin (E, g_s), φ_t = 0, I = g_s(E − φ_s). Equilíbrio não nulo:
+A = {g_e > 0} ≠ ∅ com `Δφ_e² = c + k_e g_e^{γ−1}` — em aresta ativa **sempre**
+Δφ_e ≠ 0 (pois Δφ_e² > c ≥ 0), o que preserva a maquinaria orientacional do §3 de
+`docs/f2-1-dobra-redes-gerais.md` (orientação acíclica + decomposição em caminho).
 
-```
-|Δφ_e|² = c + k_e·g_e^{γ−1},  |i_e| = g_e·|Δφ_e|
-⇒  |Δφ_e|^{1+γ} = c·|Δφ_e|^{1−γ}·|Δφ_e|^{2γ}... 
-```
-
-eliminando g_e = |i_e|/|Δφ_e|:
-
-```
-|Δφ_e|² = c + k_e·(|i_e|/|Δφ_e|)^{γ−1}
-⇒ |Δφ_e|^{1+γ} = c·|Δφ_e|^{γ}·... 
-```
-
-forma canônica (multiplicando por |Δφ_e|^{1−γ}):
+**1. Lei de aresta.** Com `|i_e| = g_e|Δφ_e|` elimina-se g_e e sobra a forma canônica
+implícita (φ := |Δφ_e|):
 
 ```
-|Δφ_e|² − c = k_e·|i_e|^{γ−1}·|Δφ_e|^{γ−1}
-⇒  (|Δφ_e|² − c)·|Δφ_e|^{1−γ} = k_e·|i_e|^{γ−1}        (★)
+(φ² − c)·φ^{γ−1} = k_e·i_e^{γ−1},   φ > √c.              (★)
 ```
 
-(★) é uma equação implícita monótona em |Δφ_e| > √c: define
-`Φ_e(i) := |Δφ_e|` como função **decrescente** de |i| (resistência diferencial
-negativa preservada), com `Φ_e(i) ~ k_e^{1/(1+γ)}·i^{−b}` quando c → 0 e
-`Φ_e(i) ≥ √c` sempre. A estrutura do §3.1 de F2-1 sobrevive:
+O lado esquerdo `R(φ) = (φ²−c)φ^{γ−1}` satisfaz
+`R'(φ) = φ^{γ−2}[(1+γ)φ² + (1−γ)c] > 0`, com R(√c⁺) = 0 e R → ∞: existe função
+**única** `Φ_e: (0,∞) →(√c,∞)`, C^∞ (função implícita), estritamente **decrescente**
+(`R(Φ_e(i)) = k_e·i^{γ−1}` é decrescente em i) e **convexa**:
 
-- **Proposta de limite inferior:** para qualquer equilíbrio não nulo com corrente de
-  fonte I > 0, a mesma decomposição em caminho (G acíclico orientado pelo potencial,
-  `i_e ≤ I` em aresta do caminho P) dá
+- **piso:** `Φ_e(i) ≥ √c` sempre e `Φ_e(i) → ∞` quando i → 0⁺;
+- **derivada fechada**, com `g_e = i/Φ_e(i)`:
+  `Φ'_e(i) = −k_e(1−γ) / [ g_e^{2−γ}(2c + (1+γ)k_e g_e^{γ−1}) ] < 0`;
+- **convexidade** (`Φ'' > 0`): com `p = 1/(1−γ)`,
+  `i(φ) = k^p·φ·(φ²−c)^{−p}` dá `i'(φ) = −k^p(φ²−c)^{−p−1}[(2p−1)φ² + c] < 0` e
+  `i''(φ) = 2k^p·p·φ·(φ²−c)^{−p−2}[(2p−1)φ² + 2c] > 0`, logo
+  `Φ''(i) = −i''(φ)/i'(φ)³ > 0`;
+- **limite c → 0:** `Φ_e(i) = k_e^a·i^{−b}·(1 + O(c))` com `a = 1/(1+γ)`,
+  `b = (1−γ)/(1+γ)` — a lei de potência pura do §3.1 da nota c = 0.
 
-  ```
-  E = I/g_s + Σ_{e∈P} Φ_e(I) ≥ I/g_s + Σ_{e∈P} Φ_e(I) ≥ min_{I>0}[ I/g_s + K̃_P(I) ]
-  ```
+*Obs. de método:* o (★) da versão anterior desta nota tinha expoente `1−γ` em φ
+(e uma cadeia de manipulações incompleta); a forma correta é `γ−1`, checada contra
+`Δφ² = c + k·g^{γ−1}` no bloco `edge_law` da chave `foldC` (resíduo 5,7e−14).
+**2. Funcional de caminho.** Num caminho simples P em série (mesma corrente I em todas
+as arestas), com `φ_e = Φ_e(I)`:
 
-  com `K̃_P(I) = Σ_{e∈P} Φ_e(I)` — o problema continua sendo **1-D em I**, mas com
-  Φ_e implícita (resolver (★) por Newton/bissecção; monotone → convergência garantida).
-- **Proposta de exatidão:** caminho P em série → E(I) = I/g_s + Σ Φ_e(I) com
-  Φ_e decrescente → E(I) → ∞ em I → 0⁺ (pois Φ_e → ∞) e em I → ∞ (pois I/g_s → ∞,
-  Φ_e ≥ √c); logo existe mínimo e, para E ≥ E_c(P), dois ramos I₋ ≤ I* ≤ I₊ —
-  a **dobra persiste**. Definição: `E_c(G) = min_P min_I E_P(I)` (mínimo sobre
-  caminhos simples s–t, finitos → bem definido).
-- **Estabilidade:** o Hessiano de F em suporte de caminho tem mesma estrutura
-  `diag(d_e) − (2I²/D)·vvᵀ` com `d_e = ∂²/∂g_e²[k_e g_e^γ/γ] − ∂²J/∂g_e²`, e o
-  critério `I > I*(K_P)` é substituído pela condição implícita obtida de
-  `1 > (2I²/D)·Σ v_e²/d_e` com v_e = 1/g_e² (avaliar numericamente; ver
-  `hessF_numeric` em `codigo/otra_unified.py`).
+```
+E_P(I) = I/g_s + Σ_{e∈P} Φ_e(I),   I > 0.               (†)
+```
 
-**Status:** enunciado + estratégia; prova fechada pendente de escrita completa e revisão.
+`E_P ∈ C^∞` e **estritamente convexa** (`E_P'' = Σ Φ_e'' > 0`), com `E_P'(I) → −∞`
+quando I → 0⁺ (pois `Φ' ~ −b/I`) e `E_P'(I) → 1/g_s > 0` quando I → ∞ (pois Φ' → 0⁻).
+Logo existe **único** `I_P*` com `E_P'(I_P*) = 0` — mínimo global; E_P é estritamente
+decrescente em (0, I_P*) e estritamente crescente em (I_P*, ∞). Definições:
+
+```
+E_c(P) = E_P(I_P*),     E_c(G) = min{ E_c(P) : P caminho simples s–t }.   (‡)
+```
+
+O conjunto de caminhos simples é finito ⇒ (‡) é bem definido. Para `E > E_c(P)` há
+**exatamente duas** raízes de `E_P(I) = E`: `I₋ < I_P* < I₊`; em `E = E_c(P)` raiz dupla
+(dobramento); abaixo, nenhuma.
+
+**3. Teorema (c ≥ 0, γ ∈ (0,1), Thévenin).** Com (‡):
+
+1. **(Limite inferior)** Todo equilíbrio não nulo satisfaz `E ≥ E_c(G)`.
+2. **(Exatidão)** Para todo `E ≥ E_c(G)` existe equilíbrio não nulo suportado num
+   caminho P* com `E_c(P*) = E_c(G)`; para `E > E_c(G)` há **exatamente dois**
+   equilíbrios suportados em P* (ramos I₋ e I₊) e em `E = E_c(G)` o equilíbrio está
+   no dobramento.
+3. **(Estabilidade)** O Hessiano de F restrito ao suporte ativo tem estrutura
+   `H = diag(d_e) − (2I²/D)·vvᵀ` com `d_e = (1+γ)I²/g_e³ + (1−γ)c/g_e > 0`,
+   `v_e = g_e^{−2}`, `D = s + 1/g_s`, `s = Σ_{e∈P} 1/g_e`, e vale
+   **`H ≻ 0 ⟺ I > I_P*`**; para `I < I_P*` há **exatamente um** autovalor negativo;
+   em `I = I_P*` há exatamente um autovalor nulo — **dobra não degenerada**.
+4. **(Monotonia no custo)** `E_c(G)` é estritamente crescente em c e
+   `E_c(G; c → 0⁺) = E_c(G; c = 0)` — o teorema c = 0 é o limite.
+
+*Prova.*
+**(1) Limite inferior.** Se I = 0, os potenciais seriam constantes em cada componente
+de A, logo Δφ_e = 0 em toda aresta ativa — contradiz `Δφ_e² > c ≥ 0`. Então I > 0 e
+s, t estão na mesma componente de A; `φ_s = E − I/g_s < E` e
+`φ_s = φ_t + Σ_{e∈P} Δφ_e > 0`. Oriente cada aresta ativa do maior para o menor
+potencial (possível pois Δφ_e ≠ 0): o digrafo D é **acíclico** e as correntes
+`i_e = g_e|Δφ_e| > 0` seguem a orientação. Kirchhoff vale em todo nó exceto s
+(injeção I) e t (retirada I); um fluxo acíclico de valor I decompõe-se em caminhos
+dirigidos s→t com pesos positivos somando I, logo existe caminho dirigido **simples**
+P com `0 < i_e ≤ I` para toda e ∈ P. Ao longo de P as quedas positivas telescopam:
+
+```
+E = I/g_s + (φ_s − φ_t) = I/g_s + Σ_{e∈P} Φ_e(i_e)
+  ≥ I/g_s + Σ_{e∈P} Φ_e(I)          (Φ_e decrescente e i_e ≤ I)
+  ≥ E_P(I) ≥ min_Q E_c(Q) = E_c(G).                       ∎
+```
+
+**(2) Exatidão.** Seja P* atingindo o mínimo em (‡) (finitos ⇒ existe) e I* = I_{P*}*.
+Dado `E ≥ E_c(G)`: `E_{P*}` é contínua, `E_{P*}(I*) = E_c(G) ≤ E` e
+`E_{P*}(I) → ∞` em I → 0⁺ e I → ∞; o conjunto `{I : E_{P*}(I) ≤ E}` é não vazio e
+compacto, e pela monotonia estrita de cada ramo existe **exatamente** uma raiz em
+(0, I*) e exatamente uma em (I*, ∞) — são I₋ < I* < I₊ (ou I = I* se
+`E = E_c(G)`). Construção do equilíbrio: `g_e = I/Φ_e(I)` para e ∈ P*, g_e = 0 fora.
+
+- *Aresta:* `Δφ_e = I/g_e = Φ_e(I)` satisfaz (★) com i = I, ou seja
+  `Δφ_e² = c + k_e g_e^{γ−1}` ✓.
+- *Kirchhoff:* em série a corrente é comum I nos nós internos ✓; a fonte dá
+  `φ_s = Σ_{e∈P*} Φ_e(I) = E − I/g_s` exatamente por (†) ✓.
+- *Arestas fora de P\* (g = 0):* em `x_f = g_f^{1−γ}`,
+  `ẋ_f = (1−γ)(x_f(Δφ_f² − c) − k_f) < 0` para x_f pequeno ⇒ extinção em tempo finito
+  e g_f = 0 permanece (mesmo argumento do §3.3 da nota c = 0, com o termo `−c·g_f`
+  ajudando) ✓.
+- Em `E = E_c(G)` a raiz é I* com `E'(I*) = 0` — o equilíbrio está **no dobramento**;
+  para `E > E_c(G)` os dois ramos dão dois equilíbrios distintos suportados em P* ✓. ∎
+**(3) Estabilidade.** No suporte P* a rede reduz-se ao caminho em série com a fonte:
+`J = E²/D`, `I = E/D`, `D = s + 1/g_s`, `s = Σ 1/g_e`. Diferenciando
+(`∂J/∂g_e = Δφ_e² = I²/g_e²`; `∂²J/∂g_e² = 2I²/(D g_e⁴) − 2I²/g_e³`) e somando
+`∂²/∂g_e²(c·g_e + k_e g_e^γ/γ) = (γ−1)k_e g_e^{γ−2}`, o Hessiano de
+`F = −J + Σ_e (c·g_e + k_e g_e^γ/γ)` é
+
+```
+H_ef = [ (1+γ)I²/g_e³ + (1−γ)c/g_e − 2I²/(D g_e⁴) ]·δ_ef − (2I²/D)·v_e·v_f,
+v_e = g_e^{−2},
+```
+
+onde a lei de aresta foi usada na forma `I² = c·g_e² + k_e·g_e^{γ+1}` (equivalente a
+`k_e g_e^{γ−2} = I²/g_e³ − c/g_e`). Logo `H = diag(d_e) − (2I²/D)·vvᵀ` com
+`d_e = (1+γ)I²/g_e³ + (1−γ)c/g_e` — **todos os termos positivos** para c ≥ 0
+(com c = 0 recupera `d_e = (1+γ)k_e g_e^{γ−2}` da nota c = 0).
+
+**Lema (singularidade ⟺ dobramento).** `H` é singular **sse** `E'(I) = 0`.
+
+- **(⇐)** Os equilíbrios sobre P* são parametrizados por I:
+  `g_e(I) = I/Φ_e(I)`, `E = E_P(I)`. Diferenciando o sistema `G(g(I), E(I)) = 0`
+  (com `G = ∂F/∂g`) obtém-se `H·g'(I) = (2I²/E)·E'(I)·v`, pois
+  `∂G/∂E = −(2I²/E)·v`. Se `E'(I) = 0` então `H g' = 0`, e
+  `g'_e = (Φ_e − I·Φ'_e)/Φ_e² > 0` ⇒ `g' ≠ 0` ⇒ H singular.
+- **(⇒)** Se `H w = 0` com w ≠ 0: de `diag(d)·w = α·v·(vᵀw)` (`α = 2I²/D > 0`),
+  `vᵀw = 0` daria `w = 0` (pois d_e > 0); logo `vᵀw ≠ 0` e
+  `ker H = span{diag(d)⁻¹v}` (dimensão 1). Se `E'(I) ≠ 0`, a mesma identidade dá
+  `v ∝ H·g'(I) ∈ range(H)`; mas `w ⊥ range(H)` ⇒ `vᵀw = 0` — contradição.
+  Logo H singular ⇒ `E'(I) = 0`. ∎
+
+Como `E_P'' = Σ Φ_e'' > 0`, `E'` é estritamente crescente com raiz única I_P*:
+`{I : H singular} = {I_P*}`, e a assinatura de H é constante em (0, I_P*) e em
+(I_P*, ∞).
+
+**Contagem (Sylvester).** Os menores principais líderes de H são
+`Δ_k = (Π_{i≤k} d_i)·(1 − α·Σ_{i≤k} v_i²/d_i)`; os colchetes são estritamente
+decrescentes em k (cada aresta soma um termo positivo). Se o colchete final é > 0,
+todos são > 0 ⇒ H ≻ 0. Se o colchete final é < 0, com `Δ₀ = 1 > 0` e `Δ_m < 0`,
+os pivôs `p_k = Δ_k/Δ_{k−1}` são positivos enquanto o colchete é positivo, negativos
+exatamente no primeiro cruzamento e positivos depois (o colchete permanece negativo)
+⇒ **exatamente um pivô negativo ⇒ exatamente um autovalor negativo**.
+
+**Sinal.** Quando I → ∞: `g_e = I/Φ_e(I) → ∞` (pois Φ_e → √c), `s → 0` e
+`Σ v_e²/d_e = Σ 1/[2c·g_e³ + (1+γ)k_e·g_e^{γ+2}] = O(I^{−3})`, logo
+`α·Σ v_e²/d_e → 0 < 1`: o colchete final é positivo. Portanto H ≻ 0 para I > I_P* e,
+pela contagem, exatamente um autovalor negativo para I < I_P*. Em I = I_P* o kernel é
+`span{g'(I*)}` (1-dimensional, pois `ker H ⊂ span{diag(d)⁻¹v}`): **exatamente um
+autovalor nulo**, e o autovalor que cruza o zero muda de sinal — dobra não degenerada
+(saddle-node). ∎
+
+**(4) Monotonia em c.** Para `c₂ > c₁ ≥ 0`: `R_{c₂}(φ) = R_{c₁}(φ) − (c₂−c₁)φ^{γ−1} < R_{c₁}(φ)`,
+então para atingir o mesmo `k_e·i^{γ−1}` é preciso φ maior, logo
+`Φ_e^{c₂}(i) > Φ_e^{c₁}(i)` para todo i > 0 ⇒ `E_P^{c₂}(I) > E_P^{c₁}(I)` em todo I ⇒
+minimos maiores ⇒ `E_c(G)` estritamente crescente em c. A continuidade `c → 0⁺` segue
+da convergência uniforme em compactos da raiz da equação implícita (perturbação
+regular); verificado numericamente (4,2e−7 de erro relativo para c = 1e−9). ∎
+
+**Verificação numérica (2026-12-21, chave `foldC` + `tests/test_fold_cost.py`):**
+
+- **Lei de aresta:** residual `|Δφ² − c − k·g^{γ−1}|` ≤ **5,7e−14**; `Φ ≥ √c` (mín
+  1,011·√c na grade); `Φ'` fechada vs diferenças finitas: **1,6e−9**; convexidade
+  (2ª diferença central) ≥ 4,2e−9 > 0; `c = 1e−9` vs `c = 0`: 4,2e−7; `Φ^c > Φ⁰`
+  em toda a grade ✓.
+- **3 grafos** (γ = 0,5, g_s = 1, c = 0,25): CIs colapsam abaixo de 0,99·E_c e
+  convergem acima de 1,02·E_c:
+
+| Grafo | E_c (c=0) | E_c (c=0,25) | I* | I₋ / I₊ @1,02E_c | max g abaixo | rel. err acima | λmin(I₊) | λmin(I₋) (nº neg.) | \|λ\| na dobra |
+|---|---|---|---|---|---|---|---|---|---|
+| hetero_trap (k heterogêneo, 4 caminhos) | 2,0000 | **2,7190** | 0,3963 | 0,2524 / 0,6007 | 0 | 2,8e−10 | 0,108 | −0,331 (1) | 1,5e−10 |
+| losango | 2,9512 | **3,2237** | 0,6813 | 0,4646 / 0,9710 | 0 | 5,6e−10 | 0,294 | −0,937 (1) | 1,1e−10 |
+| theta_L3 | 4,0000 | **4,4441** | 0,9108 | 0,6182 / 1,3039 | 0 | 1,2e−9 | 0,175 | −0,553 (1) | 7,0e−10 |
+
+  Em todos: `E'(I*) = 0` (< 1e−15), `‖gradF‖` no ponto de dobra < 3e−15, H ≻ 0 no
+  ramo I₊, exatamente **um** autovalor negativo no ramo I₋ e um autovalor nulo
+  (~1e−10) na dobra — o item 3 é verificado ponto a ponto.
+- Comando: `python codigo/otra_unified.py foldC` (alias `F2-1C`); artefatos em
+  `codigo/results.json` (chave `fold_cost`).
+
+**O que muda vs c = 0:**
+
+- `E_c(G)` deixa de ser aditiva em arestas (`K_P = Σ k_e^a`): (‡) não é mais uma
+  distância de Dijkstra — a busca é sobre caminhos simples (finitos; enumeração
+  para grafos pequenos; heurística/exato em larga escala em aberto, §1.3).
+- O piso `Φ_e ≥ √c` penaliza cada aresta extra: em hetero_trap, E_c por nº de
+  arestas 2→6,0487 · 3→2,7190 · 4→6,0583 — o ótimo continua o de 3 arestas, mas a
+  folga para a rota de 2 arestas encolhe de 2,95× (c = 0) para 2,22×.
+- O critério de estabilidade continua sendo a desigualdade implícita
+  `1 > (2I²/D)·Σ v_e²/d_e`, mas agora **equivale** a `I > I*` via o lema de
+  singularidade (em c = 0 a equivalência era uma identidade algébrica).
+- A prova cobre c = 0 como caso particular: todos os passos valem para c ≥ 0.
+
+*Status (2026-12-21): prova completa escrita nesta seção + verificação automatizada
+(`foldC` / `test_fold_cost.py`). Pendente apenas a revisão humana antes de citar no
+artigo (mesma ressalva do teorema c = 0).*
 
 ### 1.3 Aberto
 
-1. Prova completa de 1.2 (limite inferior + exatidão + estabilidade com c > 0).
-2. γ_e distintos por aresta e c_e heterogêneos.
-3. Modo Neumann (corrente imposta) e γ ≥ 1.
-4. Bacias de atração (o teorema localiza equilíbrios, não bacias).
-5. Validação humana da prova F2-1 base (c = 0).
+1. γ_e distintos por aresta e c_e heterogêneos (com c_e por aresta, (★) ganha piso
+   √c_e — estrutura provável, não escrita).
+2. Modo Neumann (corrente imposta) e γ ≥ 1.
+3. Bacias de atração (o teorema localiza equilíbrios, não bacias).
+4. Validação humana da prova F2-1 (c = 0 e c > 0, §1.2) antes de citar no artigo.
+5. Busca eficiente de `E_c(G) = min_P min_I E_P(I)` com c > 0: o funcional não é
+   aditivo em arestas ⇒ sem Dijkstra; exato por enumeração de caminhos simples em
+   grafos pequenos (heurística/exato em larga escala em aberto).
 
 ---
 
@@ -389,7 +543,7 @@ du_e = [ (Δφ_e² − c − k_e·e^{(γ−1)u_e})/τ − σ²/2 ]·dt + σ·dW_
 |---|------|---------|---------|
 | ~~1~~ | ~~F2-3 m = 2 (Prop. 3.2)~~ | ✅ **FECHADO 2026-12-15:** teorema (modelo A, todo m) + Hopf Ω_c (modelo B) + `tests/test_casimir_hopf.py` | concluído |
 | ~~2~~ | ~~F2-2 monotonia local (Prop. 2.2)~~ | ✅ **FECHADO 2026-12-18:** prova em §2.2 (lemma de ortogonalidade + monotonia + `t^(−2α)`) + bloco `prop22` da chave `frac` + extensão de `test_fractional.py` | concluído |
-| 3 | F2-1 c > 0 (§1.2) | prova completa + `fold` com c > 0 no script | médio |
+| ~~3~~ | ~~F2-1 c > 0 (§1.2)~~ | ✅ **FECHADO 2026-12-21:** teorema completo em §1.2 (lei de aresta (★), funcional convexo, limite inferior + exatidão + estabilidade `H≻0 ⟺ I>I*` via lema de singularidade) + chave `foldC` + `tests/test_fold_cost.py` (3 grafos) | concluído |
 | 4 | F2-4 Gibbs/Kramers (§4.2) | simulação Euler–Maruyama + teste | médio |
 | 5 | F2-3 fracionário Ω_c(α) (§3.4) | varredura α × Ω + teste | pequeno |
 
@@ -397,9 +551,9 @@ du_e = [ (Δφ_e² − c − k_e·e^{(γ−1)u_e})/τ − σ²/2 ]·dt + σ·dW_
 
 ```powershell
 Set-Location "D:\Redes adaptativas\repositorio-github\redes-adaptativas-fluxo-energetico"
-python -m pytest tests/ -q            # 15 passed (baseline 2026-12-15)
+python -m pytest tests/ -q            # 18 passed (baseline 2026-12-21)
 python codigo/otra_unified.py frac    # Prop. 6 / F2-2
-python codigo/otra_unified.py foldG foldH   # F2-1
+python codigo/otra_unified.py foldG foldH foldC   # F2-1 (c = 0 e c > 0)
 python codigo/otra_unified.py hopf    # F2-3 (modelos A/B, Omega_c)
 ```
 
@@ -409,8 +563,12 @@ alteração de workflow.
 
 ### 5.3 Critérios de encerramento por item
 
-- **F2-1:** prova de 1.2 revisada item a item (mesmo padrão da revisão de 12/12/2026)
-  + teste numérico com c > 0 reproduzindo E_c(G) em ≥ 3 grafos.
+- **F2-1:** ✅ **FECHADO (2026-12-21):** prova de §1.2 escrita completa (limite inferior +
+  exatidão + estabilidade + monotonia em c, com correção do (★)) + teste numérico com
+  c > 0 reproduzindo E_c(G) em 3 grafos (`foldC`, `test_fold_cost.py`), incluindo a
+  verificação do critério de estabilidade nos dois ramos e da singularidade na dobra.
+  Restam como extensões os itens de §1.3 (γ_e/c_e heterogêneos, Neumann, bacias) e a
+  revisão humana (compartilhada com o caso c = 0).
 - **F2-2:** ✅ **FECHADO (2026-12-18):** proposição 2.2 provada com resto de Taylor
   controlado (§2.2) + teste de monotonia/modal/assintota em `test_fractional.py`
   (bloco `prop22`). O que restou de "h pequeno" (artefato L1) agora é coberto pela

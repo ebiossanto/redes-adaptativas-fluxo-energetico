@@ -1,6 +1,7 @@
 # F2-1 — Dobra (saddle-node) em redes gerais, γ < 1
 
 **Status (2026-12-12):** teorema **demonstrado** para c = 0, γ ∈ (0,1), fonte de Thévenin, arestas com k_e > 0 arbitrários e topologia arbitrária.
+**Extensão c > 0 (2026-12-21):** teorema completo em `docs/teoria-aberto-desenvolvimento-continuidade.md` §1.2 — a dobra persiste, `E_c(G) = min_P min_I E_P(I)` (sem Dijkstra), estabilidade `H ≻ 0 ⟺ I > I*`; verificação em `tests/test_fold_cost.py`.
 Verificação numérica independente: `python codigo/otra_unified.py foldG foldH` · `pytest tests/test_fold_general.py tests/test_fold_network_theorem.py`.
 A prova abaixo foi escrita por Claude. **Revisão técnica (12/12/2026):** §3.1–§3.3 conferidos item a item contra a derivação (lei de aresta `|Δφ| = k^a |i|^{−b}`, telescoping com `i_e ≤ I`, minimização de `I/g_s + K I^{−b}`, existência via `E(I)`, Hessiano `diag(d_e) − (2I²/D)vvᵀ` e redução a `s < (1+γ)/((1−γ)g_s)`, autovalor único negativo no ramo `I < I*`) — sem divergência. **Ainda assim, validações humana e de publicação seguem pendentes.**
 
@@ -82,7 +83,7 @@ Além disso, o Hessiano numérico de F nos ramos I₊ e I₋ confirma o critéri
 
 ## 5. O que continua em aberto
 
-1. **c > 0** (custo linear): a transcrítica muda a estrutura; o análogo de 3.1 deixa de ser uma lei de potência pura.
+1. ~~**c > 0** (custo linear)~~ — **FECHADO (2026-12-21):** ver `docs/teoria-aberto-desenvolvimento-continuidade.md` §1.2 (lei de aresta `(φ²−c)φ^{γ−1} = ki^{γ−1}`, `E_c(G) = min_P min_I E_P(I)`, estabilidade via lema de singularidade). Nota: o (★) da nota c > 0 anterior tinha expoente `1−γ` — corrigido para `γ−1`.
 2. **γ_e diferentes por aresta** e **c_e heterogêneos**.
 3. **Bacias de atração:** o teorema diz onde existem equilíbrios, não de quais condições iniciais o fluxo chega neles.
 4. Modo **Neumann** (corrente imposta) e **γ ≥ 1**: não cobertos aqui.

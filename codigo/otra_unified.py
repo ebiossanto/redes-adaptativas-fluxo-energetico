@@ -697,6 +697,204 @@ def test_fold_network_theorem():
     print("test_fold_network_theorem ok")
 
 
+# ----------------------------------------------------------------- F2-1 c>0 (chave foldC) dobra com custo linear
+def phi_edge(i, k, gam, c):
+    """Queda de potencial |dphi| no equilibrio de uma aresta com custo linear c >= 0.
+
+    Lei de aresta (equilibrio de tau gdot = g(dphi^2 - c - k g^(gamma-1))):
+    dphi^2 = c + k g^(gamma-1); eliminando g via i = g dphi, sobra a forma
+    canonica implicita
+
+        (dphi^2 - c) * dphi^(gamma-1) = k * i^(gamma-1),   dphi > sqrt(c).
+
+    O lado esquerdo e estritamente crescente (derivada
+    dphi^(gamma-2)[(1+gamma)dphi^2 + (1-gamma)c] > 0) e cobre (0, inf), entao
+    a raiz e unica (brentq). Com c = 0 recupera a lei de potencia
+    dphi = k^a i^(-b), a = 1/(1+gamma), b = (1-gamma)/(1+gamma).
+    Obs. de metodo: o (★) em docs/teoria §1.2 tinha 1-gamma no expoente de
+    dphi; a forma correta e gamma-1 (checada contra dphi^2 = c + k g^(g-1)).
+    """
+    if c <= 0.0:
+        return float(k ** (1.0 / (1.0 + gam)) * i ** (-(1.0 - gam) / (1.0 + gam)))
+    f = lambda p: (p * p - c) * p ** (gam - 1.0) - k * i ** (gam - 1.0)
+    lo = float(np.sqrt(c))                     # f(lo) = -k i^(gamma-1) < 0
+    hi = max(2.0 * lo, k ** (1.0 / (1.0 + gam)) * i ** (-(1.0 - gam) / (1.0 + gam)))
+    while f(hi) < 0.0:
+        hi *= 2.0
+    return float(brentq(f, lo, hi, xtol=1e-14, rtol=8.9e-16))
+
+
+def phi_edge_deriv(i, k, gam, c):
+    """dPhi/di em forma fechada (derivando (★) implicitamente, g = i/Phi):
+
+        Phi'(i) = -k(1-gamma) / [ g^(2-gamma) (2c + (1+gamma) k g^(gamma-1)) ] < 0.
+    """
+    p = phi_edge(i, k, gam, c)
+    g = i / p
+    return float(-k * (1.0 - gam) / (g ** (2.0 - gam) * (2.0 * c + (1.0 + gam) * k * g ** (gam - 1.0))))
+
+
+def E_path(I, kpath, gam, gs=1.0, c=0.0):
+    """E(I) = I/gs + sum_e Phi_e(I): funcional do caminho em serie (c >= 0)."""
+    return float(I / gs + sum(phi_edge(I, float(k), gam, c) for k in np.atleast_1d(kpath)))
+
+
+def E_path_dE(I, kpath, gam, gs=1.0, c=0.0):
+    """E'(I) = 1/gs + sum_e Phi'_e(I); crescente pois E'' = sum Phi'' > 0."""
+    return float(1.0 / gs + sum(phi_edge_deriv(I, float(k), gam, c) for k in np.atleast_1d(kpath)))
+
+
+def fold_cost_threshold(kpath, gam, gs=1.0, c=0.0):
+    """(I*, E_c) do caminho com custo c: unico minimo de E (E'' = sum Phi'' > 0).
+
+    Com c = 0 cai no caso de potencia pura (fold_threshold com K = sum k^a).
+    """
+    kpath = np.atleast_1d(np.asarray(kpath, float))
+    if c <= 0.0:
+        return fold_threshold(float(np.sum(kpath ** (1.0 / (1.0 + gam)))), gam, gs)
+    dE = lambda x: E_path_dE(x, kpath, gam, gs, c)
+    lo = hi = 1.0
+    for _ in range(80):
+        if dE(lo) < 0.0:
+            break
+        lo *= 0.1
+    for _ in range(80):
+        if dE(hi) > 0.0:
+            break
+        hi *= 2.0
+    Is = float(brentq(dE, lo, hi, xtol=1e-14, rtol=8.9e-16))
+    return Is, E_path(Is, kpath, gam, gs, c)
+
+
+def fold_cost_branches(E, kpath, gam, gs=1.0, c=0.0):
+    """Ramos (I-, I+) do caminho para a fonte E >= E_c (dobram em I*)."""
+    Is, Ec = fold_cost_threshold(kpath, gam, gs, c)
+    if E < Ec - 1e-9:
+        raise ValueError(f"E={E} < E_c={Ec}")
+    if E <= Ec * (1 + 1e-12):
+        return Is, Is
+    f = lambda x: E_path(x, kpath, gam, gs, c) - E
+    lo, hi = Is, Is
+    for _ in range(200):
+        if f(lo) > 0.0:
+            break
+        lo *= 0.1
+    for _ in range(200):
+        if f(hi) > 0.0:
+            break
+        hi *= 2.0
+    return (float(brentq(f, lo, Is, xtol=1e-14, rtol=8.9e-16)),
+            float(brentq(f, Is, hi, xtol=1e-14, rtol=8.9e-16)))
+
+
+def test_fold_cost():
+    """F2-1 com custo linear c > 0 (chave foldC): a dobra persiste.
+
+    Prova em docs/teoria-aberto-desenvolvimento-continuidade.md §1.2: lei de
+    aresta (dphi^2-c) dphi^(g-1) = k i^(g-1), funcional de caminho E(I) =
+    I/gs + sum Phi_e(I) com E'' = sum Phi'' > 0 (unico minimo I*),
+    E_c(G) = min_P min_I E_P(I) e estabilidade do ramo ativo <=> I > I*.
+    Aqui: (a) lei de aresta (residuo, Phi' fechada vs DF, convexidade, c->0);
+    (b) em 3 grafos (1 heterogeneo): abaixo de 0.99 E_c nada sobrevive, acima
+    de 1.02 E_c o caminho otimo converge ao ramo teorico e as demais arestas
+    sao podadas; (c) hessiano restrito ao caminho: PD em I+, exatamente um
+    autovalor negativo em I-, singular (nao degenerada) no dobramento.
+    """
+    gam, gs, c = 0.5, 1.0, 0.25
+    out = {"gamma": gam, "gs": gs, "c": c, "graphs": {}}
+
+    # --- (a) lei de aresta -------------------------------------------------
+    res, dfd, sec_min, c0 = 0.0, 0.0, np.inf, 0.0
+    pmin_ratio, dphi_max, c_raise = np.inf, -np.inf, np.inf
+    for k in (0.25, 1.0, 4.0):
+        for i in np.logspace(-3, 3, 13):
+            p = phi_edge(i, k, gam, c)
+            g = i / p
+            res = max(res, abs(p * p - c - k * g ** (gam - 1.0)))
+            pmin_ratio = min(pmin_ratio, p / np.sqrt(c))
+            h = 1e-5 * i
+            pp, pm = phi_edge(i + h, k, gam, c), phi_edge(i - h, k, gam, c)
+            dphi_max = max(dphi_max, phi_edge_deriv(i, k, gam, c))
+            dfd = max(dfd, abs((pp - pm) / (2 * h) - phi_edge_deriv(i, k, gam, c))
+                      / abs(phi_edge_deriv(i, k, gam, c)))
+            sec_min = min(sec_min, (pp - 2 * p + pm) / h ** 2)
+            p0, pn = phi_edge(i, k, gam, 0.0), phi_edge(i, k, gam, 1e-9)
+            c0 = max(c0, abs(pn - p0) / p0)
+            c_raise = min(c_raise, p - p0)
+    out["edge_law"] = dict(max_residual=res, min_phi_over_sqrt_c=pmin_ratio,
+                           max_dPhi_closed=dphi_max, max_relerr_dPhi_vs_fd=dfd,
+                           min_second_diff=sec_min, max_relerr_c1e9_to_c0=c0,
+                           min_phi_c_minus_c0=c_raise)
+
+    # --- (b,c) por grafo ---------------------------------------------------
+    graphs = {
+        "hetero_trap": ([(0, 1), (1, 3), (0, 2), (2, 4), (4, 3), (1, 2)], 5, 3,
+                        [4.0, 4.0, 0.25, 0.25, 0.25, 1.0]),
+        "losango":    ([(0, 1), (0, 2), (1, 3), (2, 3)], 4, 3, [1.0] * 4),
+        "theta_L3":   ([(0, 1), (1, 2), (2, 5), (0, 3), (3, 4), (4, 6), (6, 5), (1, 4)],
+                       7, 5, [1.0] * 8),
+    }
+    rng = np.random.default_rng(23)
+    for name, (edges, n, t, kv) in graphs.items():
+        kv = np.asarray(kv, float)
+        m = len(edges)
+        paths = _simple_paths(edges, 0, t)
+        Ecs = {tuple(P): fold_cost_threshold(kv[P], gam, gs, c) for P in paths}
+        Pstar, (Is, Ec) = min(Ecs.items(), key=lambda it: it[1][1])
+        Pidx = list(Pstar)
+
+        def final_g(E, g0):
+            net = Net(n, edges, 0, t, mode="thevenin", E=E, gs=gs, k=kv, gamma=gam, c=c)
+            _, G = net.run(np.asarray(g0, float), 600, npts=10)
+            return G[:, -1]
+
+        g_path = np.full(m, 1e-6); g_path[Pidx] = 3.0
+        runs = [final_g(0.99 * Ec, g_path)]
+        runs += [final_g(0.99 * Ec, rng.uniform(0.5, 4.0, m)) for _ in range(3)]
+        Eup = 1.02 * Ec
+        g_up = final_g(Eup, g_path)
+        Im, Ip = fold_cost_branches(Eup, kv[Pidx], gam, gs, c)
+        g_th = np.array([Ip / phi_edge(Ip, kv[e], gam, c) for e in Pstar])
+
+        def branch_g(Iv):
+            g = np.zeros(m)
+            for e in Pstar:
+                g[e] = Iv / phi_edge(Iv, kv[e], gam, c)
+            return g
+
+        blk = np.ix_(Pidx, Pidx)
+        net = Net(n, edges, 0, t, mode="thevenin", E=Eup, gs=gs, k=kv, gamma=gam, c=c)
+        eig_m = np.linalg.eigvalsh(hessF_numeric(net, branch_g(Im))[blk])
+        eig_p = np.linalg.eigvalsh(hessF_numeric(net, branch_g(Ip))[blk])
+        netf = Net(n, edges, 0, t, mode="thevenin", E=Ec, gs=gs, k=kv, gamma=gam, c=c)
+        g_star = branch_g(Is)
+        eig_f = np.linalg.eigvalsh(hessF_numeric(netf, g_star)[blk])
+        grad_star = float(np.max(np.abs(netf.gradF(g_star)[Pidx])))
+
+        K0 = float(np.sum(kv[Pidx] ** (1.0 / (1 + gam))))
+        Ec0 = fold_threshold(K0, gam, gs)[1]
+        Ec01 = fold_cost_threshold(kv[Pidx], gam, gs, 1e-9)[1]
+        off = np.ones(m, bool); off[Pidx] = False
+        out["graphs"][name] = dict(
+            n=n, m=m, n_paths=len(paths), path=[int(e) for e in Pstar], L_path=len(Pstar),
+            E_c=Ec, I_star=Is,
+            dE_star=abs(E_path_dE(Is, kv[Pidx], gam, gs, c)),
+            E_c_c0=Ec0, E_c_c_1e9=Ec01,
+            E_c_per_path_length={str(l): min(v[1] for kk, v in Ecs.items() if len(kk) == l)
+                                 for l in sorted({len(kk) for kk in Ecs})},
+            I_minus=Im, I_plus=Ip,
+            max_g_below=float(max(r.max() for r in runs)),
+            g_above_path=float(g_up[Pidx].mean()),
+            g_above_theory=float(g_th.mean()),
+            rel_err_g_above=float(np.max(np.abs(g_up[Pidx] - g_th) / g_th)),
+            max_g_off_path_above=float(g_up[off].max()) if off.any() else 0.0,
+            eig_plus_min=float(eig_p.min()), eig_minus_min=float(eig_m.min()),
+            eig_minus_n_neg=int(np.sum(eig_m < -1e-6)),
+            fold_min_abs_eig=float(np.min(np.abs(eig_f))), fold_grad_inf=grad_star)
+    RES["fold_cost"] = out
+    print("test_fold_cost ok")
+
+
 # ----------------------------------------------------------------- Mittag-Leffler E_a(-x)
 _ML_CACHE = {}          # alpha -> (K, dps, [1/Gamma(1+a k)])
 
@@ -1036,20 +1234,21 @@ def test_theorem_C():
 def main(argv=None):
     """Entry point declarado no `pyproject.toml` (`otra = codigo.otra_unified:main`).
 
-    Uso: `otra [A T2 T2G B pitch chain fold foldG foldH C frac hopf]` — sem argumentos, roda
+    Uso: `otra [A T2 T2G B pitch chain fold foldG foldH foldC C frac hopf]` — sem argumentos, roda
     todos os grupos de testes e salva `results.json` + figuras.
     """
     which = list(sys.argv[1:] if argv is None else argv) or [
-        "A", "T2", "T2G", "B", "pitch", "chain", "fold", "foldG", "foldH", "C", "frac", "hopf"]
+        "A", "T2", "T2G", "B", "pitch", "chain", "fold", "foldG", "foldH", "foldC", "C", "frac", "hopf"]
     fn = dict(A=test_theorem_A, T2=test_theorem_2_c0_g2, T2G=test_theorem_2_general,
               B=test_theorem_B, pitch=test_pitchfork,
               chain=test_chain_transcritical, fold=test_fold, frac=test_fractional, C=test_theorem_C,
               foldG=test_fold_general, foldH=test_fold_network_theorem,
+              foldC=test_fold_cost,
               hopf=test_casimir_hopf)
     # Aliases pela numeracao do artigo (ver docstring do modulo)
     alias = {"T1": "A", "2": "T2", "2G": "T2G", "T3": "B", "T4": "C",
              "T4A": "pitch", "T4C": "fold", "T4D": "chain", "P6": "frac",
-             "F2-1": "foldG", "F2-1H": "foldH", "F2-3": "hopf"}
+             "F2-1": "foldG", "F2-1H": "foldH", "F2-1C": "foldC", "F2-3": "hopf"}
     for w in which:
         key = alias.get(w, w)
         if key not in fn:

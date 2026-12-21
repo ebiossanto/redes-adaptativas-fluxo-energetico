@@ -39,7 +39,7 @@ Este documento organiza as ideias de desenvolvimento do trabalho em fases, do cu
 
 **Objetivo:** resolver os itens marcados como "Aberto" no trabalho.
 
-> **Status (2026-12-18):** desenvolvimento e continuidade em
+> **Status (2026-12-21):** desenvolvimento e continuidade em
 > `docs/teoria-aberto-desenvolvimento-continuidade.md`. **F2-3 FECHADO** — modelo A
 > (Onsager `−(D+ΩA)∇F`): teorema de estabilidade incondicional (qualquer m, Ω) + LaSalle;
 > modelo B (`−(I−ΩJ)D∇F`): Hopf exato `Ω_c = tr(DH)/tr(JDH)` verificado
@@ -47,12 +47,15 @@ Este documento organiza as ideias de desenvolvimento do trabalho em fases, do cu
 > **F2-2 FECHADO** — Proposição 2.2 provada (monotonia local de F no fluxo de Caputo
 > linearizado, lemma de ortogonalidade dos autovetores de `MH` e assíntota `t^(−2α)`)
 > + bloco `prop22` na chave `frac` + `tests/test_fractional.py` estendido.
-> Em curso: F2-1 extensão c > 0 (enunciado), F2-4 Gibbs/Kramers.
+> **F2-1 (c > 0) FECHADO** — teorema completo em `docs/teoria-aberto §1.2`: a dobra
+> persiste com custo linear (`E_c(G) = min_P min_I E_P(I)`), estabilidade `H ≻ 0 ⟺ I > I*`
+> via lema de singularidade, `E_c` crescente em c — chave `foldC` + `tests/test_fold_cost.py`.
+> Em curso: F2-4 Gibbs/Kramers, F2-3 fracionário Ω_c(α).
 > **Nenhum outro item fechado.**
 
 | ID | Atividade | Entrega | Prioridade |
 |----|-----------|---------|------------|
-| F2-1 | Provar a dobra (saddle-node) para redes gerais (n > 2), usando redução por simetria + continuação numérica | Seção no paper ou anexo técnico | Média — ◐ **Provado para c = 0, γ ∈ (0,1), fonte de Thévenin, k_e heterogêneos (2026-12-12):** E_c(G) = h(K_min), caminho mínimo por Dijkstra com pesos k_e^(1/(1+γ)); prova em `docs/f2-1-dobra-redes-gerais.md` §3 (**revisão técnica item a item em 12/12/2026; aguarda validação humana**) e verificação numérica em `tests/test_fold_*.py`. Pendente: c > 0, γ_e distintos, Neumann, bacias |
+| F2-1 | Provar a dobra (saddle-node) para redes gerais (n > 2), usando redução por simetria + continuação numérica | Seção no paper ou anexo técnico | Média — ◐ **Provado c = 0 (2026-12-12) + c > 0 (2026-12-21):** c = 0: E_c(G) = h(K_min), Dijkstra com pesos k_e^(1/(1+γ)) (`docs/f2-1-dobra-redes-gerais.md` §3, revisão técnica 12/12; aguarda validação humana). **c > 0: teorema completo em `docs/teoria-aberto §1.2`** — lei de aresta (★) `(φ²−c)φ^{γ−1} = ki^{γ−1}`, funcional `E(I)` estritamente convexo, `E_c(G) = min_P min_I E_P(I)`, estabilidade `H ≻ 0 ⟺ I > I*` (lema de singularidade), `E_c` crescente em c — chave `foldC` + `tests/test_fold_cost.py` (3 grafos). Pendente: γ_e/c_e heterogêneos, Neumann, bacias, revisão humana |
 | F2-2 | Provar dissipação de F no fluxo fracionário de Caputo não linear e positividade (g > 0) | Proposição formal + teste numérico | Média — ◐ **Monotonia local PROVADA (2026-12-18):** Proposição 2.2 em `docs/teoria-aberto-desenvolvimento-continuidade.md` §2.2 (solução exata, lemma `vᵢᵀHvⱼ = 0` p/ λᵢ ≠ λⱼ, soma de `E_α²` decrescentes, assíntota `t^(−2α)`) + bloco `prop22` da chave `frac` + `tests/test_fractional.py`. Em aberto: monotonia **global** (não linear) e positividade g > 0 |
 | F2-3 | Estudar acoplamento de Casimir (Ω ≠ 0): convergência e bifurcação de Hopf (critério de Matignon) | Análise de estabilidade | ✅ **FECHADO (2026-12-15):** teorema (modelo A estável ∀ m, Ω — sem Hopf em Onsager) + Hopf exato no modelo B (`Ω_c = tr(DH)/tr(JDH)`, verificado) — `docs/teoria-aberto-desenvolvimento-continuidade.md` §3 + `tests/test_casimir_hopf.py`. Em aberto: Ω_c(α) fracionário e dinâmica não linear perto de Ω_c |
 | F2-4 | Desenvolver versão estocástica (ruído multiplicativo) e selecionar ramos para γ < 1 | Simulações estocásticas | Baixa — ◐ Modelo `σ·g·dW` + transformação log e densidade `π(g) ∝ g⁻¹e^{−2F/τσ²}` em análise (2026-12-14); teste Kramers pendente |
