@@ -84,7 +84,7 @@ Além disso, o Hessiano numérico de F nos ramos I₊ e I₋ confirma o critéri
 ## 5. O que continua em aberto
 
 1. ~~**c > 0** (custo linear)~~ — **FECHADO (2026-12-21):** ver `docs/teoria-aberto-desenvolvimento-continuidade.md` §1.2 (lei de aresta `(φ²−c)φ^{γ−1} = ki^{γ−1}`, `E_c(G) = min_P min_I E_P(I)`, estabilidade via lema de singularidade). Nota: o (★) da nota c > 0 anterior tinha expoente `1−γ` — corrigido para `γ−1`.
-2. **γ_e diferentes por aresta** e **c_e heterogêneos**.
-3. **Bacias de atração:** o teorema diz onde existem equilíbrios, não de quais condições iniciais o fluxo chega neles.
-4. Modo **Neumann** (corrente imposta) e **γ ≥ 1**: não cobertos aqui.
+2. ~~**γ_e diferentes por aresta** e **c_e heterogêneos**~~ — **FECHADO (2026-12-23):** `docs/teoria-aberto §1.4` (lei `(★_e)` por aresta, `E_c(G) = min_P E_c(P)` mantido, regime γ_e ≥ 1 com limiar fechado) + chave `sec13`.
+3. ~~**Bacias de atração**~~ — **FECHADO (2026-12-23):** `docs/teoria-aberto §1.6` (grade 12×12, exatamente 2 atraidores, `F` Lyapunov, `F(0)` não particiona bacias, sela `I−` separa) + `fig8_basins`.
+4. Modo **Neumann** (corrente imposta) e **γ ≥ 1** — ~~não cobertos aqui~~ **FECHADO (2026-12-23):** `docs/teoria-aberto §1.5` (cadeia sem dobra para todo `I`, losango bistável, Thevenin γ ≥ 1 com `E_c = Σ√(c+k)`/`Σ√c`).
 5. Revisão humana da prova. A decomposição de fluxo acíclico em 3.2 e a conta do Hessiano em 3.3 foram conferidas na revisão técnica de 12/12/2026 (ver nota de status); falta o aval humano antes de citar o teorema no artigo.

@@ -45,8 +45,8 @@ onde J é o co-conteúdo de Joule. A partir daí, **três tradições clássicas
 | `papers/02-provas-formais/provas.md` | Demonstrações em estilo SIAM (Teoremas 1 e 3 em detalhe) |
 | `papers/03-hodge-morse/artigo.md` | Extensão alta dimensão: operador de Hodge, índice de Morse, dobra em redes gerais |
 | `papers/04-computacao-resiliente/artigo.md` | Camada binária resiliente ("Super-Número"), índice R* = λ_adapt/λ_damage, RTL Verilog |
-| `codigo/otra_unified.py` | Núcleo numérico: rede, fontes (Neumann/Dirichlet/Thévenin), 11 grupos de teste, figuras, `results.json` |
-| `tests/` | 22 testes pytest (Teoremas 1–3, pitchfork, transcrítica, dobra — incl. dobra em redes gerais F2-1, c=0 e c>0 —, fracionário, Casimir/Hopf F2-3 + Matignon Ω_c(α), estocástico F2-4) |
+| `codigo/otra_unified.py` | Núcleo numérico: rede, fontes (Neumann/Dirichlet/Thévenin), 15 grupos de teste, figuras, `results.json` |
+| `tests/` | 24 testes pytest (Teoremas 1–3, pitchfork, transcrítica, dobra — incl. dobra em redes gerais F2-1, c=0 e c>0 —, fracionário, Casimir/Hopf F2-3 + Matignon Ω_c(α), estocástico F2-4, §1.3 heterogêneos/Neumann/bacias) |
 | `docs/` | Análise do trabalho, roadmap, **relatório de reprodução**, documento em linguagem simples |
 | `lean_project/` | Prova de conceito Lean 4 (`Otra.lean`, núcleo puro): Teorema 2 formalizado sem `sorry`; **todos os 4 itens** do Teorema 1 com Mathlib (`Otra/Lyapunov.lean`, `Otra/Theorem1.lean`, `Otra/Convergence.lean`) sem `sorry` — ver §6 |
 | `hardware/` | `resilient_r_star_block.v` + testbench (bloco R* em Verilog) |
@@ -84,7 +84,7 @@ O script `codigo/otra_unified.py` reproduz a tabela de verificação do artigo. 
 | Teo. 4(d) — transcrítica | erro ≤ 1,176e-4; V_c = N√c | ✅ |
 | Prop. 6 — inclinações log-log | −0,915 / −0,712 / −0,495 (α = 0,9 / 0,7 / 0,5) | ✅ |
 
-- **Suíte pytest:** `python -m pytest tests/` → **22 passed** (13 arquivos; os novos são `test_fold_general.py` e `test_fold_network_theorem.py`, da F2-1 c=0, em 12/12/2026, `test_casimir_hopf.py`, da F2-3, em 15/12/2026, `test_fold_cost.py`, da F2-1 c>0, em 21/12/2026, `test_stochastic_branch.py`, da F2-4, e `test_matignon_fractional_hopf`, da extensão fracionária F2-3, ambos em 23/12/2026).
+- **Suíte pytest:** `python -m pytest tests/` → **24 passed** (14 arquivos; os novos são `test_fold_general.py` e `test_fold_network_theorem.py`, da F2-1 c=0, em 12/12/2026, `test_casimir_hopf.py`, da F2-3, em 15/12/2026, `test_fold_cost.py`, da F2-1 c>0, em 21/12/2026, `test_stochastic_branch.py`, da F2-4, `test_matignon_fractional_hopf`, da extensão fracionária F2-3, e `test_sec13.py`, das extensões §1.3 (heterogêneos/Neumann/bacias), todos em 23/12/2026).
 - **Precisão global:** ≤ 3e-9 nos espectros (pior caso: 2,9e-9).
 - **Correção feita em 2026-11-28:** o teste da Prop. 6 estava com uma rede diferente da descrita no artigo; foi alinhado (losango/Neumann) e os números do artigo atualizados para os efetivamente reproduzidos.
 
@@ -105,11 +105,11 @@ O script `codigo/otra_unified.py` reproduz a tabela de verificação do artigo. 
 
 | Item | Status | Comentário |
 |---|---|---|
-| Dobra (saddle-node) em redes gerais (n > 2) | Aberto | Só provado para canal único e reduções simétricas |
+| Dobra (saddle-node) em redes gerais (n > 2) | ✅ **Provado** | c = 0 (12/12/2026) + c > 0 (21/12/2026, §1.2 do doc de teoria) + extensões §1.4–§1.6 (23/12/2026: γ_e/c_e por aresta, Neumann + γ ≥ 1, bacias) — aguarda validação humana antes de citar no artigo |
 | Fluxo fracionário não linear: Lyapunov, positividade (g > 0) | Aberto | Observado numericamente (g_min ≥ 0,629 na config. losango) |
-| Acoplamento de Casimir (Ω ≠ 0): convergência, Hopf | Aberto | Critério de Matignon desloca limiar de Hopf |
-| Versão estocástica (ruído multiplicativo) | Aberto | Seleção de ramos para γ < 1 |
-| Monotonia de F no fluxo fracionário contínuo | Não provada | Artefato de discretização no esquema L1 (h ≥ 0,2) |
+| Acoplamento de Casimir (Ω ≠ 0): convergência, Hopf | ✅ **Fechado (F2-3)** | Modelo A estável ∀ m, Ω; modelo B com Ω_c = tr(DH)/tr(JDH); fracionário Ω_c(α) por Matignon (23/12/2026). Em aberto: dinâmica não linear perto de Ω_c |
+| Versão estocástica (ruído multiplicativo) | ✅ **Fechado (F2-4, 23/12/2026)** | Lei `π ∝ g⁻²e^(−βℱ)`, normalizabilidade σ < σ_crit, Kramers R² = 0,9988 |
+| Monotonia de F no fluxo fracionário contínuo | Não provada (global) | Local provada (Prop. 2.2, 18/12/2026); permanece aberta a global e a positividade g > 0 |
 | **Formalização em Lean 4** | ✅ **Concluído** | Teorema 2 formalizado em núcleo puro (`lean_project/Otra.lean`, sem `sorry`); Teorema 1 com Mathlib: **todos os 4 itens** formalizados sem `sorry` — itens (1) e (3) em `Otra/Theorem1.lean`, item (2) em `Otra/Lyapunov.lean`, item (4) (coercividade, minimizador, convergência) em `Otra/Convergence.lean` (item F1-2) |
 | Validação experimental em hardware | Não realizada | FPGA (`hardware/*.v`) simulado, não sintetizado |
 | Referências | ✅ Concluído | `referencias.bib` verificado em 2026-11-28 (18 refs, 6 correções) |

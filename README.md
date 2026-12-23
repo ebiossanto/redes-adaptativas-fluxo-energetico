@@ -74,7 +74,7 @@ exageradas). "Status" reflete a última verificação documental (2026-12-18); o
 
 | # | Afirmação no README | Evidência (arquivo) | Como verificar | Status |
 |---|---|---|---|---|
-| 1 | 22 testes em 13 arquivos validam `results.json` e os resultados esperados | `tests/test_theorem_A/B/C.py`, `test_theorem_2.py`, `test_pitchfork.py`, `test_chain_transcritical.py`, `test_fold.py`, `test_fractional.py`, `test_fold_general.py`, `test_fold_network_theorem.py`, `test_fold_cost.py`, `test_casimir_hopf.py`, `test_stochastic_branch.py` | `python -m pytest tests/` → `22 passed` (baseline 15 passed / 64 s em 15/12/2026; `test_fold_cost.py` em 21/12/2026; `test_stochastic_branch.py` em 23/12/2026; `test_matignon_fractional_hopf` em 23/12/2026). Os testes gravam em diretório temporário (`OTRA_OUTDIR`) e **não** alteram `results.json` nem as figuras versionadas (verificado: `git status` limpo após a suíte) | ✅ local (23/12/2026) + CI (job "Suite pytest") |
+| 1 | 24 testes em 14 arquivos validam `results.json` e os resultados esperados | `tests/test_theorem_A/B/C.py`, `test_theorem_2.py`, `test_pitchfork.py`, `test_chain_transcritical.py`, `test_fold.py`, `test_fractional.py`, `test_fold_general.py`, `test_fold_network_theorem.py`, `test_fold_cost.py`, `test_casimir_hopf.py`, `test_stochastic_branch.py`, `test_sec13.py` | `python -m pytest tests/` → `24 passed` (baseline 15 passed / 64 s em 15/12/2026; `test_fold_cost.py` em 21/12/2026; `test_stochastic_branch.py` em 23/12/2026; `test_matignon_fractional_hopf` em 23/12/2026; `test_sec13.py` em 23/12/2026). Os testes gravam em diretório temporário (`OTRA_OUTDIR`) e **não** alteram `results.json` nem as figuras versionadas (verificado: `git status` limpo após a suíte) | ✅ local (23/12/2026) + CI (job "Suite pytest") |
 | 2 | Teorema 2 formalizado em Lean **sem `sorry`** (núcleo puro, sem Mathlib) | `lean_project/Otra.lean` | `lake build` + CI `axiom-audit` (raiz `Otra`, 6 decls auditadas) | ✅ CI run `46214503992` |
 | 3 | Itens (1), (2), (3) e (4) do Teorema 1 formalizados **sem `sorry`** (identidade de Lyapunov, monotonia e decaimento estrito; invariância do ortante positivo; convexidade estrita de `F`; coercividade, existência/unicidade do minimizador e convergência) | `lean_project/Otra/Lyapunov.lean`, `lean_project/Otra/Theorem1.lean`, `lean_project/Otra/Convergence.lean` | CI `axiom-audit` (raízes `Otra.Lyapunov`, `Otra.Theorem1` e `Otra.Convergence`) | ✅ CI run `46214503992` (item 2) + `49024479720` (itens 1 e 3) + `49427543843` (item 4) |
 | 4 | Lyapunov / convergência condicional (Teorema 1) verificado numericamente | `tests/test_theorem_A.py` | asserção de valor: `max_dF_dt_positive == 0.0` (monotonia de `F`) em `codigo/results.json` | ✅ |
@@ -128,7 +128,7 @@ pip install -e ".[test]"
 python -m build                     # gera dist/otra-0.1.0.tar.gz e .whl, só para uso local
 
 # 4. Rodar os testes pytest
-python -m pytest tests/            # deve mostrar 22 passed (Teoremas 1-3 — incl. caso c=0 γ=2 e identidade geral do Teorema 2 —, pitchfork, transcítica, dobra c=0 e c>0, fracionário, Casimir/Hopf F2-3 + Matignon Ω_c(α), estocástico F2-4)
+python -m pytest tests/            # deve mostrar 24 passed (Teoremas 1-3 — incl. caso c=0 γ=2 e identidade geral do Teorema 2 —, pitchfork, transcítica, dobra c=0 e c>0, fracionário, Casimir/Hopf F2-3 + Matignon Ω_c(α), estocástico F2-4, §1.3 heterogêneos/Neumann/bacias)
 
 # 5. Simular um cenário simples
 python codigo/otra_unified.py A     # Teorema A (Lyapunov / convergência condicional)

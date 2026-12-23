@@ -28,7 +28,7 @@ A lei é um fluxo de gradiente, com mobilidade g_e, do funcional F(g) = −J(g) 
 
 (vi) Acoplamento antissimétrico (Casimir) à esquerda, no sentido de Onsager L = S + A — modelo A, τ·ġ = −(D(g) + ΩA)∇F — preserva Ḟ ≤ 0 e os estacionários e é **incondicionalmente estável** em equilíbrio interior não degenerado, para todo m e todo Ω, sem bifurcação de Hopf (Teorema 7, item F2-3). A forma à direita — modelo B, τ·ġ = −(I − ΩJ)D∇F, fora do quadro de Onsager — tem, em m = 2, Hopf exato em Ω_c = tr(DH)/tr(JDH) quando tr(JDH) > 0.
 
-(vii) Estado de formalização e dos itens em aberto: os quatro itens do Teorema 1 estão formalizados em Lean 4/Mathlib sem `sorry`, **condicionais sob hipóteses explícitas** — a formalização não deriva essas hipóteses do funcional/rede concretos. A dobra em redes gerais com c = 0 (F2-1) tem prova escrita e revisão técnica, mas aguarda **validação humana do autor** antes de ser citada como resultado do artigo; a extensão c > 0 é enunciado e estratégia. A versão estocástica (F2-4) foi fechada em 23/12/2026: lei estacionária corrigida e escape de Kramers confirmado numericamente (ver `docs/teoria-aberto-desenvolvimento-continuidade.md` §4.2).
+(vii) Estado de formalização e dos itens em aberto: os quatro itens do Teorema 1 estão formalizados em Lean 4/Mathlib sem `sorry`, **condicionais sob hipóteses explícitas** — a formalização não deriva essas hipóteses do funcional/rede concretos. A dobra em redes gerais (F2-1) tem prova escrita para c = 0 (revisão técnica 12/12/2026) e para c > 0 (`docs/teoria-aberto` §1.2, 21/12/2026), mas ambas aguardam **validação humana do autor** antes de serem citadas como resultado do artigo. As extensões γ_e/c_e heterogêneos por aresta, modo Neumann + γ ≥ 1 e bacias de atração foram fechadas em 23/12/2026 (`docs/teoria-aberto` §1.4–§1.6, chave `sec13`, `tests/test_sec13.py`, `fig8_basins`) — verificação numérica completa, mesma ressalva de validação humana. A versão estocástica (F2-4) foi fechada em 23/12/2026: lei estacionária corrigida e escape de Kramers confirmado numericamente (ver `docs/teoria-aberto-desenvolvimento-continuidade.md` §4.2).
 
 **Palavras-chave:** redes adaptativas, fluxo de energia, termodinâmica de processos irreversíveis, estruturas dissipativas, princípio da potência máxima, Onsager, Prigogine, Odum, Lyapunov, decomposição de Hodge, bifurcação, computação resiliente.
 
@@ -245,7 +245,7 @@ O script anexo `otra_unified.py` (pasta `codigo/`) reproduz os teoremas com prec
 | Prop. 6.1 (F2-2) | Lemma de ortogonalidade 4,0e−16; F modal não crescente (α = 1,0/0,9/0,7/0,5); inclinações −1,841/−1,435/−0,993 vs −2α |
 | Teo. 7 (F2-3) | Modelo A: max Re λ < 0, Ω ∈ [0,50], m = 2 e 4; modelo B: Ω_c = 6,000 (k=[1,2]), 3,333 (k=[1,4]), sem Hopf se simétrico |
 | Lean 4 | Teorema 2 (núcleo puro) e itens 1–4 do Teorema 1 formalizados sem `sorry`, **condicionais sob hipóteses explícitas**; auditoria de axiomas na CI |
-| F2-1 | Dobra em redes gerais (c = 0): prova escrita + revisão técnica (12/12/2026); **validação humana pendente** — não citada como resultado fechado |
+| F2-1 | Dobra em redes gerais (c = 0 e c > 0): prova escrita + revisão técnica (12/12/2026 e 21/12/2026); extensões §1.4–§1.6 (γ_e/c_e por aresta, Neumann + γ ≥ 1, bacias) fechadas em 23/12/2026 com `sec13`/`test_sec13.py`/`fig8_basins`; **validação humana pendente** — não citada como resultado fechado |
 | F2-4 | Versão estocástica (Gibbs/Kramers): ✅ fechado em 23/12/2026 (lei `π ∝ g⁻²e^{−βℱ}` corrigida + Arrhenius R² = 0,9988) |
 
 Limitação: no esquema L1 explícito com passo h = 0,2 e α = 0,5, F não é monótona: o aumento máximo é 3,7e-2 (ocorre no 2º passo; o 1º passo diminui F) — artefato de discretização; com h ≤ 0,1, F é monótona (verificado: max ΔF ≤ −2,7e-7). A monotonia **local** contínua está provada (Proposição 6.1); a monotonia **global** do fluxo fracionário não linear não está provada neste trabalho.
@@ -276,6 +276,14 @@ Limitação: no esquema L1 explícito com passo h = 0,2 e α = 0,5, F não é mo
 
 ![Fig. 6 — Casimir/Hopf](figuras/fig6_casimir_hopf.png)
 
+**Fig. 7** — Casimir/Hopf fracionário (Matignon, §3.4): a ordem fracionária adia o Hopf — Ω_c(α) ≥ Ω_c(1), com limiar α_min.
+
+![Fig. 7 — Matignon fracionário](figuras/fig7_matignon_frac.png)
+
+**Fig. 8** — Bacias de atração (§1.6 do doc de continuidade): grade 12×12 de condições iniciais em `het_trap` com E = 1,15 E_c — exatamente dois atraidores (extinção × ramo ativo I+), F monotone em toda trajetória e a sela I− como separatriz.
+
+![Fig. 8 — bacias de atração](figuras/fig8_basins.png)
+
 ---
 
 ## 5. Discussão e trabalho relacionado
@@ -294,7 +302,7 @@ Limitação: no esquema L1 explícito com passo h = 0,2 e α = 0,5, F não é mo
 
 Unificamos Onsager, Prigogine e Odum num único funcional F(g) e numa única lei de adaptação, obtendo resultados exatos de convergência, estabilidade espectral, identidade estacionária entre dissipação e custo (com a regra do meio como caso c = 0, γ = 2) e bifurcações. O trabalho fornece uma base matemática para prever o comportamento de redes adaptativas descentralizadas, com verificação numérica rigorosa.
 
-Estado em 23/12/2026 e trabalhos restantes, na ordem do gargalo: (1) **validação humana da prova F2-1** (dobra em redes gerais, c = 0) pelo autor — roteiro em `docs/f2-1-roteiro-validacao-humana.md`; só depois ela entra como resultado citado, e a extensão c > 0 segue como enunciado e estratégia; (2) monotonia global e positividade do fluxo fracionário não linear; (3) dinâmica não linear do modelo B perto de Ω_c; (4) ponte modelo↔Lean, derivando as hipóteses hoje explícitas do funcional/rede concretos; (5) validação experimental em hardware. F2-2, F2-3 (incl. Ω_c(α) fracionário) e F2-4 (versão estocástica, Gibbs/Kramers) estão fechados e incorporados acima (Proposição 6.1, Teorema 7 e §4.2 do doc de continuidade).
+Estado em 23/12/2026 e trabalhos restantes, na ordem do gargalo: (1) **validação humana da prova F2-1** (dobra em redes gerais, c = 0 e c > 0) pelo autor — roteiro em `docs/f2-1-roteiro-validacao-humana.md`; só depois ela entra como resultado citado; (2) monotonia global e positividade do fluxo fracionário não linear; (3) dinâmica não linear do modelo B perto de Ω_c; (4) ponte modelo↔Lean, derivando as hipóteses hoje explícitas do funcional/rede concretos; (5) validação experimental em hardware. F2-2, F2-3 (incl. Ω_c(α) fracionário), F2-4 (versão estocástica, Gibbs/Kramers) e as extensões §1.3 da F2-1 (γ_e/c_e heterogêneos, Neumann + γ ≥ 1, bacias de atração) estão fechados e incorporados acima (Proposição 6.1, Teorema 7, §4.2 e §1.4–§1.6 do doc de continuidade).
 
 ---
 

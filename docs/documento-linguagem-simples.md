@@ -138,7 +138,7 @@ O trabalho é um rascunho de pesquisa avançado, mas ainda não é um produto fi
 
 ```bash
 python -m pip install -e ".[test]"
-python -m pytest tests/            # 22 testes em 13 arquivos
+python -m pytest tests/            # 24 testes em 14 arquivos
 cd lean_project && lake build      # provas formais em Lean 4 (Teorema 2; Teorema 1 itens 1-4, condicional)
 ```
 

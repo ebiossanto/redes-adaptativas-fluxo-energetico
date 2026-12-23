@@ -18,6 +18,12 @@
 > (23/12):** Ω_c(α) computado por Matignon (§3.4) — **correção:** a ordem
 > fracionária *adia* o Hopf (Ω_c(α) ≥ Ω_c(1); 6,000 → 10,16 → 32,13 → ∞),
 > α_min = 0,8767 (abaixo dele estável para todo Ω) — bloco `matignon` + `fig7`.
+> **Extensões §1.3 FECHADAS (23/12):** γ_e/c_e heterogêneos por aresta (§1.4 —
+> lei `(★_e)` por aresta, `E_c(G) = min_P E_c(P)` mantido, γ_e ≥ 1 sem dobra com
+> limiar fechado), Neumann + γ ≥ 1 (§1.5 — cadeia sem dobra para todo I, losango
+> bistável, Thevenin γ ≥ 1) e bacias de atração (§1.6 — grade 12×12, `F` Lyapunov,
+> `F(0)` não particiona bacias, sela `I−` separa) — chave `sec13` +
+> `tests/test_sec13.py` + `fig8_basins` (suíte: 24 testes / 14 arquivos).
 
 Este documento desenvolve os quatro itens de teoria em aberto do projeto OTRA-γ e fixa a
 continuidade do trabalho: enunciados, estratégias de prova, verificação numérica e próximos
@@ -238,14 +244,106 @@ artigo (mesma ressalva do teorema c = 0).*
 
 ### 1.3 Aberto
 
-1. γ_e distintos por aresta e c_e heterogêneos (com c_e por aresta, (★) ganha piso
-   √c_e — estrutura provável, não escrita).
-2. Modo Neumann (corrente imposta) e γ ≥ 1.
-3. Bacias de atração (o teorema localiza equilíbrios, não bacias).
+1. ~~γ_e distintos por aresta e c_e heterogêneos~~ ✅ **FECHADO 2026-12-23** (§1.4).
+2. ~~Modo Neumann (corrente imposta) e γ ≥ 1~~ ✅ **FECHADO 2026-12-23** (§1.5).
+3. ~~Bacias de atração~~ ✅ **FECHADO 2026-12-23** (§1.6).
 4. Validação humana da prova F2-1 (c = 0 e c > 0, §1.2) antes de citar no artigo.
 5. Busca eficiente de `E_c(G) = min_P min_I E_P(I)` com c > 0: o funcional não é
    aditivo em arestas ⇒ sem Dijkstra; exato por enumeração de caminhos simples em
    grafos pequenos (heurística/exato em larga escala em aberto).
+
+### 1.4 γ_e e c_e heterogêneos por aresta
+
+**Teorema (extensão do §1.2).** Cada aresta `e` tem seu próprio par
+`(k_e, γ_e, c_e)`, todos com `γ_e < 1`. A estacionariedade por aresta vira a **lei
+de aresta generalizada**
+
+```
+(φ_e² − c_e) · φ_e^(γ_e−1) = k_e · i^(γ_e−1)          (★_e)
+```
+
+com `Φ_e(i) = ∫₀ⁱ φ_e`, **convexa** (`Φ_e'' > 0`) e piso `Φ_e ≥ √c_e`. Para um
+caminho `P` o funcional é
+
+```
+E_P(I) = I/g_s + Σ_{e∈P} Φ_e(I),   E_P''(I) = Σ Φ_e''(I) > 0,
+```
+
+ou seja **estritamente convexo mesmo com parâmetros distintos**: existe mínimo
+único `I*` (`E_P'(I*) = 0`) e, para `E > E_c(P)`, exatamente dois ramos
+`I− < I* < I+`. A prova do §1.2 passa aresta a aresta (cada `(★_e)` tem o mesmo
+limite `i → 0` dominado por `c_e`), logo
+
+```
+E_c(G) = min_P E_c(P)          (mesma escolha de caminho, prova idêntica)
+```
+
+**Regime γ_e ≥ 1.** Se **todas** as arestas do caminho têm `γ_e ≥ 1`, então
+`E_P' > 0` em `(0,∞)`: **não há dobra** e o limiar de existência é o valor de
+limite `I → 0+`
+
+```
+E_c(P) = Σ_{γ_e=1} √(c_e + k_e) + Σ_{γ_e>1} √(c_e),    I* = 0
+```
+
+(acima dele existe ramo único estável; abaixo, extinção). O caso **misto**
+(`γ_e < 1` junto com `γ_e ≥ 1` no mesmo caminho) fica fora do escopo verificado
+e é rejeitado explicitamente.
+
+**Verificação** (chave `sec13`, `tests/test_sec13.py`, 3 grafos heterogêneos
+`het_trap`/`het_losango`/`het_theta` com `γ_e ∈ [0,344; 0,650]` e
+`c_e ∈ [0; 0,30]` por aresta):
+
+- abaixo de `0,99 E_c` **tudo extingue** (`max_g_below = 0` em todos os grafos);
+- acima, o estado converge ao ramo `I+` do caminho vencedor com
+  **rel ≤ 1,46×10⁻⁹** e as arestas fora do caminho são podadas (`< 10⁻⁶`);
+- em `I−` o hessiano restrito tem **exatamente 1 autovalor negativo** (3/3 grafos);
+- na dobra `|λ_min| ≤ 1,44×10⁻⁹` (singularidade) e `‖∇F‖_∞ ≤ 3,11×10⁻¹⁵`;
+- a lei `(★_e)` fecha com resíduo ≤ **3,11×10⁻¹⁵**;
+- caso uniforme reproduz o `foldC` com `rel < 10⁻¹⁰` (mesmo `I*`, `E_c`, ramos).
+
+### 1.5 Modo Neumann (corrente imposta) e γ ≥ 1
+
+**Cadeia em série, Neumann, γ < 1.** Com corrente `I` imposta, a estacionariedade
+exige a **mesma corrente em todas as arestas**, logo
+
+```
+g_e* = I / φ_e(I)          (único, para todo I > 0)
+```
+
+não há dobra: o equilíbrio existe e é estável (`H ≻ 0`) para **todo** `I > 0`
+(testado em `I ∈ [0,05; 10]`, `rel ≤ 1,53×10⁻⁹`, `λ_min ≥ 1,49×10⁻²`).
+
+**Losango Neumann, γ < 1, c > 0.** O equilíbrio interior simétrico é **sela**
+(`λ = [−2,12 | 6,89 × 3]`) e as **duas faces** (ramos esquerdo/direito) são
+estáveis: cada uma converge ao ramo teórico `g = I/φ(I)` (`rel ≤ 2,46×10⁻¹⁰`,
+`λ_min(face) = 1,86 > 0`) — **bistabilidade** com dois atraidores simétricos.
+
+**Thevenin, γ ≥ 1.** `F` é convexa (`k γ ≥ 1` ⇒ termo `k/γ·g^γ` convexo e
+`−J` côncava, soma convexa): **sem dobra** para qualquer `E`. O limiar é o
+mesmo fechado do §1.4 (`Σ√(c+k)` para `γ = 1`, `Σ√c` para `γ > 1`); acima dele
+existe **um único equilíbrio estável** (`rel ≤ 1,83×10⁻¹¹`, `λ_min > 0`) e
+abaixo tudo **extingue assintoticamente** (`g < 2×10⁻²⁸`, sem extinção em tempo
+finito: eventos não-terminais para `γ ≥ 1`). Para `γ = 1` o ponto crítico de
+corrente `I_c = (E_c′ − E_c)/g_s` fecha com **err ≤ 1,1×10⁻¹⁵**.
+
+### 1.6 Bacias de atração
+
+O teorema do §1.2 **localiza equilíbrios, não bacias**. Em `het_trap` com
+`E = 1,15 E_c` (mesmo cenário do §1.4), grade 12×12 de condições iniciais
+(`x = g₀` no caminho ótimo, `y = g₀` no resto):
+
+- **exatamente dois atraidores**: extinção (38 pontos) e ramo `I+` (106 pontos);
+  nenhum terceiro destino em 144 trajetórias;
+- **`F` é Lyapunov**: `ΔF ≤ 1,33×10⁻¹⁵` ao longo de **toda** trajetória;
+- **`F(0)` não particiona as bacias**: existem pares de CI com o *mesmo*
+  `F(0)` (diferença `3,2×10⁻⁴`, isto é `8,5×10⁻⁶` do range `37,9`) em bacias
+  **diferentes** — o valor do funcional não decide o destino;
+- a **sela `I−`** (`λ = [−1,95 | 8,3 | 11,8]`) é a separatriz local:
+  `+ε` converge ao ramo `I+`, `−ε` à extinção;
+- os finais do ramo `I+` batem com a teoria (`rel ≤ 2,73×10⁻⁹`).
+
+Figura: `fig8_basins.{png,svg,pdf}` (mapa de bacias com separatrizes `I−`/`I+`).
 
 ---
 
@@ -619,9 +717,10 @@ du_e = [ (Δφ_e² − c − k_e·e^{(γ−1)u_e})/τ − σ²/2 ]·dt + σ·dW_
 
 ```powershell
 Set-Location "D:\Redes adaptativas\repositorio-github\redes-adaptativas-fluxo-energetico"
-python -m pytest tests/ -q            # 22 passed (baseline 2026-12-23)
+python -m pytest tests/ -q            # 24 passed (baseline 2026-12-23)
 python codigo/otra_unified.py frac    # Prop. 6 / F2-2
 python codigo/otra_unified.py foldG foldH foldC   # F2-1 (c = 0 e c > 0)
+python codigo/otra_unified.py sec13   # §1.3 (heterogêneos, Neumann, bacias)
 python codigo/otra_unified.py gibbs   # F2-4 (Gibbs corrigida + Kramers)
 python codigo/otra_unified.py hopf    # F2-3 (modelos A/B, Omega_c)
 ```
@@ -636,8 +735,10 @@ alteração de workflow.
   exatidão + estabilidade + monotonia em c, com correção do (★)) + teste numérico com
   c > 0 reproduzindo E_c(G) em 3 grafos (`foldC`, `test_fold_cost.py`), incluindo a
   verificação do critério de estabilidade nos dois ramos e da singularidade na dobra.
-  Restam como extensões os itens de §1.3 (γ_e/c_e heterogêneos, Neumann, bacias) e a
-  revisão humana (compartilhada com o caso c = 0).
+  **Extensões §1.3 FECHADAS (2026-12-23):** γ_e/c_e heterogêneos por aresta (§1.4),
+  Neumann + γ ≥ 1 (§1.5) e bacias de atração (§1.6) — chave `sec13` +
+  `tests/test_sec13.py` + `fig8_basins`. Resta apenas a revisão humana
+  (compartilhada com o caso c = 0).
 - **F2-2:** ✅ **FECHADO (2026-12-18):** proposição 2.2 provada com resto de Taylor
   controlado (§2.2) + teste de monotonia/modal/assintota em `test_fractional.py`
   (bloco `prop22`). O que restou de "h pequeno" (artefato L1) agora é coberto pela

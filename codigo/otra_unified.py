@@ -120,10 +120,16 @@ class Net:
             B[i, e], B[j, e] = 1, -1
         self.B = B
         self.mode, self.E, self.gs, self.I = mode, E, gs, I
-        # k pode ser escalar (comportamento original, bit a bit) ou vetor por aresta (F2-1: redes heterogeneas)
-        self.k, self.gamma, self.c = (float(k) if np.ndim(k) == 0 else np.asarray(k, float)), gamma, c
-        if np.ndim(self.k) and len(self.k) != self.m:
-            raise ValueError("k vetorial deve ter uma entrada por aresta")
+        # k, gamma e c podem ser escalares (comportamento original, bit a bit) ou
+        # vetores por aresta (F2-1: heterogeneos; sec. 1.4 do doc de teoria: gamma_e/c_e)
+        self.k = float(k) if np.ndim(k) == 0 else np.asarray(k, float)
+        self.gamma = gamma if np.ndim(gamma) == 0 else np.asarray(gamma, float)
+        self.c = c if np.ndim(c) == 0 else np.asarray(c, float)
+        for _nm, _v in (("k", self.k), ("gamma", self.gamma), ("c", self.c)):
+            if np.ndim(_v) and len(_v) != self.m:
+                raise ValueError(f"{_nm} vetorial deve ter uma entrada por aresta")
+        if np.ndim(self.gamma) and not (np.all(self.gamma < 1) or np.all(self.gamma >= 1)):
+            raise ValueError("gamma vetorial exige todos < 1 ou todos >= 1 (run usa uma transformacao por regime)")
 
     def potentials(self, g):
         """devolve phi (n,), com phi_t = 0
@@ -176,8 +182,9 @@ class Net:
     def F(self, g):
         g = np.maximum(g, 0)
         kg = (self.k / self.gamma * np.sum(g ** self.gamma) if np.ndim(self.k) == 0
-              else float(np.sum(self.k / self.gamma * g ** self.gamma)))
-        return -self.J(g) + self.c * g.sum() + kg
+              and np.ndim(self.gamma) == 0 else float(np.sum(self.k / self.gamma * g ** self.gamma)))
+        cc = self.c * g.sum() if np.ndim(self.c) == 0 else float(np.sum(self.c * g))
+        return -self.J(g) + cc + kg
 
     def gradF(self, g):
         return -self.dphi(g) ** 2 + self.c + self.k * np.maximum(g, 1e-300) ** (self.gamma - 1)
@@ -191,38 +198,43 @@ class Net:
     def run(self, g0, T, tau=1.0, npts=400, tt=None, gmin=1e-9, return_F=False):
         """Integra em u=log g. Para gamma<1 as arestas extinguem em tempo finito: evento terminal
         quando g_e < gmin; a aresta e declarada extinta (g=0) e a integracao continua na subrede.
+        gamma pode ser escalar ou vetor por aresta (todos < 1 ou todos >= 1; sec. 1.4).
 
         Com return_F=True devolve tambem o funcional ao longo da trajetoria:
         (t, G, F) em vez de (t, G); por padrao a assinatura antiga e preservada."""
         tt = np.linspace(0, T, npts) if tt is None else np.asarray(tt)
         alive = np.ones(self.m, bool)
-        u = np.log(np.asarray(g0, float)) if self.gamma >= 1 else np.asarray(g0, float) ** (1 - self.gamma)
+        gam = self.gamma
+        ge1 = bool(np.all(np.asarray(gam) >= 1))
+        u = np.log(np.asarray(g0, float)) if ge1 else np.asarray(g0, float) ** (1 - gam)
         t0 = 0.0
         Tt, Gg = [], []
         while True:
             idx = np.where(alive)[0]
-            if self.gamma >= 1:
-                def f(_, w, idx=idx):
+            g_e = gam if np.ndim(gam) == 0 else gam[idx]
+            c_e = self.c if np.ndim(self.c) == 0 else self.c[idx]
+            k_e = self.k if np.ndim(self.k) == 0 else self.k[idx]
+            if ge1:
+                def f(_, w, idx=idx, g_e=g_e, c_e=c_e, k_e=k_e):
                     g = np.zeros(self.m); g[idx] = np.exp(w)
                     d = self.dphi(g)[idx]
-                    kk = self.k if np.ndim(self.k) == 0 else self.k[idx]
-                    return (d ** 2 - self.c - kk * np.exp(w * (self.gamma - 1))) / tau
+                    return (d ** 2 - c_e - k_e * np.exp(w * (g_e - 1))) / tau
                 ev = lambda _, w: np.min(w) - np.log(gmin)
                 to_g, meth, thr = np.exp, "LSODA", np.log(gmin)
             else:   # gamma<1: x = g^(1-gamma) regulariza a extincao em tempo finito (x_dot = (1-gamma)(x(dphi^2-c)-k))
-                p = 1.0 / (1.0 - self.gamma)
-                def f(_, w, idx=idx, p=p):
+                p = 1.0 / (1.0 - g_e)
+                om = 1.0 - g_e
+                def f(_, w, idx=idx, p=p, om=om, c_e=c_e, k_e=k_e):
                     xi = np.maximum(w, 0.0)
                     g = np.zeros(self.m); g[idx] = xi ** p
                     d = self.dphi(g)[idx]
-                    kk = self.k if np.ndim(self.k) == 0 else self.k[idx]
-                    return (1 - self.gamma) * (xi * (d ** 2 - self.c) - kk) / tau
+                    return om * (xi * (d ** 2 - c_e) - k_e) / tau
                 ev = lambda _, w: np.min(w) - 1e-9
                 to_g, meth, thr = (lambda w, p=p: np.maximum(w, 0.0) ** p), "RK45", 1e-9
             # evento terminal apenas quando ha extincao de arestas (gamma<1);
             # para gamma>=1 nao ha extincao, entao nao e terminal (evita brentq
             # sem mudanca de sinal em versoes recentes do scipy)
-            ev.terminal = (self.gamma < 1)
+            ev.terminal = not ge1
             tsel = tt[tt >= t0]
             sol = solve_ivp(f, (t0, tt[-1]), u[idx], t_eval=tsel, method=meth, rtol=1e-9, atol=1e-12, events=ev)
             for j in range(len(sol.t)):
@@ -236,7 +248,7 @@ class Net:
             if not alive.any():
                 break
             t0 = float(tev)
-            u = np.full(self.m, -1e3 if self.gamma >= 1 else 0.0); u[idx] = wlast
+            u = np.full(self.m, -1e3 if ge1 else 0.0); u[idx] = wlast
         Tt, Gg = np.array(Tt), np.array(Gg).T
         if Tt[-1] < tt[-1] - 1e-9:
             extra = tt[tt > Tt[-1]]
@@ -895,6 +907,373 @@ def test_fold_cost():
     print("test_fold_cost ok")
 
 
+# ---------------------------------------------------- §1.3 (chave sec13) extensões de F2-1
+def E_path_het(I, kv, gv, cv, gs=1.0):
+    """E(I) = I/gs + sum_e Phi_e(I) com (k_e, gamma_e, c_e) POR ARESTA (§1.4)."""
+    return float(I / gs + sum(phi_edge(I, float(k), float(g), float(c))
+                              for k, g, c in zip(np.atleast_1d(kv), np.atleast_1d(gv),
+                                                np.atleast_1d(cv))))
+
+
+def E_path_dE_het(I, kv, gv, cv, gs=1.0):
+    """E'(I) = 1/gs + sum_e Phi'_e(I); com gamma_e < 1, E'' = sum Phi'' > 0."""
+    return float(1.0 / gs + sum(phi_edge_deriv(I, float(k), float(g), float(c))
+                                for k, g, c in zip(np.atleast_1d(kv), np.atleast_1d(gv),
+                                                  np.atleast_1d(cv))))
+
+
+def fold_het_threshold(kv, gv, cv, gs=1.0):
+    """(I*, E_c) do caminho heterogeneo (gamma_e/c_e por aresta; §1.4).
+
+    Alguma aresta com gamma_e < 1: dobra classica (unico minimo de E, E'' > 0).
+    Todas com gamma_e >= 1: SEM dobra — E' > 0 sempre e o limiar de existencia
+    e E_c = sum_e Phi_e(0+) (gamma=1: sqrt(c+k); gamma>1: sqrt(c)) com I* = 0.
+    """
+    kv = np.atleast_1d(np.asarray(kv, float))
+    gv = np.atleast_1d(np.asarray(gv, float))
+    cv = np.atleast_1d(np.asarray(cv, float))
+    if float(np.min(gv)) >= 1.0:
+        phi0 = [np.sqrt(c + k) if g == 1.0 else np.sqrt(c) for k, g, c in zip(kv, gv, cv)]
+        return 0.0, float(np.sum(phi0))
+    if float(np.max(gv)) >= 1.0:
+        raise ValueError("misto gamma<1/gamma>=1: fora do escopo verificado (§1.4/§1.5)")
+    dE = lambda x: E_path_dE_het(x, kv, gv, cv, gs)
+    lo = hi = 1.0
+    for _ in range(80):
+        if dE(lo) < 0.0:
+            break
+        lo *= 0.1
+    for _ in range(80):
+        if dE(hi) > 0.0:
+            break
+        hi *= 2.0
+    Is = float(brentq(dE, lo, hi, xtol=1e-14, rtol=8.9e-16))
+    return Is, E_path_het(Is, kv, gv, cv, gs)
+
+
+def fold_het_branches(E, kv, gv, cv, gs=1.0):
+    """(I-, I+) do caminho heterogeneo; sem dobra (gamma_e >= 1): I- = I+ = I unico."""
+    kv = np.atleast_1d(np.asarray(kv, float))
+    gv = np.atleast_1d(np.asarray(gv, float))
+    cv = np.atleast_1d(np.asarray(cv, float))
+    Is, Ec = fold_het_threshold(kv, gv, cv, gs)
+    if E < Ec - 1e-9:
+        raise ValueError(f"E={E} < E_c={Ec}")
+    f = lambda x: E_path_het(x, kv, gv, cv, gs) - E
+    if float(np.min(gv)) >= 1.0:
+        hi = max(E * gs, 1.0)
+        for _ in range(200):
+            if f(hi) > 0.0:
+                break
+            hi *= 2.0
+        I = float(brentq(f, 1e-12, hi, xtol=1e-14, rtol=8.9e-16))
+        return I, I
+    if E <= Ec * (1 + 1e-12):
+        return Is, Is
+    lo, hi = Is, Is
+    for _ in range(200):
+        if f(lo) > 0.0:
+            break
+        lo *= 0.1
+    for _ in range(200):
+        if f(hi) > 0.0:
+            break
+        hi *= 2.0
+    return (float(brentq(f, lo, Is, xtol=1e-14, rtol=8.9e-16)),
+            float(brentq(f, Is, hi, xtol=1e-14, rtol=8.9e-16)))
+
+
+def test_sec13():
+    """§1.3 do doc de teoria (F2-1): tres extensoes do teorema da dobra.
+
+    (a) gamma_e/c_e HETEROGENEOS POR ARESTA (§1.4): lei de aresta por aresta
+        (phi^2-c_e) phi^(g_e-1) = k_e i^(g_e-1), funcional de caminho
+        E_P(I) = I/gs + sum Phi_e(I) com E'' = sum Phi'' > 0 e
+        E_c(G) = min_P E_c(P); abaixo de 0.99 E_c tudo extingue, acima o estado
+        converge ao ramo I+, com exatamente um autovalor negativo em I- e
+        singularidade (nao degenerada) na dobra.
+    (b) NEUMANN (corrente imposta) E GAMMA >= 1 (§1.5): em cadeia o equilibrio
+        g_e = I/Phi_e(I) existe e e estavel para TODO I > 0 (sem dobra); no
+        losango Neumann com gamma < 1 o equilibrio interior simetrico e sela e
+        as duas faces (ramo esq/dir) sao estaveis — bistabilidade; Thevenin com
+        gamma >= 1: F convexa -> sem dobra, limiar E_c = sum sqrt(c+k) (gamma=1)
+        ou sum sqrt(c) (gamma>1), equilibrio UNICO estavel acima e extincao
+        abaixo (assintotica; sem extincao em tempo finito para gamma >= 1).
+    (c) BACIAS DE ATRACAO (§1.6): grade 12x12 (x = g0 no caminho otimo,
+        y = g0 no resto) em hetero_trap com E = 1.15 E_c — exatamente dois
+        atraedores (extincao e ramo I+), F monotone ao longo de TODA
+        trajetoria, pares de CI com o MESMO F(0) em bacias DIFERENTES (o
+        funcional nao particiona as bacias) e a sela I- separa: +eps -> I+,
+        -eps -> extincao. Figura: fig8_basins.
+    """
+    out = {}
+
+    # ================= (a) heterogeneos gamma_e, c_e =================
+    rng = np.random.default_rng(1301)
+    graphs = {
+        "het_trap": ([(0, 1), (1, 3), (0, 2), (2, 4), (4, 3), (1, 2)], 5, 3,
+                     [4.0, 4.0, 0.25, 0.25, 0.25, 1.0],
+                     [0.35, 0.55, 0.45, 0.65, 0.50, 0.60],
+                     [0.10, 0.20, 0.05, 0.15, 0.25, 0.10]),
+        "het_losango": ([(0, 1), (0, 2), (1, 3), (2, 3)], 4, 3,
+                        [1.0, 2.0, 0.5, 1.5], [0.5] * 4, [0.0, 0.1, 0.3, 0.2]),
+        "het_theta": ([(0, 1), (1, 2), (2, 5), (0, 3), (3, 4), (4, 6), (6, 5), (1, 4)],
+                      7, 5, list(np.exp(rng.normal(0, 0.7, 8))),
+                      list(rng.uniform(0.3, 0.75, 8)), list(rng.uniform(0.0, 0.25, 8))),
+    }
+    gs_src = 1.0
+    out["hetero"] = {"graphs": {}}
+    for name, (edges, n, t, kv, gv, cv) in graphs.items():
+        kv, gv, cv = (np.asarray(a, float) for a in (kv, gv, cv))
+        m = len(edges)
+        paths = _simple_paths(edges, 0, t)
+        Ecs = {tuple(P): fold_het_threshold(kv[P], gv[P], cv[P], gs_src) for P in paths}
+        Pstar, (Is, Ec) = min(Ecs.items(), key=lambda it: it[1][1])
+        Pidx = list(Pstar)
+
+        def branch(Iv, P=Pidx):
+            g = np.zeros(m)
+            for e in P:
+                g[e] = Iv / phi_edge(Iv, kv[e], gv[e], cv[e])
+            return g
+
+        def final(E, g0):
+            net = Net(n, edges, 0, t, mode="thevenin", E=E, gs=gs_src,
+                      k=kv, gamma=gv, c=cv)
+            _, G = net.run(np.asarray(g0, float), 600, npts=10)
+            return G[:, -1]
+
+        g_path = np.full(m, 1e-6); g_path[Pidx] = 3.0
+        runs = [final(0.99 * Ec, g_path)]
+        runs += [final(0.99 * Ec, rng.uniform(0.5, 4.0, m)) for _ in range(3)]
+        Eup = 1.02 * Ec
+        g_up = final(Eup, g_path)
+        Im, Ip = fold_het_branches(Eup, kv[Pidx], gv[Pidx], cv[Pidx], gs_src)
+        g_th = branch(Ip)
+        blk = np.ix_(Pidx, Pidx)
+        net_up = Net(n, edges, 0, t, mode="thevenin", E=Eup, gs=gs_src,
+                     k=kv, gamma=gv, c=cv)
+        eig_p = np.linalg.eigvalsh(hessF_numeric(net_up, branch(Ip))[blk])
+        eig_m = np.linalg.eigvalsh(hessF_numeric(net_up, branch(Im))[blk])
+        net_f = Net(n, edges, 0, t, mode="thevenin", E=Ec, gs=gs_src,
+                    k=kv, gamma=gv, c=cv)
+        g_star = branch(Is)
+        eig_f = np.linalg.eigvalsh(hessF_numeric(net_f, g_star)[blk])
+        grad_f = float(np.max(np.abs(net_f.gradF(g_star)[Pidx])))
+        dphi_b = net_f.dphi(g_star)
+        law = float(np.max(np.abs(dphi_b[Pidx] ** 2 - cv[Pidx]
+                                  - kv[Pidx] * g_star[Pidx] ** (gv[Pidx] - 1.0))))
+        off = np.ones(m, bool); off[Pidx] = False
+        out["hetero"]["graphs"][name] = dict(
+            n=n, m=m, n_paths=len(paths), path=[int(e) for e in Pstar],
+            gamma_e=[float(x) for x in gv], c_e=[float(x) for x in cv],
+            E_c=Ec, I_star=Is, I_minus=Im, I_plus=Ip,
+            max_g_below=float(max(r.max() for r in runs)),
+            rel_err_g_above=float(np.max(np.abs(g_up[Pidx] - g_th[Pidx]) / g_th[Pidx])),
+            max_g_off_path_above=float(g_up[off].max()) if off.any() else 0.0,
+            eig_plus_min=float(eig_p.min()), eig_minus_min=float(eig_m.min()),
+            eig_minus_n_neg=int(np.sum(eig_m < -1e-6)),
+            fold_min_abs_eig=float(np.min(np.abs(eig_f))), fold_grad_inf=grad_f,
+            edge_law_res=law)
+        out["hetero"]["graphs"][name].update(
+            e_c_p={str(list(p)): float(v[1]) for p, v in Ecs.items()},
+            n_above=int(np.sum(g_up > 1e-3)))
+    # acima de E_c o I+ bate com a teoria do caminho vencedor; abaixo tudo morre
+    hv = out["hetero"]["graphs"]
+    out["hetero"]["summary"] = dict(
+        max_Ec=max(v["E_c"] for v in hv.values()),
+        min_Ec=min(v["E_c"] for v in hv.values()),
+        max_rel_err_g_plus=max(v["rel_err_g_above"] for v in hv.values()),
+        max_g_below=max(v["max_g_below"] for v in hv.values()),
+        n_saddle_neg=int(sum(v["eig_minus_n_neg"] >= 1 for v in hv.values())),
+        max_edge_law_res=max(v["edge_law_res"] for v in hv.values()),
+        max_off_path_g=max(v["max_g_off_path_above"] for v in hv.values()),
+        n_graphs=len(hv))
+
+    # ================= (b) Neumann (corrente imposta) e gamma >= 1 =================
+    out["neumann"] = {}
+    # cadeia: equilibrio g_e = I/Phi_e(I) existe, e estavel, para TODO I (sem dobra)
+    chain = [(0, 1), (1, 2), (2, 3)]
+    kc = np.array([1.0, 2.0, 0.5]); cc = np.array([0.0, 0.2, 0.1])
+    gmc = 0.5
+    net_ch = Net(4, chain, 0, 3, mode="neumann", I=1.0, k=kc, gamma=gmc, c=cc)
+    max_err, min_lam = 0.0, np.inf
+    for Iv in (0.05, 0.1, 0.3, 1.0, 3.0, 10.0):
+        net_ch.I = Iv
+        g_th = np.array([Iv / phi_edge(Iv, kc[e], gmc, cc[e]) for e in range(3)])
+        for g0 in (g_th * 0.3, np.exp(rng.normal(0, 0.7, 3))):
+            _, G = net_ch.run(g0, 500, npts=10)
+            max_err = max(max_err, float(np.max(np.abs(G[:, -1] - g_th) / g_th)))
+        min_lam = min(min_lam, float(np.linalg.eigvalsh(
+            hessF_numeric(net_ch, g_th)).min()))
+    out["neumann"]["chain_gamma_lt1"] = dict(
+        max_rel_err=float(max_err), min_eig=float(min_lam), n_I=6)
+    # losango: interior simetrico e SELA (1 autovalor negativo), faces estaveis
+    lo = [(0, 1), (0, 2), (1, 3), (2, 3)]
+    net_lo = Net(4, lo, 0, 3, mode="neumann", I=1.0, k=1.0, gamma=0.5, c=0.1)
+    g_sym = float(brentq(lambda x: net_lo.gradF(np.full(4, x))[0], 1e-3, 50.0,
+                         xtol=1e-14, rtol=8.9e-16))
+    ev_int = np.linalg.eigvalsh(hessF_numeric(net_lo, np.full(4, g_sym)))
+    g_face = 1.0 / phi_edge(1.0, 1.0, 0.5, 0.1)
+    face_err = 0.0
+    for pair in ((0, 2), (1, 3)):
+        g0 = np.full(4, 1e-6); g0[list(pair)] = 0.4
+        net_lo.I = 1.0
+        _, G = net_lo.run(g0, 500, npts=10)
+        exp = np.zeros(4); exp[list(pair)] = g_face
+        face_err = max(face_err, float(np.max(np.abs(G[:, -1] - exp) / g_face)))
+    H_face = hessF_numeric(net_lo, np.array([g_face, 0.0, g_face, 0.0]))[np.ix_([0, 2], [0, 2])]
+    out["neumann"]["diamond_gamma_lt1"] = dict(
+        g_interior=g_sym, eig_interior=[float(x) for x in ev_int],
+        n_neg_interior=int(np.sum(ev_int < -1e-6)),
+        g_face_theory=float(g_face),
+        max_rel_err_face=face_err,
+        eig_face_min=float(np.linalg.eigvalsh(H_face).min()))
+    # Thevenin gamma >= 1: sem dobra, limiar Ec = sum sqrt(c+k) (γ=1) / sum sqrt(c)
+    out["neumann"]["thevenin_gamma_ge1"] = {}
+    for g3 in (1.0, 1.5, 2.0):
+        kv3 = np.array([1.0, 2.0, 0.5]); cv3 = np.array([0.3, 0.2, 0.4])
+        Ec3 = float(np.sum([np.sqrt(c + k) if g3 == 1.0 else np.sqrt(c)
+                            for k, c in zip(kv3, cv3)]))
+        E3 = 1.2 * Ec3
+        Ith = float(brentq(lambda I: I + sum(phi_edge(I, float(k), g3, float(c))
+                                             for k, c in zip(kv3, cv3)) - E3,
+                           1e-12, max(E3, 1.0) * 10, xtol=1e-14, rtol=8.9e-16))
+        g_th3 = np.array([Ith / phi_edge(Ith, kv3[e], g3, cv3[e]) for e in range(3)])
+        net3 = Net(4, chain, 0, 3, mode="thevenin", E=E3, gs=1.0,
+                   k=kv3, gamma=g3, c=cv3)
+        errs3 = []
+        for g0 in (g_th3 * 0.2, np.exp(rng.normal(0, 0.7, 3))):
+            _, G = net3.run(g0, 600, npts=10)
+            errs3.append(float(np.max(np.abs(G[:, -1] - g_th3) / g_th3)))
+        lam3 = float(np.linalg.eigvalsh(hessF_numeric(net3, g_th3)).min())
+        net3b = Net(4, chain, 0, 3, mode="thevenin", E=0.8 * Ec3, gs=1.0,
+                    k=kv3, gamma=g3, c=cv3)
+        _, Gb = net3b.run(np.full(3, 1.0), 600, npts=10)
+        # γ=1: limite critico fechado I_c = (E_c' - E_c)/gs (E_c' = Σ√(c+k) aqui)
+        I_cf = (E3 - Ec3) if g3 == 1.0 else None
+        out["neumann"]["thevenin_gamma_ge1"][f"g{g3}"] = dict(
+            E_c=Ec3, E=E3, I_unique=Ith,
+            rel_err_g_plus=max(errs3), eig_min=lam3,
+            g_max_below=float(Gb[:, -1].max()),
+            I_cf_rel_err=(abs(Ith - I_cf) / Ith if I_cf is not None else None))
+    print("sec13 (a)+(b) ok")
+
+    # ================= (c) BACIAS DE ATRACAO (§1.6) =================
+    # hetero_trap com E = 1.15 E_c: grade 12x12 (x = g0 no caminho otimo,
+    # y = g0 no resto); exatamente 2 atraidores (ext e ramo I+), F monotone,
+    # pares CI com o MESMO F(0) em bacias diferentes, sela I- separa +/-eps.
+    edges_b, n_b, t_b = graphs["het_trap"][0], graphs["het_trap"][1], graphs["het_trap"][2]
+    kv_b = np.asarray(graphs["het_trap"][3], float)
+    gv_b = np.asarray(graphs["het_trap"][4], float)
+    cv_b = np.asarray(graphs["het_trap"][5], float)
+    m_b = len(edges_b)
+    paths_b = _simple_paths(edges_b, 0, t_b)
+    Ecs_b = {tuple(P): fold_het_threshold(kv_b[P], gv_b[P], cv_b[P], 1.0) for P in paths_b}
+    Pstar_b, (Is_b, Ec_b) = min(Ecs_b.items(), key=lambda it: it[1][1])
+    Pidx_b = list(Pstar_b)
+    E_b = 1.15 * Ec_b
+    Im_b, Ip_b = fold_het_branches(E_b, kv_b[Pidx_b], gv_b[Pidx_b], cv_b[Pidx_b], 1.0)
+
+    def _branch_b(Iv, P=Pidx_b):
+        g = np.zeros(m_b)
+        for e in P:
+            g[e] = Iv / phi_edge(Iv, kv_b[e], gv_b[e], cv_b[e])
+        return g
+
+    net_b = Net(n_b, edges_b, 0, t_b, mode="thevenin", E=E_b, gs=1.0,
+                k=kv_b, gamma=gv_b, c=cv_b)
+    gm_b, gp_b = _branch_b(Im_b), _branch_b(Ip_b)
+
+    def _label(gf):
+        if gf.max() < 1e-5:
+            return "ext"
+        alive = set(np.where(gf > 1e-3)[0].tolist())
+        return "B" if alive == set(Pidx_b) else "other"
+
+    # sela I-: +eps -> I+, -eps -> extincao (separatriz local)
+    blk_b = np.ix_(Pidx_b, Pidx_b)
+    H_m = hessF_numeric(net_b, gm_b)[blk_b]
+    ev_m, evec_m = np.linalg.eigh(H_m)
+    u3 = evec_m[:, 0]; u = np.zeros(m_b); u[Pidx_b] = u3
+    sc = 1e-3 * np.linalg.norm(gm_b) / np.linalg.norm(u3)
+    lab_p = _label(net_b.run(gm_b + sc * u, 300, npts=15)[1][:, -1])
+    lab_m = _label(net_b.run(gm_b - sc * u, 300, npts=15)[1][:, -1])
+    # teoria na dobra (singularidade): 1 autovalor nulo, grad ~ 0
+    net_fold = Net(n_b, edges_b, 0, t_b, mode="thevenin", E=Ec_b, gs=1.0,
+                   k=kv_b, gamma=gv_b, c=cv_b)
+    g_star_b = _branch_b(Is_b)
+    eig_f_b = np.linalg.eigvalsh(hessF_numeric(net_fold, g_star_b)[blk_b])
+    # grade de bacias 12x12
+    NX, NY = 12, 12
+    xs_b = np.logspace(-1.3, 0.7, NX)
+    ys_b = np.logspace(-1.3, 0.7, NY)
+    LAB = np.empty((NX, NY), dtype="<U4")
+    F0 = np.zeros((NX, NY)); LB = np.zeros((NX, NY), int)
+    max_dF = 0.0; g_fin_B = []
+    for i, x in enumerate(xs_b):
+        for j, y in enumerate(ys_b):
+            g0 = np.full(m_b, y); g0[Pidx_b] = x
+            _, G, Fs = net_b.run(g0, 300, npts=15, return_F=True)
+            gf = G[:, -1]
+            max_dF = max(max_dF, float(np.max(np.diff(Fs))))
+            F0[i, j] = net_b.F(g0)
+            lb = _label(gf)
+            LAB[i, j] = {"ext": ".", "B": "B"}.get(lb, "?")
+            LB[i, j] = {"ext": 0, "B": 1}.get(lb, 2)
+            if lb == "B":
+                g_fin_B.append(gf)
+    rel_fin = float(max(np.max(np.abs(g[Pidx_b] - gp_b[Pidx_b]) / gp_b[Pidx_b])
+                        for g in g_fin_B)) if g_fin_B else np.nan
+    # pares de CI com F(0) quase igual e bacia diferente
+    same_F = min(abs(F0[a] - F0[b]) for a in np.ndindex(LB.shape)
+                 for b in np.ndindex(LB.shape) if LB[a] != LB[b] and LB[a] < 2 and LB[b] < 2)
+    F_range = float(F0.max() - F0.min())
+    n_labels = {k: int(np.sum(LAB == k)) for k in (".", "B", "?")}
+
+    # --- figura 8: mapa de bacias (x = g0 no caminho, y = g0 no resto) ---
+    fig, ax = plt.subplots(figsize=(6.4, 4.4))
+    Z = np.zeros((NX, NY, 3))
+    for i in range(NX):
+        for j in range(NY):
+            Z[i, j] = (0.87, 0.87, 0.87) if LB[i, j] == 0 else (
+                (0.12, 0.47, 0.71) if LB[i, j] == 1 else (1.0, 0.6, 0.0))
+    im = ax.imshow(Z, origin="lower", aspect="auto",
+                   extent=[np.log10(ys_b[0]), np.log10(ys_b[-1]),
+                           np.log10(xs_b[0]), np.log10(xs_b[-1])])
+    ax.set_xlabel(r"$\log_{10}\,g_0$ (arestas do caminho ótimo)")
+    ax.set_ylabel(r"$\log_{10}\,g_0$ (demais arestas)")
+    ax.set_title("Bacias de atração (§1.6): $E=1.15E_c$ · hetero_trap")
+    # separatrizes: I- (ramo estavel) e I+ (limiar da sela)
+    for Iv, ls in ((Im_b, "-"), (Ip_b, "--")):
+        gv_line = _branch_b(Iv)[Pidx_b][0]
+        ax.axvline(np.log10(gv_line), color="k", lw=1.0, ls=ls)
+    # legenda manual
+    from matplotlib.patches import Patch
+    ax.legend(handles=[Patch(fc="#1f77b4", label="ramo ativo $I^+$ (B)"),
+                       Patch(fc="#dddddd", label="extinção"),
+                       Patch(fc=(1.0, 0.6, 0.0), label="outros")],
+              loc="upper right", fontsize=8, framealpha=0.9)
+    fig.tight_layout()
+    for ext in ("png", "svg", "pdf"):
+        fig.savefig(FIG + f"fig8_basins.{ext}", dpi=200)
+    plt.close(fig)
+
+    out["basins"] = dict(
+        E_c=Ec_b, E=E_b, E_over_Ec=E_b / Ec_b, I_minus=Im_b, I_plus=Ip_b,
+        n_grid=NX * NY, n_labels=n_labels,
+        max_rel_err_final_B=rel_fin, max_dF_trajectory=float(max_dF),
+        same_F0_diff_basin_abs=float(same_F), F0_range=F_range,
+        same_F0_over_range=float(same_F) / F_range,
+        saddle_eig=[float(x) for x in ev_m],
+        saddle_split=[lab_p, lab_m],
+        fold_min_abs_eig=float(np.min(np.abs(eig_f_b))),
+        fig="fig8_basins.png")
+    RES["sec13"] = out
+    print("test_sec13 ok")
+    return out
+
+
 # ----------------------------------------------------------------- F2-4 Gibbs/Kramers (chave gibbs)
 def _Fprime(g, E, gs, k, gam, c=0.0):
     """F'(g) = -dphi^2 + c + k g^(gamma-1) (m=1 Thevenin, dphi = E gs/(g+gs))."""
@@ -1533,22 +1912,22 @@ def test_theorem_C():
 def main(argv=None):
     """Entry point declarado no `pyproject.toml` (`otra = codigo.otra_unified:main`).
 
-    Uso: `otra [A T2 T2G B pitch chain fold foldG foldH foldC gibbs C frac hopf]` — sem argumentos, roda
+    Uso: `otra [A T2 T2G B pitch chain fold foldG foldH foldC gibbs C frac hopf sec13]` — sem argumentos, roda
     todos os grupos de testes e salva `results.json` + figuras.
     """
     which = list(sys.argv[1:] if argv is None else argv) or [
-        "A", "T2", "T2G", "B", "pitch", "chain", "fold", "foldG", "foldH", "foldC", "gibbs", "C", "frac", "hopf"]
+        "A", "T2", "T2G", "B", "pitch", "chain", "fold", "foldG", "foldH", "foldC", "gibbs", "C", "frac", "hopf", "sec13"]
     fn = dict(A=test_theorem_A, T2=test_theorem_2_c0_g2, T2G=test_theorem_2_general,
               B=test_theorem_B, pitch=test_pitchfork,
               chain=test_chain_transcritical, fold=test_fold, frac=test_fractional, C=test_theorem_C,
               foldG=test_fold_general, foldH=test_fold_network_theorem,
               foldC=test_fold_cost, gibbs=test_gibbs,
-              hopf=test_casimir_hopf)
+              hopf=test_casimir_hopf, sec13=test_sec13)
     # Aliases pela numeracao do artigo (ver docstring do modulo)
     alias = {"T1": "A", "2": "T2", "2G": "T2G", "T3": "B", "T4": "C",
              "T4A": "pitch", "T4C": "fold", "T4D": "chain", "P6": "frac",
              "F2-1": "foldG", "F2-1H": "foldH", "F2-1C": "foldC",
-             "F2-4": "gibbs", "F2-3": "hopf"}
+             "F2-4": "gibbs", "F2-3": "hopf", "1.3": "sec13", "F2-1S": "sec13"}
     for w in which:
         key = alias.get(w, w)
         if key not in fn:

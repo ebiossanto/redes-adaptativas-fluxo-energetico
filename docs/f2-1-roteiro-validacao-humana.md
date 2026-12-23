@@ -104,9 +104,11 @@ ramos à mão ou com uma conta curta sua.
 
 ## O que a validação NÃO cobre (para não validar além da conta)
 
-- c > 0: só enunciado e estratégia (`docs/teoria-aberto-desenvolvimento-continuidade.md` §1.2).
-- γ_e distintos por aresta, c_e heterogêneos, modo Neumann, γ ≥ 1.
-- Bacias de atração: o teorema localiza equilíbrios; não diz de onde o fluxo chega neles.
+- c > 0: prova escrita em `docs/teoria-aberto-desenvolvimento-continuidade.md` §1.2
+  (fechada em 21/12/2026), mas esta sessão valida apenas c = 0.
+- Extensões §1.4–§1.6 (γ_e distintos por aresta, c_e heterogêneos, modo Neumann,
+  γ ≥ 1, bacias de atração): escritas e verificadas numericamente (chave `sec13`,
+  23/12/2026) — fora do escopo desta validação.
 - A verificação numérica (§4 do documento) sustenta, não substitui, a prova.
 
 ## Critério de aceite (sua decisão, registrada por você)
