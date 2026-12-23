@@ -44,7 +44,7 @@ A lei é um fluxo de gradiente, com mobilidade $g_e$, do funcional $F(g) = -J(g)
   \item Pontos críticos exatos: $\gamma_c = 1$ (laços); $\gamma_c = \dfrac{g_s R - 1}{g_s R + 1}$ (modo de escala); dobra em $E_c = \dfrac{2\sqrt{k}}{1 + \gamma}\left[g_s \dfrac{1 - \gamma}{1 + \gamma}\right]^{(\gamma - 1)/2}$; transcrítica em $V_c = N\sqrt{c}$ (Teorema~4).
   \item A memória de Caputo troca a relaxação exponencial por uma lei de potência $t^{-\alpha}$ (Proposição~6); perto de mínimo interior não degenerado, a energia quadrática do fluxo fracionário linearizado é não crescente e decai como $t^{-2\alpha}$ (Proposição~6.1, F2-2, provada em 18/12/2026). Monotonia global e positividade permanecem abertas.
   \item Acoplamento antissimétrico à esquerda (modelo A, Onsager) é incondicionalmente estável para todo $m$ e todo $\Omega$, sem Hopf; a forma à direita (modelo B, fora de Onsager) tem em $m=2$ Hopf exato em $\Omega_c = \mathrm{tr}(DH)/\mathrm{tr}(JDH)$ quando $\mathrm{tr}(JDH)>0$ (Teorema~7, F2-3).
-  \item Os quatro itens do Teorema~1 estão formalizados em Lean~4/Mathlib sem \texttt{sorry}, \textbf{condicionais sob hipóteses explícitas}. F2-1 (dobra em redes gerais, $c=0$) aguarda validação humana do autor; F2-4 (estocástico) está em análise, com teste de Kramers pendente.
+  \item Os quatro itens do Teorema~1 estão formalizados em Lean~4/Mathlib sem \texttt{sorry}, \textbf{condicionais sob hipóteses explícitas}. F2-1 (dobra em redes gerais, $c=0$) aguarda validação humana do autor; F2-4 (estocástico) foi fechado em 23/12/2026 (lei estacionária corrigida e escape de Kramers confirmado numericamente).
 \end{enumerate}
 
 \noindent\textbf{Palavras-chave:} redes adaptativas, fluxo de energia, termodinâmica de processos irreversíveis, estruturas dissipativas, princípio da potência máxima, Onsager, Prigogine, Odum, Lyapunov, decomposição de Hodge, bifurcação, computação resiliente.
@@ -300,7 +300,7 @@ Teo.\ 7 (F2-3) & Modelo A: $\max\mathrm{Re}\,\lambda<0$ ($\Omega\in[0,50]$); mod
 \addlinespace
 Lean 4 & Teorema 2 e itens 1--4 do Teorema 1 sem \texttt{sorry}, condicionais sob hipóteses explícitas \\
 \addlinespace
-F2-1 / F2-4 & Dobra em redes gerais: validação humana pendente. Estocástico: em análise, teste de Kramers pendente \\
+F2-1 / F2-4 & Dobra em redes gerais: validação humana pendente. Estocástico: fechado em 23/12/2026 (Gibbs corrigida + Kramers) \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -365,7 +365,7 @@ Limitação: no esquema L1 explícito com passo $h = 0{,}2$ e $\alpha = 0{,}5$, 
 
 Unificamos Onsager, Prigogine e Odum num único funcional $F(g)$ e numa única lei de adaptação, obtendo resultados exatos de convergência, estabilidade espectral, identidade estacionária entre dissipação e custo (com a regra do meio como caso $c = 0$, $\gamma = 2$) e bifurcações. O trabalho fornece uma base matemática para prever o comportamento de redes adaptativas descentralizadas, com verificação numérica rigorosa.
 
-Estado em 18/12/2026 e trabalhos restantes, na ordem do gargalo: (1) validação humana da prova F2-1 pelo autor (roteiro em \texttt{docs/f2-1-roteiro-validacao-humana.md}); extensão $c>0$ como enunciado e estratégia; (2) monotonia global e positividade do fluxo fracionário; (3) versão estocástica F2-4 e teste de Kramers; (4) $\Omega_c(\alpha)$ e dinâmica não linear do modelo B; (5) ponte modelo$\leftrightarrow$Lean; (6) validação experimental em hardware. F2-2 e F2-3 estão fechados (Proposição~6.1 e Teorema~7).
+Estado em 23/12/2026 e trabalhos restantes, na ordem do gargalo: (1) validação humana da prova F2-1 pelo autor (roteiro em \texttt{docs/f2-1-roteiro-validacao-humana.md}); extensão $c>0$ como enunciado e estratégia; (2) monotonia global e positividade do fluxo fracionário; (3) $\Omega_c(\alpha)$ e dinâmica não linear do modelo B; (4) ponte modelo$\leftrightarrow$Lean; (5) validação experimental em hardware. F2-2, F2-3 e F2-4 estão fechados (Proposição~6.1, Teorema~7 e Gibbs/Kramers).
 
 \section*{Referências}
 

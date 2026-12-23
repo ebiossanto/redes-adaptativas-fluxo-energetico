@@ -28,7 +28,7 @@ A lei é um fluxo de gradiente, com mobilidade g_e, do funcional F(g) = −J(g) 
 
 (vi) Acoplamento antissimétrico (Casimir) à esquerda, no sentido de Onsager L = S + A — modelo A, τ·ġ = −(D(g) + ΩA)∇F — preserva Ḟ ≤ 0 e os estacionários e é **incondicionalmente estável** em equilíbrio interior não degenerado, para todo m e todo Ω, sem bifurcação de Hopf (Teorema 7, item F2-3). A forma à direita — modelo B, τ·ġ = −(I − ΩJ)D∇F, fora do quadro de Onsager — tem, em m = 2, Hopf exato em Ω_c = tr(DH)/tr(JDH) quando tr(JDH) > 0.
 
-(vii) Estado de formalização e dos itens em aberto: os quatro itens do Teorema 1 estão formalizados em Lean 4/Mathlib sem `sorry`, **condicionais sob hipóteses explícitas** — a formalização não deriva essas hipóteses do funcional/rede concretos. A dobra em redes gerais com c = 0 (F2-1) tem prova escrita e revisão técnica, mas aguarda **validação humana do autor** antes de ser citada como resultado do artigo; a extensão c > 0 é enunciado e estratégia. A versão estocástica (F2-4) está em análise, com teste de Kramers pendente.
+(vii) Estado de formalização e dos itens em aberto: os quatro itens do Teorema 1 estão formalizados em Lean 4/Mathlib sem `sorry`, **condicionais sob hipóteses explícitas** — a formalização não deriva essas hipóteses do funcional/rede concretos. A dobra em redes gerais com c = 0 (F2-1) tem prova escrita e revisão técnica, mas aguarda **validação humana do autor** antes de ser citada como resultado do artigo; a extensão c > 0 é enunciado e estratégia. A versão estocástica (F2-4) foi fechada em 23/12/2026: lei estacionária corrigida e escape de Kramers confirmado numericamente (ver `docs/teoria-aberto-desenvolvimento-continuidade.md` §4.2).
 
 **Palavras-chave:** redes adaptativas, fluxo de energia, termodinâmica de processos irreversíveis, estruturas dissipativas, princípio da potência máxima, Onsager, Prigogine, Odum, Lyapunov, decomposição de Hodge, bifurcação, computação resiliente.
 
@@ -246,7 +246,7 @@ O script anexo `otra_unified.py` (pasta `codigo/`) reproduz os teoremas com prec
 | Teo. 7 (F2-3) | Modelo A: max Re λ < 0, Ω ∈ [0,50], m = 2 e 4; modelo B: Ω_c = 6,000 (k=[1,2]), 3,333 (k=[1,4]), sem Hopf se simétrico |
 | Lean 4 | Teorema 2 (núcleo puro) e itens 1–4 do Teorema 1 formalizados sem `sorry`, **condicionais sob hipóteses explícitas**; auditoria de axiomas na CI |
 | F2-1 | Dobra em redes gerais (c = 0): prova escrita + revisão técnica (12/12/2026); **validação humana pendente** — não citada como resultado fechado |
-| F2-4 | Versão estocástica (Gibbs/Kramers): em análise; teste de Kramers pendente |
+| F2-4 | Versão estocástica (Gibbs/Kramers): ✅ fechado em 23/12/2026 (lei `π ∝ g⁻²e^{−βℱ}` corrigida + Arrhenius R² = 0,9988) |
 
 Limitação: no esquema L1 explícito com passo h = 0,2 e α = 0,5, F não é monótona: o aumento máximo é 3,7e-2 (ocorre no 2º passo; o 1º passo diminui F) — artefato de discretização; com h ≤ 0,1, F é monótona (verificado: max ΔF ≤ −2,7e-7). A monotonia **local** contínua está provada (Proposição 6.1); a monotonia **global** do fluxo fracionário não linear não está provada neste trabalho.
 
@@ -294,7 +294,7 @@ Limitação: no esquema L1 explícito com passo h = 0,2 e α = 0,5, F não é mo
 
 Unificamos Onsager, Prigogine e Odum num único funcional F(g) e numa única lei de adaptação, obtendo resultados exatos de convergência, estabilidade espectral, identidade estacionária entre dissipação e custo (com a regra do meio como caso c = 0, γ = 2) e bifurcações. O trabalho fornece uma base matemática para prever o comportamento de redes adaptativas descentralizadas, com verificação numérica rigorosa.
 
-Estado em 18/12/2026 e trabalhos restantes, na ordem do gargalo: (1) **validação humana da prova F2-1** (dobra em redes gerais, c = 0) pelo autor — roteiro em `docs/f2-1-roteiro-validacao-humana.md`; só depois ela entra como resultado citado, e a extensão c > 0 segue como enunciado e estratégia; (2) monotonia global e positividade do fluxo fracionário não linear; (3) versão estocástica F2-4, com o teste de Kramers; (4) Ω_c(α) fracionário e dinâmica não linear do modelo B perto de Ω_c; (5) ponte modelo↔Lean, derivando as hipóteses hoje explícitas do funcional/rede concretos; (6) validação experimental em hardware. F2-2 e F2-3 estão fechados e incorporados acima (Proposição 6.1 e Teorema 7).
+Estado em 23/12/2026 e trabalhos restantes, na ordem do gargalo: (1) **validação humana da prova F2-1** (dobra em redes gerais, c = 0) pelo autor — roteiro em `docs/f2-1-roteiro-validacao-humana.md`; só depois ela entra como resultado citado, e a extensão c > 0 segue como enunciado e estratégia; (2) monotonia global e positividade do fluxo fracionário não linear; (3) Ω_c(α) fracionário e dinâmica não linear do modelo B perto de Ω_c; (4) ponte modelo↔Lean, derivando as hipóteses hoje explícitas do funcional/rede concretos; (5) validação experimental em hardware. F2-2, F2-3 e F2-4 (versão estocástica, Gibbs/Kramers) estão fechados e incorporados acima (Proposição 6.1, Teorema 7 e §4.2 do doc de continuidade).
 
 ---
 

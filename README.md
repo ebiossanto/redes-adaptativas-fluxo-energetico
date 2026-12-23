@@ -6,8 +6,8 @@
 
 * **Modelagem em Lean 4** – uma prova de conceito formal (`lean_project/`): o Teorema 2 corrigido (identidade estacionária dissipação–custo e a "regra do meio" no caso c = 0, γ = 2) em `Otra.lean`, núcleo puro sem Mathlib, e os **quatro itens** do Teorema 1 (invariância do ortante, identidade de Lyapunov/monotonia de F, convexidade estrita de F, coercividade/minimizador/convergência) em `Otra/Lyapunov.lean`, `Otra/Theorem1.lean` e `Otra/Convergence.lean` com Mathlib — todos sem `sorry`, com auditoria de axiomas na CI — formalização **condicional sob hipóteses explícitas** (concavidade de J, coercividade de F, existência de solução global e afastamento da fronteira assumidos; ver tabela da fronteira modelo↔Lean abaixo).
 * **Implementação numérica em Python** – o módulo `codigo/otra_unified.py` resolve as equações diferenciais ordinárias (via `scipy.integrate.solve_ivp`), calcula o minimizador do funcional (`L‑BFGS‑B`), e inclui seis grupos de testes (Teoremas A‑F) que verificam propriedades de estabilidade, pitchfork, transcítica, dobra e memória fracionária, entre outros.
-* **Suite de testes pytest** – quinze testes (funções) em onze arquivos (`test_fold_network_theorem.py`, `test_fold_general.py`, `test_theorem_A.py`, `test_theorem_B.py`, `test_theorem_C.py`, `test_theorem_2.py`, `test_pitchfork.py`, `test_chain_transcritical.py`, `test_fold.py`, `test_fractional.py`, `test_casimir_hopf.py`) que validam a geração do ficheiro `results.json` e os resultados esperados (ver `docs/relatorio-reproducao.md` para a comparação com a tabela do artigo).
-* **Estado e destino (18/12/2026)** – F2-2 (monotonia local de F no fluxo fracionário, Prop. 6.1 do artigo) e F2-3 (Casimir/Hopf, Teorema 7) fechados e incorporados ao artigo; F2-1 (dobra em redes gerais, c = 0) aguarda validação humana do autor; F2-4 (estocástico) em análise. Por decisão do autor, o trabalho **não será publicado** (sem arXiv, periódico, Zenodo ou PyPI como meta): o objetivo é terminá-lo e aprender com ele. O histórico de preparativos de publicação permanece nos documentos como registro.
+* **Suite de testes pytest** – vinte e um testes (funções) em treze arquivos (`test_fold_network_theorem.py`, `test_fold_general.py`, `test_fold_cost.py`, `test_theorem_A.py`, `test_theorem_B.py`, `test_theorem_C.py`, `test_theorem_2.py`, `test_pitchfork.py`, `test_chain_transcritical.py`, `test_fold.py`, `test_fractional.py`, `test_casimir_hopf.py`, `test_stochastic_branch.py`) que validam a geração do ficheiro `results.json` e os resultados esperados (ver `docs/relatorio-reproducao.md` para a comparação com a tabela do artigo).
+* **Estado e destino (23/12/2026)** – F2-2 (monotonia local de F no fluxo fracionário, Prop. 6.1 do artigo), F2-3 (Casimir/Hopf, Teorema 7) e F2-4 (Gibbs/Kramers, §4.2) fechados e incorporados ao artigo; F2-1 (dobra em redes gerais, c = 0) aguarda validação humana do autor. Por decisão do autor, o trabalho **não será publicado** (sem arXiv, periódico, Zenodo ou PyPI como meta): o objetivo é terminá-lo e aprender com ele. O histórico de preparativos de publicação permanece nos documentos como registro.
 
 ### Fronteira modelo↔Lean
 
@@ -74,7 +74,7 @@ exageradas). "Status" reflete a última verificação documental (2026-12-18); o
 
 | # | Afirmação no README | Evidência (arquivo) | Como verificar | Status |
 |---|---|---|---|---|
-| 1 | 18 testes em 12 arquivos validam `results.json` e os resultados esperados | `tests/test_theorem_A/B/C.py`, `test_theorem_2.py`, `test_pitchfork.py`, `test_chain_transcritical.py`, `test_fold.py`, `test_fractional.py`, `test_fold_general.py`, `test_fold_network_theorem.py`, `test_fold_cost.py`, `test_casimir_hopf.py` | `python -m pytest tests/` → `18 passed` (baseline 15 passed / 64 s em 15/12/2026; `test_fold_cost.py` em 21/12/2026). Os testes gravam em diretório temporário (`OTRA_OUTDIR`) e **não** alteram `results.json` nem as figuras versionadas (verificado: `git status` limpo após a suíte) | ✅ local (21/12/2026) + CI (job "Suite pytest") |
+| 1 | 21 testes em 13 arquivos validam `results.json` e os resultados esperados | `tests/test_theorem_A/B/C.py`, `test_theorem_2.py`, `test_pitchfork.py`, `test_chain_transcritical.py`, `test_fold.py`, `test_fractional.py`, `test_fold_general.py`, `test_fold_network_theorem.py`, `test_fold_cost.py`, `test_casimir_hopf.py`, `test_stochastic_branch.py` | `python -m pytest tests/` → `21 passed` (baseline 15 passed / 64 s em 15/12/2026; `test_fold_cost.py` em 21/12/2026; `test_stochastic_branch.py` em 23/12/2026). Os testes gravam em diretório temporário (`OTRA_OUTDIR`) e **não** alteram `results.json` nem as figuras versionadas (verificado: `git status` limpo após a suíte) | ✅ local (23/12/2026) + CI (job "Suite pytest") |
 | 2 | Teorema 2 formalizado em Lean **sem `sorry`** (núcleo puro, sem Mathlib) | `lean_project/Otra.lean` | `lake build` + CI `axiom-audit` (raiz `Otra`, 6 decls auditadas) | ✅ CI run `46214503992` |
 | 3 | Itens (1), (2), (3) e (4) do Teorema 1 formalizados **sem `sorry`** (identidade de Lyapunov, monotonia e decaimento estrito; invariância do ortante positivo; convexidade estrita de `F`; coercividade, existência/unicidade do minimizador e convergência) | `lean_project/Otra/Lyapunov.lean`, `lean_project/Otra/Theorem1.lean`, `lean_project/Otra/Convergence.lean` | CI `axiom-audit` (raízes `Otra.Lyapunov`, `Otra.Theorem1` e `Otra.Convergence`) | ✅ CI run `46214503992` (item 2) + `49024479720` (itens 1 e 3) + `49427543843` (item 4) |
 | 4 | Lyapunov / convergência condicional (Teorema 1) verificado numericamente | `tests/test_theorem_A.py` | asserção de valor: `max_dF_dt_positive == 0.0` (monotonia de `F`) em `codigo/results.json` | ✅ |
@@ -103,7 +103,7 @@ exageradas). "Status" reflete a última verificação documental (2026-12-18); o
 * `referencias.bib` — referências bibliográficas verificadas contra fontes primárias (Fase 0).
 * `docs/roadmap-desenvolvimento.md` — plano em fases (F0–F4).
 * `docs/analise-trabalho.md` — análise do corpo de trabalho (contribuições, limitações, itens abertos).
-* `docs/teoria-aberto-desenvolvimento-continuidade.md` — provas e estado de F2-1…F2-4 (F2-2 e F2-3 fechados; F2-1 aguarda validação humana; F2-4 em análise).
+* `docs/teoria-aberto-desenvolvimento-continuidade.md` — provas e estado de F2-1…F2-4 (F2-2, F2-3 e F2-4 fechados; F2-1 aguarda validação humana).
 * `docs/f2-1-roteiro-validacao-humana.md` — roteiro passo a passo para o autor validar a prova F2-1 (gargalo atual).
 * `docs/submissao-arxiv.md` — registro histórico do preparativo de submissão (F1-3); fora de escopo desde 18/12/2026.
 * `docs/documento-linguagem-simples.md` — divulgação em linguagem simples (F1-4).
@@ -128,7 +128,7 @@ pip install -e ".[test]"
 python -m build                     # gera dist/otra-0.1.0.tar.gz e .whl, só para uso local
 
 # 4. Rodar os testes pytest
-python -m pytest tests/            # deve mostrar 18 passed (Teoremas 1-3 — incl. caso c=0 γ=2 e identidade geral do Teorema 2 —, pitchfork, transcítica, dobra c=0 e c>0, fracionário, Casimir/Hopf)
+python -m pytest tests/            # deve mostrar 21 passed (Teoremas 1-3 — incl. caso c=0 γ=2 e identidade geral do Teorema 2 —, pitchfork, transcítica, dobra c=0 e c>0, fracionário, Casimir/Hopf, estocástico F2-4)
 
 # 5. Simular um cenário simples
 python codigo/otra_unified.py A     # Teorema A (Lyapunov / convergência condicional)

@@ -1,6 +1,6 @@
 # Teoria em aberto — Desenvolvimento e Continuidade
 
-**Data:** 2026-12-14 (rev. 2026-12-21) · **Status:** trabalho em curso (itens F2-1 … F2-4 do `docs/roadmap-desenvolvimento.md`)
+**Data:** 2026-12-14 (rev. 2026-12-23) · **Status:** trabalho em curso (itens F2-1 … F2-4 do `docs/roadmap-desenvolvimento.md`)
 
 > **Marco 2026-12-15/18/21:** F2-3 avançou de conjectura a **teorema + Hopf explícito**:
 > modelo A (Onsager) estável incondicionalmente (prova em §3.2, qualquer m/Ω) e
@@ -10,7 +10,11 @@
 > `t^(−2α)`) e verificada no bloco `prop22` da chave `frac`. **F2-1 c > 0 FECHADO
 > (21/12):** teorema completo em §1.2 (a dobra persiste com custo linear; `E_c(G) =
 > min_P min_I E_P(I)`, estabilidade `H ≻ 0 ⟺ I > I*` por lema de singularidade) +
-> chave `foldC` + `tests/test_fold_cost.py`.
+> chave `foldC` + `tests/test_fold_cost.py`. **F2-4 FECHADO (23/12):** lei
+> estacionária corrigida `π(g) ∝ g⁻²e^(−βℱ)` (a do doc não satisfaz
+> Fokker-Planck — §4.2), normalizabilidade `σ < √(2(E²−c)/τ)`, extinção de γ < 1
+> persiste com σ > 0, e Kramers na dobra com `ln τ` linear em `1/σ²` (R² = 0,9988) —
+> chave `gibbs` + `tests/test_stochastic_branch.py`.
 
 Este documento desenvolve os quatro itens de teoria em aberto do projeto OTRA-γ e fixa a
 continuidade do trabalho: enunciados, estratégias de prova, verificação numérica e próximos
@@ -496,32 +500,69 @@ Em u_e = log g_e (Itô):
 du_e = [ (Δφ_e² − c − k_e·e^{(γ−1)u_e})/τ − σ²/2 ]·dt + σ·dW_e
 ```
 
-- **Positividade:** trivialmente preservada (g = e^u > 0); a extinção em tempo
-  finito de γ < 1 **desaparece** com σ > 0 — a aresta é refugida pelo ruído
-  (seleção estocástica de ramos).
-- **Distribuição estacionária (m = 1 ou potencial separável):** drift
-  `b(u) = −∂_u[ β⁻¹·U(u) ]` com `β = 2/(τσ²)` e
-  `U(u) = F(e^u) + (τσ²/2)·u`, dá densidade de Gibbs
+- **Positividade:** trivialmente preservada (g = e^u > 0). **Correção
+  (2026-12-23):** a extinção em tempo finito de γ < 1 **não desaparece** com
+  σ > 0 — o ruído multiplicativo se anula em g = 0 e, em `x = g^(1−γ)`, o drift
+  tem termo constante `−k/τ` lá. Em u a deriva diverge para −∞
+  (`b(u) → −∞` por `k·e^(−(1−γ)|u|)`), então a fronteira u = −∞ continua
+  atingível em tempo finito; o "refúgio pelo ruído" do enunciado anterior está
+  **errado**. O que σ > 0 muda é o *tempo* de escape (§4.2, Kramers), não o
+  destino.
+- **Normalizabilidade (γ > 1):** a recorrência de u em g → 0 exige
+  `b(−∞) = (E²−c)/τ − σ²/2 > 0`, isto é
 
   ```
-  π(u) ∝ exp(−β·U(u))  ⇔  π(g) ∝ g^{−1}·exp(−2·F(g)/(τ·σ²))    (g > 0)
+  σ < σ_crit = √( 2·(E²−c)/τ )
   ```
+
+  para `F'(0⁺) = c − E²` (potencial coercivo em g). Acima de σ_crit a massa
+  escorre para g → 0 (**seleção por extinção**), coerente com o poda
+  algebricamente lenta do artigo. Verificado em `gibbs`: `drift_u_at_g0 = 0,755 > 0`
+  para σ = 0,7 < σ_crit = √2.
+- **Distribuição estacionária (m = 1 ou potencial separável) — CORRIGIDA
+  (2026-12-23):** a forma `π(g) ∝ g⁻¹e^(−βF)` que constava aqui **não satisfaz
+  a Fokker-Planck de §4.1** (o fluxo J não se anula). Integrando `J = 0` com
+  `b_u = −F'(e^u)/τ − σ²/2` e `D = σ²/2`:
+
+  ```
+  π(u) ∝ exp(−β·ℱ(e^u)) · e^(−u)   ⇔   π(g) ∝ g⁻² · exp(−β·ℱ(g)),
+  β = 2/(τσ²),    ℱ(g) = ∫₀ᵍ F'(w) dw/w
+  ℱ(g) = E²·ln((g+g_s)/g) − E²·g_s/(g+g_s) + c·ln g + k·g^(γ−1)/(γ−1)
+  ```
+
+  (o fator `g⁻²` é Jacobiano + Itô; `ℱ` é a primitiva de `F'/g`, não `F`).
+  **Verificação (`gibbs`, parte a):** Euler–Maruyama em u (6×10⁴ passos,
+  σ = 0,7, seed 7) vs CDF — **KS = 9,2×10⁻³** na lei corrigida contra
+  **5,2×10⁻¹** na forma do doc (**56× pior**).
 
   **Interpretação:** o ruído multiplicativo implementa o ensemble canônico do
-  funcional F com "temperatura" `T_eff = τσ²/2`, com fator entópico `g^{−1}`
-  (Jacobiano de log). Para γ > 1 e F coerciva, π é normalizável quando
-  `∫₀ g^{−1}e^{−βF}dg < ∞` — caso contrário (F(0) finito e γ ≥ 1) a massa escorre
-  para g → 0 (**seleção por extinção**), coerente com o poda algebricamente
-  lenta do artigo.
-- **Seleção de ramos (γ < 1, região de dobra):** com dois mínimos locais de F
-  (ramo interior g₊ e estado podado), a razão de ocupação segue Kramers:
+  funcional `ℱ` (não de F) com "temperatura" `T_eff = τσ²/2` e fator entópico
+  `g⁻²`. Para γ > 1 o resultado é normalizável se e só se `σ < σ_crit` (acima);
+  para **γ < 1**, `ℱ → −∞` em g → 0 e a massa escorre para a fronteira —
+  **π não existe** (confirmado: a lei numérica colapsa em u → −∞).
+- **Seleção de ramos (γ < 1, região de dobra) — CONJECTURA FECHADA
+  (2026-12-23):** π não existe para γ < 1 (acima), então o que se mede é o
+  **escape em tempo finito do ramo interior** sobre a barreira. No Itô de u a
+  barreira é
 
   ```
-  π(g₊)/π(g₀) ~ exp(−β·ΔF),   ΔF = F(sela) − F(mínimo)
+  W(u) = ℱ(e^u)/τ + (σ²/2)·u ,    F'(g) = −τσ²/2   (g_A sela < g_B mínimo)
+  βΔW = 2Δℱ/(τ²σ²) + (u_A − u_B)  ⇒  ln τ_esc = βΔW + ln(pref)
   ```
 
-  → **conjectura verificável:** varrer σ e medir a fração de tempo no ramo interior;
-  log da razão deve ser linear em 1/σ² com inclinação −2ΔF/τ.
+  **Verificação (`gibbs`, parte b):** γ = 0,5, E = 1,05·E_c = 1,8425,
+  7 valores de σ ∈ [0,22 … 0,40], M = 150 trajetórias EM (dt = 0,01),
+  τ via MLE com censura a direita. Resultados:
+
+  | fit | R² | inclinação |
+  |---|---|---|
+  | `ln τ` vs `1/σ²` | **0,9988** | 0,314 (pred. `2Δℱ/τ²` = 0,339) |
+  | `ln τ` vs `βΔW` | **0,9985** | 0,922 (pred. 1) |
+  | `ln t_int` vs `1/σ²` (sem censura) | **0,9982** | 0,341 |
+
+  → **Arrhenius confirmado:** o tempo de escape é linear em `1/σ²` com a
+  inclinação teórica (a fração de ocupação satura em ~1 e serve só como
+  diagnostico, R² = 0,985).
 
 ### 4.3 Aberto
 
@@ -530,8 +571,8 @@ du_e = [ (Δφ_e² − c − k_e·e^{(γ−1)u_e})/τ − σ²/2 ]·dt + σ·dW_
 2. Regime de ruído forte: seleção estocástica vs. determinística na dobra (rampa de E).
 3. Ruído aditivo em u com correlação (Onsager–Casimir estocástico) e produção de
    entropia (ligação com Prop. 5.1).
-4. Teste numérico: `tests/test_stochastic_branch.py` (Euler–Maruyama em u,
-  histograma vs. π, razão de Kramers).
+4. ~~Teste numérico: `tests/test_stochastic_branch.py` (Euler–Maruyama em u,
+  histograma vs. π, razão de Kramers).~~ ✅ **FECHADO (2026-12-23)** — §4.2.
 
 ---
 
@@ -544,16 +585,17 @@ du_e = [ (Δφ_e² − c − k_e·e^{(γ−1)u_e})/τ − σ²/2 ]·dt + σ·dW_
 | ~~1~~ | ~~F2-3 m = 2 (Prop. 3.2)~~ | ✅ **FECHADO 2026-12-15:** teorema (modelo A, todo m) + Hopf Ω_c (modelo B) + `tests/test_casimir_hopf.py` | concluído |
 | ~~2~~ | ~~F2-2 monotonia local (Prop. 2.2)~~ | ✅ **FECHADO 2026-12-18:** prova em §2.2 (lemma de ortogonalidade + monotonia + `t^(−2α)`) + bloco `prop22` da chave `frac` + extensão de `test_fractional.py` | concluído |
 | ~~3~~ | ~~F2-1 c > 0 (§1.2)~~ | ✅ **FECHADO 2026-12-21:** teorema completo em §1.2 (lei de aresta (★), funcional convexo, limite inferior + exatidão + estabilidade `H≻0 ⟺ I>I*` via lema de singularidade) + chave `foldC` + `tests/test_fold_cost.py` (3 grafos) | concluído |
-| 4 | F2-4 Gibbs/Kramers (§4.2) | simulação Euler–Maruyama + teste | médio |
+| ~~4~~ | ~~F2-4 Gibbs/Kramers (§4.2)~~ | ✅ **FECHADO 2026-12-23:** lei corrigida `π ∝ g⁻²e^(−βℱ)` (KS 9,2×10⁻³ vs 5,2×10⁻¹ do doc), normalizabilidade `σ < σ_crit`, extinção γ<1 persiste + Arrhenius Kramers (R² = 0,9988) + chave `gibbs` + `tests/test_stochastic_branch.py` | concluído |
 | 5 | F2-3 fracionário Ω_c(α) (§3.4) | varredura α × Ω + teste | pequeno |
 
 ### 5.2 Rotina de verificação
 
 ```powershell
 Set-Location "D:\Redes adaptativas\repositorio-github\redes-adaptativas-fluxo-energetico"
-python -m pytest tests/ -q            # 18 passed (baseline 2026-12-21)
+python -m pytest tests/ -q            # 21 passed (baseline 2026-12-23)
 python codigo/otra_unified.py frac    # Prop. 6 / F2-2
 python codigo/otra_unified.py foldG foldH foldC   # F2-1 (c = 0 e c > 0)
+python codigo/otra_unified.py gibbs   # F2-4 (Gibbs corrigida + Kramers)
 python codigo/otra_unified.py hopf    # F2-3 (modelos A/B, Omega_c)
 ```
 
@@ -576,8 +618,11 @@ alteração de workflow.
 - **F2-3:** ✅ **FECHADO (2026-12-15):** teorema do modelo A escrito (§3.2) + Prop. do
   modelo B com Ω_c fechado (§3.3) + teste automatizado `test_casimir_hopf.py`.
   Restam apenas os itens fracionário/não linear (§3.6), que são extensões.
-- **F2-4:** π(g) confirmada por histograma (KS ou χ²) e regressão de Kramers
-  com R² > 0,99.
+- **F2-4:** ✅ **FECHADO (2026-12-23):** lei estacionária corrigida
+  `π(g) ∝ g⁻²e^(−βℱ)` confirmada por KS (9,2×10⁻³ vs 5,2×10⁻¹ da forma do doc),
+  normalizabilidade `σ < σ_crit` verificada, extinção γ<1 persistindo com σ > 0
+  (correção da tese de refúgio) e regressão de Kramers com **R² > 0,99**
+  (`ln τ` e `ln t_int` vs `1/σ²`) — `gibbs` + `test_stochastic_branch.py`.
 
 ### 5.4 Riscos
 
@@ -586,8 +631,10 @@ alteração de workflow.
   linear é o risco).
 - F2-3 m ≥ 3: pode não existir Ω_c (estabilidade incondicional) — o teste numérico
   decide antes da prova.
-- F2-4: difusão degenerada (σ·g) pode dificultar existência de π — restringir a
-  regime de suporte compacto ou σ constante em u.
+- F2-4: ~~difusão degenerada (σ·g) pode dificultar existência de π~~ **tratado
+  (23/12):** a normalizabilidade ficou caracterizada exatamente (`σ < σ_crit`);
+  para γ < 1 π não existe e o problema vira escape de primeira passagem (Kramers),
+  que é o que `gibbs` mede.
 
 ---
 

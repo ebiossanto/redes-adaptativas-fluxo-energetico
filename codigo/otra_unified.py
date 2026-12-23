@@ -895,6 +895,202 @@ def test_fold_cost():
     print("test_fold_cost ok")
 
 
+# ----------------------------------------------------------------- F2-4 Gibbs/Kramers (chave gibbs)
+def _Fprime(g, E, gs, k, gam, c=0.0):
+    """F'(g) = -dphi^2 + c + k g^(gamma-1) (m=1 Thevenin, dphi = E gs/(g+gs))."""
+    return -(E * gs / (g + gs)) ** 2 + c + k * g ** (gam - 1.0)
+
+
+def F_of_g(g, E, gs, k, gam, c=0.0):
+    """F(g) = E^2 gs^2/(g+gs) + c g + k g^gamma/gamma (grad flow de g)."""
+    return E ** 2 * gs ** 2 / (g + gs) + c * g + k * g ** gam / gam
+
+
+def F_log(g, E, gs, k, gam, c=0.0):
+    """Expoente canônico ln[ g^2 pi(g) ] = -beta * Fl(g) (up to const).
+
+    Lei estacionária CORRIGIDA de §4.2: pi(g) ∝ g^{-2} exp(-beta Fl(g)) com
+    Fl(g) = ∫_0^g F'(w)/w dw = E^2 ln(g/(g+gs)) + E^2 gs/g + c ln g
+            + k g^(gamma-1)/(gamma-1).
+
+    (O g^{-1} e^{-beta F} da versão anterior não satisfaz a equação de
+    Fokker-Planck de §4.1: o fluxo J não é constante. Ver §4.2.)"""
+    return (E ** 2 * np.log((g + gs) / g) - E ** 2 * gs / (g + gs)
+            + c * np.log(g) + k * g ** (gam - 1.0) / (gam - 1.0))
+
+
+def u_drift(u, E, gs, k, gam, c, tau, sig):
+    """drift de u = log g no Itô de §4.1: (dphi^2 - c - k g^(g-1))/tau - sig^2/2."""
+    g = np.exp(np.maximum(u, -100.0))      # evita underflow -> inf no k g^(g-1)
+    return -_Fprime(g, E, gs, k, gam, c) / tau - 0.5 * sig ** 2
+
+
+def u_pi(u, E, gs, k, gam, c, tau, sig):
+    """pi_u(u) ∝ exp(-beta Fl(e^u) - u) com beta = 2/(tau sig^2); norm. por trapz."""
+    ln_p = -2.0 * F_log(np.exp(u), E, gs, k, gam, c) / (tau * sig ** 2) - u
+    p = np.exp(ln_p - np.max(ln_p))
+    z = float(np.sum(0.5 * (p[1:] + p[:-1]) * np.diff(u)))
+    return p / z if z > 0 else p
+
+
+def simulate_em_u(u0, n, dt, E, gs, k, gam, c, tau, sig, seed=0, burn=0):
+    """Euler-Maruyama de du = u_drift dt + sig dW (§4.1). Retorna u (burn descartado)."""
+    rng = np.random.default_rng(seed)
+    u = np.empty(n + burn)
+    u[0] = u0
+    sq = sig * np.sqrt(dt)
+    for j in range(n + burn - 1):
+        u[j + 1] = u[j] + u_drift(u[j], E, gs, k, gam, c, tau, sig) * dt \
+                   + sq * rng.standard_normal()
+    return u[burn:]
+
+
+def test_gibbs():
+    """F2-4 (§4.2): lei estacionária de Gibbs corrigida + Kramers na dobra.
+
+    (a) gamma > 1, sigma fraco: EM em u vs pi(g) ∝ g^{-2} e^{-beta Fl(g)} com
+        Fl = ∫ F'/g (forma CORRIGIDA — a do doc g^{-1}e^{-beta F} nao satisfaz
+        Fokker-Planck de §4.1): KS pequeno na corrigida, KS grande na do doc.
+    (b) gamma < 1 na dobra (E = 1.05 E_c): tempo de escape do ramo interior
+        (bem g+) sobre a barreira segue Kramers: ln(tau) linear em 1/sigma^2
+        (R^2 > 0,99) com inclinação 2 ΔFl/tau^2 (ΔFl = Fl(sela) − Fl(min)).
+    """
+    out = {}
+
+    # --- (a) Gibbs normalizável (gamma > 1) --------------------------------
+    E, gs, k, gam, c, tau = 1.0, 1.0, 1.0, 2.0, 0.0, 1.0
+    sig = 0.7
+    beta = 2.0 / (tau * sig ** 2)
+    dt, n, burn = 0.01, 60000, 10000
+    u = simulate_em_u(0.0, n, dt, E, gs, k, gam, c, tau, sig, seed=7, burn=burn)
+
+    grid = np.linspace(u.min() - 4.0, u.max() + 4.0, 4000)
+    dx = np.diff(grid)
+
+    def _cdf_from(lnp):
+        p = np.exp(lnp - np.max(lnp))
+        z = float(np.sum(0.5 * (p[1:] + p[:-1]) * dx))
+        c = np.concatenate([[0.0], np.cumsum(0.5 * (p[1:] + p[:-1]) * dx)])
+        return c / c[-1]
+
+    Femp = np.sort(np.searchsorted(np.sort(u), grid, side="right")) / n
+    # lei corrigida: ln pi_u = -beta Fl(e^u) - u
+    ks_corr = float(np.max(np.abs(Femp - _cdf_from(
+        -beta * F_log(np.exp(grid), E, gs, k, gam, c) - grid))))
+    # forma do doc: pi_u ∝ exp(-beta F(e^u))  (pi_g ∝ g^{-1} e^{-beta F})
+    ks_doc = float(np.max(np.abs(Femp - _cdf_from(
+        -beta * F_of_g(np.exp(grid), E, gs, k, gam, c)))))
+    # recorrencia: drift de u em g->0 e (E^2 - c)/tau - sigma^2/2 > 0
+    b_left = (E ** 2 - c) / tau - 0.5 * sig ** 2
+    out["stationary"] = dict(mode="gamma>1", gamma=gam, sigma=sig, beta=beta,
+                             n=n, dt=dt, ks_corrected=ks_corr, ks_doc=ks_doc,
+                             drift_u_at_g0=b_left,
+                             sigma_crit=float(np.sqrt(2.0 * (E ** 2 - c) / tau)))
+    RES["gibbs"] = out
+    print("test_gibbs (a) ok")
+
+    # --- (b) Kramers na dobra (gamma < 1): escape do ramo interior ---------
+    gam, gs, k, c, tau = 0.5, 1.0, 1.0, 0.0, 1.0
+    Ec = 2.0 / (1.0 + gam) * np.sqrt(k) * (gs * (1.0 - gam) / (1.0 + gam)) ** ((gam - 1.0) / 2.0)
+    E = 1.05 * Ec
+    sigmas = np.array([0.22, 0.25, 0.28, 0.31, 0.34, 0.37, 0.40])
+    M, dt_k, tmax = 150, 0.01, 5000.0
+    u_ext = np.log(1e-6)
+
+    def _barrier(s):
+        """Pontos g_A (sela) e g_B (min interior) com F'(g) = -tau s^2/2."""
+        tgt = -tau * s ** 2 / 2.0
+        gl = np.logspace(-4, 1, 3000)
+        fp = np.array([_Fprime(g, E, gs, k, gam, c) - tgt for g in gl])
+        sgn = np.where(np.diff(np.sign(fp)) != 0)[0]
+        roots = [brentq(lambda g: _Fprime(g, E, gs, k, gam, c) - tgt, gl[i], gl[i + 1])
+                 for i in sgn]
+        return roots[0], roots[-1]           # g_A < g_B
+
+    rows = []
+    for s in sigmas:
+        gA, gB = _barrier(s)
+        uA, uB = np.log(gA), np.log(gB)
+        rng = np.random.default_rng(1000 + int(1000 * s))
+        u = np.full(M, uB)
+        sq = s * np.sqrt(dt_k)
+        tpa = np.full(M, np.nan)            # 1a passagem ate g < 1e-6 (nan = censurado)
+        tint = np.zeros(M)                  # tempo no ramo interior (u > uA)
+        t, nstep = 0.0, int(tmax / dt_k)
+        for _ in range(nstep):
+            t += dt_k
+            alive = np.isnan(tpa)
+            u = u + u_drift(u, E, gs, k, gam, c, tau, s) * dt_k \
+                 + sq * rng.standard_normal(M)
+            tint += np.where(alive & (u > uA), dt_k, 0.0)
+            dead = alive & (u < u_ext)
+            tpa[dead] = t
+            if not dead.any() and not np.isnan(tpa).any():
+                break
+        esc = ~np.isnan(tpa)
+        # tau via MLE exponencial com censura a direita: d / exposicao total
+        exposure = np.where(esc, tpa, tmax)
+        tau_hat = float(exposure.sum() / max(esc.sum(), 1))
+        tau_sem = float(tau_hat / np.sqrt(max(esc.sum(), 1)))
+        fl = F_log(np.array([gA, gB]), E, gs, k, gam, c)
+        dW = float((fl[0] - fl[1]) / tau + 0.5 * s ** 2 * (uA - uB))
+        rows.append(dict(
+            sigma=float(s), g_saddle=float(gA), g_min=float(gB),
+            n_esc=int(esc.sum()), n_censor=int(M - esc.sum()),
+            tau_mean=tau_hat, tau_sem=tau_sem,
+            frac_int_mean=float(tint[esc].sum() / tpa[esc].sum()) if esc.any() else np.nan,
+            t_int_mean=float(tint[esc].mean()) if esc.any() else np.nan,
+            delta_Fl=float(fl[0] - fl[1]),                 # Fl(sela) - Fl(min)
+            delta_F_doc=float(F_of_g(gA, E, gs, k, gam, c) - F_of_g(gB, E, gs, k, gam, c)),
+            delta_W=dW,                                    # barreira em W = Fl/tau + s^2 u/2
+            beta_delta_W=float(2.0 * dW / (tau * s ** 2)),
+            slope_pred=float(2.0 * (fl[0] - fl[1]) / tau ** 2)))
+
+    x = np.array([1.0 / r["sigma"] ** 2 for r in rows])
+    y = np.log(np.array([r["tau_mean"] for r in rows]))
+    ok = np.isfinite(y)
+
+    def _fit(xs, ys):
+        A = np.vstack([xs, np.ones(len(xs))]).T
+        coef, *_ = np.linalg.lstsq(A, ys, rcond=None)
+        yp = A @ coef
+        ss_res = float(np.sum((ys - yp) ** 2))
+        ss_tot = float(np.sum((ys - ys.mean()) ** 2))
+        return float(coef[0]), (1.0 - ss_res / ss_tot if ss_tot > 0 else 0.0)
+
+    # Kramers de fato: ln tau = beta ΔW + const (expoente calculado por σ)
+    xk = np.array([r["beta_delta_W"] for r in rows])[ok]
+    slope_k, r2_k = _fit(xk, y[ok])
+    # aproximação do doc: ln tau linear em 1/sigma^2 (inclinação 2 ΔFl/tau^2)
+    slope_tau, r2_tau = _fit(x[ok], y[ok])
+    # residencia no ramo interior (medida independente do mesmo Arrhenius);
+    # so pontos sem censura: com censura a residencia observada fica truncada
+    yi = np.log(np.array([r["t_int_mean"] for r in rows]))
+    nc = np.array([r["n_censor"] for r in rows])
+    ok_i = np.isfinite(yi) & (nc == 0)
+    slope_i, r2_i = _fit(x[ok_i], yi[ok_i])
+
+    zf = np.log(np.array([r["frac_int_mean"] / (1.0 - r["frac_int_mean"]) for r in rows]))
+    # odds do ramo interior: teoria ln(k_int/k_esc) = beta ΔW + cte (slope ~ 1)
+    cf_k, r2_fk = _fit(xk, zf[ok])
+    slope_frac, r2_frac = _fit(x[ok], zf[ok])
+
+    out["kramers"] = dict(
+        gamma=gam, E=E, E_c=float(Ec), M=M, dt=dt_k, u_ext=u_ext,
+        rows=rows, inv_sigma2=x.tolist(),
+        log_tau=y.tolist(),
+        slope_kramers=slope_k, r2_kramers=r2_k,          # ln tau vs beta ΔW
+        slope_tau=slope_tau, r2_tau=r2_tau,              # ln tau vs 1/sigma^2
+        slope_int=slope_i, r2_int=r2_i,                  # ln t_int vs 1/sigma^2
+        n_fit_int=int(ok_i.sum()),
+        slope_pred_ref=float(rows[len(rows) // 2]["slope_pred"]),
+        log_odds_frac=zf.tolist(),
+        slope_frac=slope_frac, r2_frac=r2_frac,           # odds vs 1/sigma^2
+        slope_frac_kramers=cf_k, r2_frac_kramers=r2_fk)   # odds vs beta ΔW
+    RES["gibbs"] = out
+    print("test_gibbs ok")
+
+
 # ----------------------------------------------------------------- Mittag-Leffler E_a(-x)
 _ML_CACHE = {}          # alpha -> (K, dps, [1/Gamma(1+a k)])
 
@@ -1234,21 +1430,22 @@ def test_theorem_C():
 def main(argv=None):
     """Entry point declarado no `pyproject.toml` (`otra = codigo.otra_unified:main`).
 
-    Uso: `otra [A T2 T2G B pitch chain fold foldG foldH foldC C frac hopf]` — sem argumentos, roda
+    Uso: `otra [A T2 T2G B pitch chain fold foldG foldH foldC gibbs C frac hopf]` — sem argumentos, roda
     todos os grupos de testes e salva `results.json` + figuras.
     """
     which = list(sys.argv[1:] if argv is None else argv) or [
-        "A", "T2", "T2G", "B", "pitch", "chain", "fold", "foldG", "foldH", "foldC", "C", "frac", "hopf"]
+        "A", "T2", "T2G", "B", "pitch", "chain", "fold", "foldG", "foldH", "foldC", "gibbs", "C", "frac", "hopf"]
     fn = dict(A=test_theorem_A, T2=test_theorem_2_c0_g2, T2G=test_theorem_2_general,
               B=test_theorem_B, pitch=test_pitchfork,
               chain=test_chain_transcritical, fold=test_fold, frac=test_fractional, C=test_theorem_C,
               foldG=test_fold_general, foldH=test_fold_network_theorem,
-              foldC=test_fold_cost,
+              foldC=test_fold_cost, gibbs=test_gibbs,
               hopf=test_casimir_hopf)
     # Aliases pela numeracao do artigo (ver docstring do modulo)
     alias = {"T1": "A", "2": "T2", "2G": "T2G", "T3": "B", "T4": "C",
              "T4A": "pitch", "T4C": "fold", "T4D": "chain", "P6": "frac",
-             "F2-1": "foldG", "F2-1H": "foldH", "F2-1C": "foldC", "F2-3": "hopf"}
+             "F2-1": "foldG", "F2-1H": "foldH", "F2-1C": "foldC",
+             "F2-4": "gibbs", "F2-3": "hopf"}
     for w in which:
         key = alias.get(w, w)
         if key not in fn:
