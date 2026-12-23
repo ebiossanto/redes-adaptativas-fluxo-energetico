@@ -247,7 +247,7 @@ Uma cadeia de $N$ arestas em série tem estacionário $g^* = \dfrac{(V/N)^2 - c}
 Sejam $D(g)=\mathrm{diag}(g)\succ 0$, $A^{\mathsf T}=-A$, $\Omega\in\mathbb{R}$ e $g^*$ equilíbrio interior não degenerado, $H=\mathrm{Hess}\,F(g^*)\succ 0$.
 \textbf{Modelo A (Onsager, à esquerda):} $\tau\dot g=-(D(g)+\Omega A)\nabla F(g)$ satisfaz $\dot F=-(1/\tau)\nabla F^{\mathsf T}D\nabla F\le 0$, preserva os estacionários e o linearizado $-(D^*+\Omega A)H$ é Hurwitz para todo $m$ e todo $\Omega$ (similaridade a $S+\Omega B$, $S\succ0$ simétrica, $B$ antissimétrica; $\mathrm{Re}\,\lambda=x^*Sx/(x^*x)>0$): não há Hopf em Onsager; por LaSalle, converge para $\{\nabla F=0\}$ com subníveis pré-compactos.
 \textbf{Modelo B (fora de Onsager, à direita):} $\tau\dot g=-(I-\Omega J)D\nabla F$ em $m=2$ é estável sse $\mathrm{tr}(DH)-\Omega\,\mathrm{tr}(JDH)>0$; se $\mathrm{tr}(JDH)>0$, Hopf exato em $\Omega_c=\mathrm{tr}(DH)/\mathrm{tr}(JDH)$; se $\mathrm{tr}(JDH)=(d_1-d_2)H_{12}=0$, estável para todo $\Omega$.
-Verificação (\texttt{tests/test\_casimir\_hopf.py}, Fig.~6): modelo A, $m=2,4$, $\Omega\in[0,50]$, $\max\mathrm{Re}\,\lambda<0$; modelo B, $\Omega_c=6{,}000$ ($k=[1,2]$), $3{,}333$ ($k=[1,4]$), sem Hopf se simétrico. Abertos: $\Omega_c(\alpha)$ fracionário e dinâmica não linear perto de $\Omega_c$. Detalhes em \texttt{docs/teoria-aberto-desenvolvimento-continuidade.md} \S3.
+Verificação (\texttt{tests/test\_casimir\_hopf.py}, Fig.~6): modelo A, $m=2,4$, $\Omega\in[0,50]$, $\max\mathrm{Re}\,\lambda<0$; modelo B, $\Omega_c=6{,}000$ ($k=[1,2]$), $3{,}333$ ($k=[1,4]$), sem Hopf se simétrico. Caso fracionário (Matignon, Fig.~7): $\Omega_c(\alpha)\ge\Omega_c(1)$ — a ordem fracionária \emph{adia} o Hopf ($6{,}000\to10{,}16\to32{,}13\to\infty$), limiar $\alpha_{min}=0{,}8767$. Em aberto: dinâmica não linear perto de $\Omega_c$. Detalhes em \texttt{docs/teoria-aberto-desenvolvimento-continuidade.md} \S3.
 \end{theorem*}
 
 \begin{proposition}[memória fracionária de Caputo]
@@ -365,7 +365,7 @@ Limitação: no esquema L1 explícito com passo $h = 0{,}2$ e $\alpha = 0{,}5$, 
 
 Unificamos Onsager, Prigogine e Odum num único funcional $F(g)$ e numa única lei de adaptação, obtendo resultados exatos de convergência, estabilidade espectral, identidade estacionária entre dissipação e custo (com a regra do meio como caso $c = 0$, $\gamma = 2$) e bifurcações. O trabalho fornece uma base matemática para prever o comportamento de redes adaptativas descentralizadas, com verificação numérica rigorosa.
 
-Estado em 23/12/2026 e trabalhos restantes, na ordem do gargalo: (1) validação humana da prova F2-1 pelo autor (roteiro em \texttt{docs/f2-1-roteiro-validacao-humana.md}); extensão $c>0$ como enunciado e estratégia; (2) monotonia global e positividade do fluxo fracionário; (3) $\Omega_c(\alpha)$ e dinâmica não linear do modelo B; (4) ponte modelo$\leftrightarrow$Lean; (5) validação experimental em hardware. F2-2, F2-3 e F2-4 estão fechados (Proposição~6.1, Teorema~7 e Gibbs/Kramers).
+Estado em 23/12/2026 e trabalhos restantes, na ordem do gargalo: (1) validação humana da prova F2-1 pelo autor (roteiro em \texttt{docs/f2-1-roteiro-validacao-humana.md}); extensão $c>0$ como enunciado e estratégia; (2) monotonia global e positividade do fluxo fracionário; (3) dinâmica não linear do modelo B perto de $\Omega_c$; (4) ponte modelo$\leftrightarrow$Lean; (5) validação experimental em hardware. F2-2, F2-3 (incl. $\Omega_c(\alpha)$ fracionário) e F2-4 estão fechados (Proposição~6.1, Teorema~7 e Gibbs/Kramers).
 
 \section*{Referências}
 

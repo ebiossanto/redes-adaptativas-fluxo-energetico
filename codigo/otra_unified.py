@@ -1328,6 +1328,79 @@ def test_casimir_hopf():
         stable_below_omega_c=bool(wc_pred is None or min_re[0] > 0.0),
         unstable_above_omega_c=bool(wc_pred is not None and min_re[-1] < 0.0))
 
+    # --- Secao 3.4: caso fracionario (Matignon) — Omega_c(alpha) do modelo B ---
+    # D^alpha x = L x estavel sse |arg lambda_i(L)| > alpha*pi/2 (Matignon).
+    # L = -(I - Omega J) D H (tau = 1): com Re mu > 0 temos |arg(-mu)| > pi/2
+    # > alpha*pi/2 -> estavel para TODO alpha; pos-Hopf (Re mu < 0) a
+    # instabilidade fracionaria exige |arg(-mu)| <= alpha*pi/2, so alcancavel
+    # para alpha > alpha_min (o fracionario ADIA o Hopf; ver §3.4).
+    def _margem(w, al):
+        mu = np.linalg.eigvals((np.eye(2) - w * J2) @ DB @ HB)
+        return float(np.min(np.abs(np.angle(-mu)) - al * np.pi / 2.0))
+
+    def _omega_c_frac(al, wmax=1.0e7, it=90):
+        """Omega_c(alpha) por bissecao; None = estavel para todo Omega."""
+        if _margem(wmax, al) > 0.0:
+            return None
+        lo, hi = 0.0, wmax
+        for _ in range(it):
+            mid = 0.5 * (lo + hi)
+            if _margem(mid, al) > 0.0:
+                lo = mid
+            else:
+                hi = mid
+        return 0.5 * (lo + hi)
+
+    alphas = [0.50, 0.70, 0.80, 0.85, 0.90, 0.95, 1.00]
+    wcs = {a: _omega_c_frac(a) for a in alphas}
+    # alpha_min: limiar alem do qual o modelo B NUNCA instabiliza (bis em alpha)
+    lo_a, hi_a = 0.0, 1.0
+    for _ in range(90):
+        mid = 0.5 * (lo_a + hi_a)
+        if _margem(1.0e7, mid) > 0.0:
+            lo_a = mid
+        else:
+            hi_a = mid
+    alpha_min = 0.5 * (lo_a + hi_a)
+    # forma fechada: lambda/Omega -> eig(J D H), alpha_min = (2/pi) arctan(Im/Re)
+    evJDH = np.linalg.eigvals(J2 @ DB @ HB)
+    alpha_min_closed = ((2.0 / np.pi) * np.arctan(abs(evJDH[0].imag) / evJDH[0].real)
+                        if evJDH[0].real > 0.0 else 0.0)
+    # cruzamento independente: raizes s^alpha = lambda (ramo principal) vs Matignon
+    cross_bad = 0
+    for al in (0.6, 0.9, 1.0):
+        for w in (0.0, 5.0, 20.0, 60.0):
+            for lam in -np.linalg.eigvals((np.eye(2) - w * J2) @ DB @ HB):
+                th = abs(np.angle(lam))
+                # Re(s) < 0 com s = lam^(1/a) no ramo principal (th < a*pi)
+                root_stable = True if th >= al * np.pi else bool(np.cos(th / al) < 0.0)
+                if root_stable != bool(th > al * np.pi / 2.0):
+                    cross_bad += 1
+    # modelo A no fracionario: Re lambda < 0 => |arg| > pi/2 > alpha*pi/2
+    rngA = np.random.default_rng(31415)
+    min_ang_A = np.inf
+    for mm, edges in ((2, [(0, 1), (0, 1)]), (4, [(0, 1), (0, 2), (1, 3), (2, 3)])):
+        netA = Net(mm, edges, 0, mm - 1, mode="neumann", I=1.0, k=1.0, gamma=2.0)
+        gA_ = netA.minimizer(np.ones(mm))
+        HA_, DA_ = hessF_numeric(netA, gA_), np.diag(gA_)
+        RA = rngA.normal(size=(mm, mm)); AA_ = (RA - RA.T) / 2.0
+        for w in Ws:
+            lamA = np.linalg.eigvals(-(DA_ + w * AA_) @ HA_)
+            min_ang_A = min(min_ang_A, float(np.min(np.abs(np.angle(lamA)))))
+    out["matignon"] = dict(
+        model="D^alpha x = -(I - Omega J) D H x  [Matignon: |arg lambda| > alpha pi/2]",
+        alphas=alphas,
+        omega_c_frac_list=[wcs[a] for a in alphas],
+        alpha_min=alpha_min, alpha_min_closed=alpha_min_closed,
+        alpha_min_relerr=float(abs(alpha_min - alpha_min_closed) / alpha_min_closed),
+        omega_c_alpha1=wcs[1.0], omega_c_pred=wc_pred,
+        frac_delays_hopf=bool(all(w is None or w >= wc_pred - 1e-9
+                                  for w in wcs.values())),
+        stable_all_omega_below_alpha_min=bool(
+            all(wcs[a] is None for a in alphas if a < alpha_min)),
+        model_A_min_margin=float(min_ang_A - np.pi / 2.0),
+        crosscheck_root_vs_matignon_bad=int(cross_bad))
+
     fig, axes = plt.subplots(1, 2, figsize=(10.6, 3.9))
     ax = axes[0]
     for key, lab in (("A_m2_paralelos", "m = 2 (paralelos)"),
@@ -1348,6 +1421,36 @@ def test_casimir_hopf():
     plt.savefig(FIG + "fig6_casimir_hopf.png")
     plt.savefig(FIG + "fig6_casimir_hopf.svg", format="svg")
     plt.savefig(FIG + "fig6_casimir_hopf.pdf", metadata={"CreationDate": None})
+    plt.close()
+
+    # --- Fig. 7: caso fracionario — margem de Matignon e Omega_c(alpha) ---
+    fig, axes = plt.subplots(1, 2, figsize=(10.6, 3.9))
+    ax = axes[0]
+    wf = np.linspace(0.0, 60.0, 241)
+    for al in alphas:
+        ax.plot(wf, [_margem(w, al) for w in wf], label=rf"$\alpha = {al}$")
+    ax.axhline(0.0, color="r", ls="--", lw=1)
+    ax.set_xlabel(r"$\Omega$")
+    ax.set_ylabel(r"$\min|\arg\lambda| - \alpha\pi/2$")
+    ax.set_title("Matignon: margem de estabilidade")
+    ax.legend(fontsize=7, ncol=2)
+    ax = axes[1]
+    fin = [(a, w) for a, w in wcs.items() if w is not None]
+    ax.plot([a for a, _ in fin], [w for _, w in fin], "o-", color="C3",
+            label=r"$\Omega_c(\alpha)$")
+    ax.axvline(alpha_min, color="k", ls=":", lw=1.2,
+               label=rf"$\alpha_{{min}} = {alpha_min:.3f}$")
+    if wc_pred:
+        ax.axhline(wc_pred, color="C2", ls="--", lw=1,
+                   label=rf"$\Omega_c(1) = {wc_pred:.3f}$")
+    ax.set_xlabel(r"$\alpha$")
+    ax.set_ylabel(r"$\Omega_c(\alpha)$")
+    ax.set_title("Hopf fracionario: adiamento + limiar")
+    ax.legend(fontsize=8)
+    plt.tight_layout()
+    plt.savefig(FIG + "fig7_matignon_frac.png")
+    plt.savefig(FIG + "fig7_matignon_frac.svg", format="svg")
+    plt.savefig(FIG + "fig7_matignon_frac.pdf", metadata={"CreationDate": None})
     plt.close()
 
     RES["casimir_hopf"] = out

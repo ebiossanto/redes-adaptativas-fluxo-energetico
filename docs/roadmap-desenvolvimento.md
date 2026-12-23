@@ -39,11 +39,15 @@ Este documento organiza as ideias de desenvolvimento do trabalho em fases, do cu
 
 **Objetivo:** resolver os itens marcados como "Aberto" no trabalho.
 
-> **Status (2026-12-21):** desenvolvimento e continuidade em
+> **Status (2026-12-23):** desenvolvimento e continuidade em
 > `docs/teoria-aberto-desenvolvimento-continuidade.md`. **F2-3 FECHADO** — modelo A
 > (Onsager `−(D+ΩA)∇F`): teorema de estabilidade incondicional (qualquer m, Ω) + LaSalle;
 > modelo B (`−(I−ΩJ)D∇F`): Hopf exato `Ω_c = tr(DH)/tr(JDH)` verificado
 > (6,000 p/ k=[1,2]; Re(λ)|_{Ω_c} = 2,2e−16) com `tests/test_casimir_hopf.py`.
+> **Extensão fracionária FECHADO (2026-12-23)** — Ω_c(α) por Matignon (§3.4):
+> a ordem fracionária **adia** o Hopf (Ω_c(α) ≥ Ω_c(1): 6,000 → 10,16 → 32,13 → ∞),
+> α_min = 0,8767 (abaixo dele estável para todo Ω), modelo A preservado —
+> bloco `matignon` + `fig7_matignon_frac`.
 > **F2-2 FECHADO** — Proposição 2.2 provada (monotonia local de F no fluxo de Caputo
 > linearizado, lemma de ortogonalidade dos autovetores de `MH` e assíntota `t^(−2α)`)
 > + bloco `prop22` na chave `frac` + `tests/test_fractional.py` estendido.
@@ -54,14 +58,16 @@ Este documento organiza as ideias de desenvolvimento do trabalho em fases, do cu
 > (a forma `g⁻¹e^{−βF}` do enunciado não satisfaz Fokker-Planck), normalizabilidade
 > `σ < √(2(E²−c)/τ)`, extinção γ<1 persiste com σ>0, Arrhenius Kramers
 > (R² = 0,9988) — chave `gibbs` + `tests/test_stochastic_branch.py`.
-> Em curso: F2-3 fracionário Ω_c(α).
+> **Fila §5.1 CONCLUÍDA (2026-12-23)** — os quatro itens F2-1…F2-4 fechados;
+> restam extensões (§1.3 heterogêneos/Neumann/bacias, §3.6 dinâmica não linear
+> perto de Ω_c), a validação humana do F2-1 e a ponte modelo↔Lean.
 > **Nenhum outro item fechado.**
 
 | ID | Atividade | Entrega | Prioridade |
 |----|-----------|---------|------------|
 | F2-1 | Provar a dobra (saddle-node) para redes gerais (n > 2), usando redução por simetria + continuação numérica | Seção no paper ou anexo técnico | Média — ◐ **Provado c = 0 (2026-12-12) + c > 0 (2026-12-21):** c = 0: E_c(G) = h(K_min), Dijkstra com pesos k_e^(1/(1+γ)) (`docs/f2-1-dobra-redes-gerais.md` §3, revisão técnica 12/12; aguarda validação humana). **c > 0: teorema completo em `docs/teoria-aberto §1.2`** — lei de aresta (★) `(φ²−c)φ^{γ−1} = ki^{γ−1}`, funcional `E(I)` estritamente convexo, `E_c(G) = min_P min_I E_P(I)`, estabilidade `H ≻ 0 ⟺ I > I*` (lema de singularidade), `E_c` crescente em c — chave `foldC` + `tests/test_fold_cost.py` (3 grafos). Pendente: γ_e/c_e heterogêneos, Neumann, bacias, revisão humana |
 | F2-2 | Provar dissipação de F no fluxo fracionário de Caputo não linear e positividade (g > 0) | Proposição formal + teste numérico | Média — ◐ **Monotonia local PROVADA (2026-12-18):** Proposição 2.2 em `docs/teoria-aberto-desenvolvimento-continuidade.md` §2.2 (solução exata, lemma `vᵢᵀHvⱼ = 0` p/ λᵢ ≠ λⱼ, soma de `E_α²` decrescentes, assíntota `t^(−2α)`) + bloco `prop22` da chave `frac` + `tests/test_fractional.py`. Em aberto: monotonia **global** (não linear) e positividade g > 0 |
-| F2-3 | Estudar acoplamento de Casimir (Ω ≠ 0): convergência e bifurcação de Hopf (critério de Matignon) | Análise de estabilidade | ✅ **FECHADO (2026-12-15):** teorema (modelo A estável ∀ m, Ω — sem Hopf em Onsager) + Hopf exato no modelo B (`Ω_c = tr(DH)/tr(JDH)`, verificado) — `docs/teoria-aberto-desenvolvimento-continuidade.md` §3 + `tests/test_casimir_hopf.py`. Em aberto: Ω_c(α) fracionário e dinâmica não linear perto de Ω_c |
+| F2-3 | Estudar acoplamento de Casimir (Ω ≠ 0): convergência e bifurcação de Hopf (critério de Matignon) | Análise de estabilidade | ✅ **FECHADO (2026-12-15):** teorema (modelo A estável ∀ m, Ω — sem Hopf em Onsager) + Hopf exato no modelo B (`Ω_c = tr(DH)/tr(JDH)`, verificado) — `docs/teoria-aberto-desenvolvimento-continuidade.md` §3 + `tests/test_casimir_hopf.py`. **Fracionário fechado (2026-12-23):** Ω_c(α) por Matignon (§3.4) — a ordem fracionária **adia** o Hopf (Ω_c(α) ≥ Ω_c(1)), α_min = 0,8767, modelo A preservado — bloco `matignon` + `fig7`. Em aberto: dinâmica não linear perto de Ω_c |
 | F2-4 | Desenvolver versão estocástica (ruído multiplicativo) e selecionar ramos para γ < 1 | Simulações estocásticas | ✅ **FECHADO (2026-12-23):** modelo `σ·g·dW` + transformação log; **correções**: lei estacionária `π(g) ∝ g⁻²e^(−βℱ(g))` com `ℱ = ∫F'/g` (a do doc `g⁻¹e^{−βF}` não satisfaz Fokker-Planck), normalizabilidade `σ < σ_crit` p/ γ>1, extinção γ<1 **persiste** com σ>0 (não há refúgio pelo ruído); Kramers no escape do ramo interior: `ln τ` vs `1/σ²` **R² = 0,9988** — `docs/teoria-aberto §4.2`, chave `gibbs` + `tests/test_stochastic_branch.py` |
 
 ---

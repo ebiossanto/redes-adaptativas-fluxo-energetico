@@ -2,7 +2,7 @@
 
 Este documento descreve os próximos passos recomendados para o desenvolvimento, manutenção e expansão do projeto **OTRA**. Ele organiza o trabalho em três áreas principais: **Lean (compilação formal)**, **Pacote Python local** e **Suite pytest (expansão de testes)**.
 
-> **Decisão do autor (18/12/2026):** o trabalho **não será publicado** — sem arXiv, periódico, Zenodo ou PyPI como meta. O objetivo é terminá-lo e aprender com ele. As seções e marcos de publicação abaixo ficam como **registro histórico** do preparativo, não como pendências. Prioridades atuais: validação humana do F2-1 (roteiro em `docs/f2-1-roteiro-validacao-humana.md`), F2-3 fracionário Ω_c(α) e ponte modelo↔Lean. F2-2, F2-4 (Gibbs/Kramers, fechado em 23/12/2026) e F2-3 estão fechados e incorporados ao artigo.
+> **Decisão do autor (18/12/2026):** o trabalho **não será publicado** — sem arXiv, periódico, Zenodo ou PyPI como meta. O objetivo é terminá-lo e aprender com ele. As seções e marcos de publicação abaixo ficam como **registro histórico** do preparativo, não como pendências. Prioridades atuais: validação humana do F2-1 (roteiro em `docs/f2-1-roteiro-validacao-humana.md`), dinâmica não linear perto de Ω_c e ponte modelo↔Lean. F2-2, F2-3 (incl. fracionário Ω_c(α), 23/12/2026) e F2-4 (Gibbs/Kramers, fechado em 23/12/2026) estão fechados e incorporados ao artigo.
 
 > **Teoria em aberto (F2-1…F2-4):** o desenvolvimento e o plano de continuidade das
 > extensões teóricas (dobra com c > 0, fluxo fracionário, acoplamento de Casimir/Hopf,
@@ -93,8 +93,8 @@ twine upload dist/*
 ## 3. Expandir a suite pytest
 
 ### 3.1. Estrutura atual
-- 21 testes em 13 arquivos (`test_theorem_A.py`, `test_theorem_B.py`, `test_theorem_C.py`, `test_theorem_2.py`, `test_pitchfork.py`, `test_chain_transcritical.py`, `test_fold.py`, `test_fractional.py`, `test_fold_general.py`, `test_fold_network_theorem.py`, `test_fold_cost.py`, `test_casimir_hopf.py`, `test_stochastic_branch.py`).
-- Todos os 21 testes passam (`python -m pytest tests/` — baseline 15 passed em 64 s em 15/12/2026; `test_fold_cost.py` (+3) adicionado em 21/12/2026; `test_stochastic_branch.py` (+3, F2-4) adicionado em 23/12/2026; os testes gravam em diretório temporário via `OTRA_OUTDIR` e não reescrevem `results.json`).
+- 22 testes em 13 arquivos (`test_theorem_A.py`, `test_theorem_B.py`, `test_theorem_C.py`, `test_theorem_2.py`, `test_pitchfork.py`, `test_chain_transcritical.py`, `test_fold.py`, `test_fractional.py`, `test_fold_general.py`, `test_fold_network_theorem.py`, `test_fold_cost.py`, `test_casimir_hopf.py`, `test_stochastic_branch.py`).
+- Todos os 22 testes passam (`python -m pytest tests/` — baseline 15 passed em 64 s em 15/12/2026; `test_fold_cost.py` (+3) adicionado em 21/12/2026; `test_stochastic_branch.py` (+3, F2-4) em 23/12/2026; `test_casimir_hopf.py` (+1, Matignon Ω_c(α)) em 23/12/2026; os testes gravam em diretório temporário via `OTRA_OUTDIR` e não reescrevem `results.json`).
 
 ### 3.2. Como adicionar um novo teste
 
@@ -217,7 +217,7 @@ jobs:
 |---|------|
 | ✅ | **Lean** compilado (opção A ou B). |
 | ✅ | **Pacote Python** `otra` buildado e pronto para `twine upload`. |
-| ✅ | **Suite pytest** com 21 testes (todos verdes). |
+| ✅ | **Suite pytest** com 22 testes (todos verdes). |
 | ✅ | **README.md** criado com descrição completa, propósito e sugestões de aplicação. |
 | ✅ | **CONTINUITY.md** criado com orientações detalhadas para Lean, PyPI e pytest. |
 | ⏳ | **Subir ao GitHub** (ver passo‑a‑passo abaixo). |
@@ -254,7 +254,7 @@ Após o push, o repositório estará disponível em https://github.com/seu_usuar
 - `CONTINUITY.md` – roteiro de desenvolvimento (Lean, pacote local, pytest).
 - `pyproject.toml` – configuração do pacote Python.
 - `codigo/otra_unified.py` – núcleo numérico.
-- `tests/` – suite de testes (21 testes).
+- `tests/` – suite de testes (22 testes).
 - `lean_project/` – prova de conceito Lean 4 (`Otra.lean` núcleo puro + `Otra/Lyapunov.lean` com Mathlib; `lakefile.toml` com as duas bibliotecas; esqueletos antigos em `_arquivo/`).
 - `.gitignore` – para ignorar `__pycache__`, `.lean`, `dist/`, `results.json`, etc.
 

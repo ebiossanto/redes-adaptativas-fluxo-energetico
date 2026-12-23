@@ -14,7 +14,10 @@
 > estacionária corrigida `π(g) ∝ g⁻²e^(−βℱ)` (a do doc não satisfaz
 > Fokker-Planck — §4.2), normalizabilidade `σ < √(2(E²−c)/τ)`, extinção de γ < 1
 > persiste com σ > 0, e Kramers na dobra com `ln τ` linear em `1/σ²` (R² = 0,9988) —
-> chave `gibbs` + `tests/test_stochastic_branch.py`.
+> chave `gibbs` + `tests/test_stochastic_branch.py`. **F2-3 fracionário FECHADO
+> (23/12):** Ω_c(α) computado por Matignon (§3.4) — **correção:** a ordem
+> fracionária *adia* o Hopf (Ω_c(α) ≥ Ω_c(1); 6,000 → 10,16 → 32,13 → ∞),
+> α_min = 0,8767 (abaixo dele estável para todo Ω) — bloco `matignon` + `fig7`.
 
 Este documento desenvolve os quatro itens de teoria em aberto do projeto OTRA-γ e fixa a
 continuidade do trabalho: enunciados, estratégias de prova, verificação numérica e próximos
@@ -451,13 +454,34 @@ no modelo A a estabilidade é incondicional (3.2). *Obs. de método: a primeira 
 desta nota usou `(I − ΩJ)D·H` com a leitura de Onsager e foi **refutada pela própria
 checagem*** (`tr(J·D·H) ≠ 0`) — a correção separou os dois modelos.*
 
-### 3.4 Caso fracionário (Matignon)
+### 3.4 Caso fracionário (Matignon) — Ω_c(α) COMPUTADO (2026-12-23)
 
 Para `D_t^α x = M·x`, estabilidade sse `|arg λ_i(M)| > α·π/2` (Matignon, já citado
-no artigo). Com α < 1 o setor instável alarga-se ao redor do eixo positivo → para o
-modelo B, `Ω_c(α) ≤ Ω_c(1)` (a ordem fracionária **adianta** o Hopf); para o modelo A,
-margem de estabilidade `|arg λ| ≥ π/2 > απ/2` é preservada — **sem Hopf também no
-caso fracionário**. A computação numérica de Ω_c(α) permanece aberta (3.6).
+no artigo). **Correção (2026-12-23):** a nota anterior dizia "o setor instável
+alarga-se ao redor do eixo positivo → Ω_c(α) ≤ Ω_c(1) (a ordem fracionária
+**adianta** o Hopf)" — a desigualdade estava **invertida**. Com α < 1 o cone
+instável `{|arg λ| ≤ απ/2}` é mais **estreito** que o semiplano `Re λ > 0`, então
+autovalores pós-Hopf (`Re λ > 0`, logo acima de Ω_c(1), onde arg ≈ ±π/2) continuam
+**estáveis**: a ordem fracionária **ADIA** o Hopf.
+
+- **Modelo A:** `Re λ < 0 ⇒ |arg λ| ≥ π/2 > απ/2` para todo α — **sem Hopf também
+  no caso fracionário** (margem mínima numérica 0,008 rad na grade Ω ∈ [0,50]).
+- **Modelo B (m = 2, k = [1,2]):** com `L = −(I − ΩJ)·D·H`, a instabilidade
+  fracionária exige `|arg(−μ)| ≤ απ/2`, só alcançável para α > α_min. Varredura
+  α × Ω (chave `hopf`, bloco `matignon`; bisseção em Ω com Ω_max = 10⁷):
+
+  | α | 0,50 | 0,70 | 0,80 | 0,85 | 0,90 | 0,95 | 1,00 |
+  |---|---|---|---|---|---|---|---|
+  | Ω_c(α) | ∞ | ∞ | ∞ | ∞ | **32,13** | **10,16** | **6,000** |
+
+  `Ω_c(1) = 6,000` reproduz `tr(DH)/tr(JDH)` (rel. 10⁻⁹) e **Ω_c(α) ≥ Ω_c(1) para
+  todo α**, monotônica. **Limiar:** `α_min = 0,8767134` — abaixo dele o modelo B é
+  estável para **todo Ω** (bisseção vs forma fechada `(2/π)·arctan(Im/Re)` do
+  autovalor de `J·D·H`: rel. 8,5×10⁻⁸). Verificação independente: raízes
+  `s^α = λ` no ramo principal × critério de Matignon — 0 divergências em 96
+  autovalores.
+- Figura: `figuras/fig7_matignon_frac.png` (esq. margem `min|arg λ| − απ/2` vs Ω
+  para cada α; dir. Ω_c(α) com α_min e a reta Ω_c(1)).
 
 ### 3.5 Verificação — como reproduzir
 
@@ -466,13 +490,16 @@ python codigo/otra_unified.py hopf      # chave F2-3 (alias: F2-3)
 python -m pytest tests/test_casimir_hopf.py -q   # 1 passed
 ```
 
-Saída: `results.json` → `casimir_hopf` (modelos A/B, Ω_c, autovalores) +
-`figuras/fig6_casimir_hopf.png` (painel esquerdo: max Re λ do modelo A; direito:
-min Re λ do modelo B com Ω_c marcado).
+Saída: `results.json` → `casimir_hopf` (modelos A/B, Ω_c, autovalores + bloco
+`matignon` com Ω_c(α)/α_min) + `figuras/fig6_casimir_hopf.png` (painel esquerdo:
+max Re λ do modelo A; direito: min Re λ do modelo B com Ω_c marcado) +
+`figuras/fig7_matignon_frac.png` (§3.4).
 
 ### 3.6 Aberto
 
-1. Ω_c(α) no caso fracionário (Matignon aplicado aos autovalores de B).
+1. ~~Ω_c(α) no caso fracionário (Matignon aplicado aos autovalores de B).~~
+   ✅ **FECHADO (2026-12-23)** — §3.4: Ω_c(α) computado (adiamento do Hopf,
+   α_min = 0,8767) + `fig7_matignon_frac`.
 2. Simulação **não linear** do modelo B perto de Ω_c (ciclo limite? a instabilidade
    linear é confirmada; o atrator não linear é a pergunta).
 3. Nível de detalhe na redação da Prop. 5.3 do artigo (modelo A vs B) — decisão de
@@ -586,13 +613,13 @@ du_e = [ (Δφ_e² − c − k_e·e^{(γ−1)u_e})/τ − σ²/2 ]·dt + σ·dW_
 | ~~2~~ | ~~F2-2 monotonia local (Prop. 2.2)~~ | ✅ **FECHADO 2026-12-18:** prova em §2.2 (lemma de ortogonalidade + monotonia + `t^(−2α)`) + bloco `prop22` da chave `frac` + extensão de `test_fractional.py` | concluído |
 | ~~3~~ | ~~F2-1 c > 0 (§1.2)~~ | ✅ **FECHADO 2026-12-21:** teorema completo em §1.2 (lei de aresta (★), funcional convexo, limite inferior + exatidão + estabilidade `H≻0 ⟺ I>I*` via lema de singularidade) + chave `foldC` + `tests/test_fold_cost.py` (3 grafos) | concluído |
 | ~~4~~ | ~~F2-4 Gibbs/Kramers (§4.2)~~ | ✅ **FECHADO 2026-12-23:** lei corrigida `π ∝ g⁻²e^(−βℱ)` (KS 9,2×10⁻³ vs 5,2×10⁻¹ do doc), normalizabilidade `σ < σ_crit`, extinção γ<1 persiste + Arrhenius Kramers (R² = 0,9988) + chave `gibbs` + `tests/test_stochastic_branch.py` | concluído |
-| 5 | F2-3 fracionário Ω_c(α) (§3.4) | varredura α × Ω + teste | pequeno |
+| ~~5~~ | ~~F2-3 fracionário Ω_c(α) (§3.4)~~ | ✅ **FECHADO 2026-12-23:** varredura α × Ω com critério de Matignon — Ω_c(α) **≥** Ω_c(1) (adiamento; correção da desigualdade do §3.4), α_min = 0,8767 (estável p/ todo Ω abaixo), Ω_c(1) = 6,000 = tr(DH)/tr(JDH), crosscheck raízes × Matignon — bloco `matignon` na chave `hopf` + `fig7` + teste em `test_casimir_hopf.py` | concluído |
 
 ### 5.2 Rotina de verificação
 
 ```powershell
 Set-Location "D:\Redes adaptativas\repositorio-github\redes-adaptativas-fluxo-energetico"
-python -m pytest tests/ -q            # 21 passed (baseline 2026-12-23)
+python -m pytest tests/ -q            # 22 passed (baseline 2026-12-23)
 python codigo/otra_unified.py frac    # Prop. 6 / F2-2
 python codigo/otra_unified.py foldG foldH foldC   # F2-1 (c = 0 e c > 0)
 python codigo/otra_unified.py gibbs   # F2-4 (Gibbs corrigida + Kramers)
@@ -617,7 +644,10 @@ alteração de workflow.
   verificação exata do fluxo linearizado.
 - **F2-3:** ✅ **FECHADO (2026-12-15):** teorema do modelo A escrito (§3.2) + Prop. do
   modelo B com Ω_c fechado (§3.3) + teste automatizado `test_casimir_hopf.py`.
-  Restam apenas os itens fracionário/não linear (§3.6), que são extensões.
+  **Extensão fracionária FECHADA (2026-12-23):** Ω_c(α) por Matignon (§3.4) —
+  com a correção de que a ordem fracionária **adia** o Hopf (Ω_c(α) ≥ Ω_c(1)),
+  α_min = 0,8767 e modelo A preservado — bloco `matignon` + `fig7` + teste
+  `test_matignon_fractional_hopf`. Restam os itens não linear e de redação (§3.6).
 - **F2-4:** ✅ **FECHADO (2026-12-23):** lei estacionária corrigida
   `π(g) ∝ g⁻²e^(−βℱ)` confirmada por KS (9,2×10⁻³ vs 5,2×10⁻¹ da forma do doc),
   normalizabilidade `σ < σ_crit` verificada, extinção γ<1 persistindo com σ > 0
