@@ -1,4 +1,4 @@
-# Redes Adaptativas por Fluxo de Energia: um modelo unificado Onsager–Prigogine–Odum, com teoremas de Lyapunov, índice de Morse de Hodge e bifurcações exatas
+# Redes Adaptativas por Fluxo de Energia: um modelo de gradiente inspirado em Onsager, Prigogine e Odum, com teoremas de Lyapunov, índice de Morse de Hodge e bifurcações exatas
 
 **Euzébio Soares dos Santos**  
 Versão de trabalho consolidada — 18/12/2026 (base de 29/11/2026, com F2-2 e F2-3 incorporados)  
@@ -44,13 +44,13 @@ Três tradições teóricas clássicas descrevem fenômenos relacionados, mas hi
 2. As **estruturas dissipativas** de Ilya Prigogine, que explicam a auto-organização de sistemas abertos longe do equilíbrio.
 3. O **princípio da potência máxima** de Howard T. Odum, segundo o qual sistemas naturais tendem a maximizar o processamento de potência útil, com eficiência ótima próxima de 1/2.
 
-Este trabalho mostra que essas três tradições são faces de um mesmo problema. A partir de uma única lei de adaptação de condutâncias, derivamos um funcional de custo F(g) cujos minimizadores descrevem o Estado Estacionário Fora do Equilíbrio (NESS) da rede. Demonstramos, sob hipóteses explicitadas, a convergência ao único minimizador (Teorema 1, condicional), a estabilidade espectral via decomposição de Hodge, uma identidade estacionária exata entre dissipação e custos — da qual a regra do meio de Odum–Pinkerton emerge no caso quadrático sem custo linear — e pontos críticos exatos de bifurcação.
+Este trabalho enquadra essas três tradições como inspirações complementares de um mesmo modelo de gradiente: a partir de uma única lei de adaptação de condutâncias, derivamos um funcional de custo F(g) cujos minimizadores descrevem o Estado Estacionário Fora do Equilíbrio (NESS) da rede. Não se trata de um axioma de "unificação" das três tradições — que são historiograficamente distintas e em parte conflitantes (ver `docs/revisao-bibliografica-formal.md`) — mas de um único modelo que as toma como referências. Demonstramos, sob hipóteses explicitadas, a convergência ao único minimizador (Teorema 1, condicional), a estabilidade espectral via decomposição de Hodge, uma identidade estacionária exata entre dissipação e custos — da qual a regra do meio de Odum–Pinkerton emerge no caso quadrático sem custo linear — e pontos críticos exatos de bifurcação.
 
 O rascunho inicial deste projeto propunha simulações de rede de três nós e a noção de "bifurcação de Prigogine" induzida por ruído. Mostramos aqui que essa interpretação não se sustenta para o modelo linear (γ = 2, c = 0), que tem minimizador único e estável (sem bifurcação, Teorema 3); bifurcações exigem extensões com custo côncavo (γ < 1), custo linear de manutenção (c > 0) ou impedância de fonte finita.
 
 ---
 
-## 2. O modelo unificado OTRA-γ
+## 2. O modelo OTRA-γ (gradiente com três inspirações)
 
 ### 2.1 Definição da rede e da fonte
 
@@ -294,13 +294,15 @@ Limitação: no esquema L1 explícito com passo h = 0,2 e α = 0,5, F não é mo
 
 **Relação com Physarum e caminhos mínimos.** A emergência do canal mais curto sob Dirichlet (Teorema 4d) ecoa Bonifaci, Mehlhorn & Varma (Physarum computa caminhos mínimos) e Tero et al. (design de redes adaptativas inspirado em biologias).
 
-**Referências chave:** Onsager (1931), Prigogine (1947), Glansdorff & Prigogine (1971), Odum & Pinkerton (1955), Odum (1996), Landauer (1961), Lim (2020), Matignon (1996), Podlubny (1999).
+**Fronteira com a literatura recente (revisão bibliográfica formal: `docs/revisao-bibliografica-formal.md`).** Dhanuka, Flamholz, Murugan & Goyal (2025) descrevem uma transição **discontínua** collapse→NESS acima de um drive crítico em "living circuits" (limiar por busca numérica no simplex de condutâncias); Klemm & Martens (2023, 2024) encontram saddle-node e transições não locais em motifs e redes vasculares, com calibração de γ. O fenômeno de dobra/colapso crítico em rede adaptativa **não é novo** — o que este trabalho agrega é a caracterização **exata** `E_c(G) = min_P min_I E_P(I)` com prova escrita (pendente de validação humana), o vínculo Betti↔estabilidade (Teorema 3) e o pacote fracionário (`Ω_c(α)` com limiar `α_min`). Nenhuma referência encontrada na rodada 1 combina esses três elementos; as limitações da busca (bases formais, revisão por pares) estão declaradas na §6 do documento de revisão.
+
+**Referências chave:** Onsager (1931), Prigogine (1947), Glansdorff & Prigogine (1971), Odum & Pinkerton (1955), Odum (1996), Landauer (1961), Hu & Cai (2013), Lim (2020), Matignon (1996), Podlubny (1999), Klemm & Martens (2023, 2024), Dhanuka et al. (2025).
 
 ---
 
 ## 6. Conclusão e trabalhos futuros
 
-Unificamos Onsager, Prigogine e Odum num único funcional F(g) e numa única lei de adaptação, obtendo resultados exatos de convergência, estabilidade espectral, identidade estacionária entre dissipação e custo (com a regra do meio como caso c = 0, γ = 2) e bifurcações. O trabalho fornece uma base matemática para prever o comportamento de redes adaptativas descentralizadas, com verificação numérica rigorosa.
+Tomamos Onsager, Prigogine e Odum como três inspirações complementares de um único funcional F(g) e de uma única lei de adaptação — não como axiomas de uma unificação — e obtivemos resultados exatos de convergência, estabilidade espectral, identidade estacionária entre dissipação e custo (com a regra do meio como caso c = 0, γ = 2) e bifurcações. O trabalho fornece uma base matemática para prever o comportamento de redes adaptativas descentralizadas, com verificação numérica rigorosa.
 
 Estado em 23/12/2026 e trabalhos restantes, na ordem do gargalo: (1) **validação humana da prova F2-1** (dobra em redes gerais, c = 0 e c > 0) pelo autor — roteiro em `docs/f2-1-roteiro-validacao-humana.md`; só depois ela entra como resultado citado; (2) monotonia global e positividade do fluxo fracionário não linear; (3) dinâmica não linear do modelo B perto de Ω_c; (4) ponte modelo↔Lean, derivando as hipóteses hoje explícitas do funcional/rede concretos; (5) validação experimental em hardware. F2-2, F2-3 (incl. Ω_c(α) fracionário), F2-4 (versão estocástica, Gibbs/Kramers) e as extensões §1.3 da F2-1 (γ_e/c_e heterogêneos, Neumann + γ ≥ 1, bacias de atração) estão fechados e incorporados acima (Proposição 6.1, Teorema 7, §4.2 e §1.4–§1.6 do doc de continuidade).
 

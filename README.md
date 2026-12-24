@@ -2,11 +2,11 @@
 
 ## Visão geral
 
-**OTRA** (**O**perador **T**ermodinâmico de **R**edes **A**daptativas — nome adotado em `anexos/rascunho-inicial.md`) é um pacote Python de reprodução numérica do modelo unificado Onsager‑Prigogine‑Odum para redes de fluxo de energia. O projeto combina:
+**OTRA** (**O**perador **T**ermodinâmico de **R**edes **A**daptativas — nome adotado em `anexos/rascunho-inicial.md`) é um pacote Python de reprodução numérica do OTRA-γ, um modelo de gradiente inspirado em Onsager‑Prigogine‑Odum para redes de fluxo de energia. O projeto combina:
 
 * **Modelagem em Lean 4** – uma prova de conceito formal (`lean_project/`): o Teorema 2 corrigido (identidade estacionária dissipação–custo e a "regra do meio" no caso c = 0, γ = 2) em `Otra.lean`, núcleo puro sem Mathlib, e os **quatro itens** do Teorema 1 (invariância do ortante, identidade de Lyapunov/monotonia de F, convexidade estrita de F, coercividade/minimizador/convergência) em `Otra/Lyapunov.lean`, `Otra/Theorem1.lean` e `Otra/Convergence.lean` com Mathlib — todos sem `sorry`, com auditoria de axiomas na CI — formalização **condicional sob hipóteses explícitas** (concavidade de J, coercividade de F, existência de solução global e afastamento da fronteira assumidos; ver tabela da fronteira modelo↔Lean abaixo).
 * **Implementação numérica em Python** – o módulo `codigo/otra_unified.py` resolve as equações diferenciais ordinárias (via `scipy.integrate.solve_ivp`), calcula o minimizador do funcional (`L‑BFGS‑B`), e inclui seis grupos de testes (Teoremas A‑F) que verificam propriedades de estabilidade, pitchfork, transcítica, dobra e memória fracionária, entre outros.
-* **Suite de testes pytest** – vinte e dois testes (funções) em treze arquivos (`test_fold_network_theorem.py`, `test_fold_general.py`, `test_fold_cost.py`, `test_theorem_A.py`, `test_theorem_B.py`, `test_theorem_C.py`, `test_theorem_2.py`, `test_pitchfork.py`, `test_chain_transcritical.py`, `test_fold.py`, `test_fractional.py`, `test_casimir_hopf.py`, `test_stochastic_branch.py`) que validam a geração do ficheiro `results.json` e os resultados esperados (ver `docs/relatorio-reproducao.md` para a comparação com a tabela do artigo).
+* **Suite de testes pytest** – vinte e quatro testes (funções) em quatorze arquivos (`test_fold_network_theorem.py`, `test_fold_general.py`, `test_fold_cost.py`, `test_theorem_A.py`, `test_theorem_B.py`, `test_theorem_C.py`, `test_theorem_2.py`, `test_pitchfork.py`, `test_chain_transcritical.py`, `test_fold.py`, `test_fractional.py`, `test_casimir_hopf.py`, `test_stochastic_branch.py`, `test_sec13.py`) que validam a geração do ficheiro `results.json` e os resultados esperados (ver `docs/relatorio-reproducao.md` para a comparação com a tabela do artigo).
 * **Estado e destino (23/12/2026)** – F2-2 (monotonia local de F no fluxo fracionário, Prop. 6.1 do artigo), F2-3 (Casimir/Hopf, Teorema 7) e F2-4 (Gibbs/Kramers, §4.2) fechados e incorporados ao artigo; F2-1 (dobra em redes gerais, c = 0) aguarda validação humana do autor. Por decisão do autor, o trabalho **não será publicado** (sem arXiv, periódico, Zenodo ou PyPI como meta): o objetivo é terminá-lo e aprender com ele. O histórico de preparativos de publicação permanece nos documentos como registro.
 
 ### Fronteira modelo↔Lean
@@ -105,6 +105,8 @@ exageradas). "Status" reflete a última verificação documental (2026-12-18); o
 * `docs/analise-trabalho.md` — análise do corpo de trabalho (contribuições, limitações, itens abertos).
 * `docs/teoria-aberto-desenvolvimento-continuidade.md` — provas e estado de F2-1…F2-4 (F2-2, F2-3 e F2-4 fechados; F2-1 aguarda validação humana).
 * `docs/f2-1-roteiro-validacao-humana.md` — roteiro passo a passo para o autor validar a prova F2-1 (gargalo atual).
+
+* `docs/revisao-bibliografica-formal.md` — revisão bibliográfica formal (prior art, originalidade, enquadramento "três inspirações"; rodada 1 concluída, pendências na §6).
 * `docs/submissao-arxiv.md` — registro histórico do preparativo de submissão (F1-3); fora de escopo desde 18/12/2026.
 * `docs/documento-linguagem-simples.md` — divulgação em linguagem simples (F1-4).
 * `CITATION.cff` / `CITATION.bib` — como citar este trabalho.

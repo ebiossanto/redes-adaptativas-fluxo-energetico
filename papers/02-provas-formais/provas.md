@@ -24,7 +24,7 @@ J(g) = min_{ψ ∈ ℝ^n} { Σ_{e∈E} g_e (Δψ_e)² + g_s (E − uᵀψ)² }.
 
 Pelo teorema do envelope, o gradiente do co-conteúdo em relação às condutâncias satisfaz ∂J/∂g_e = (Δφ_e)² (esta identidade é demonstrada separadamente para cada condição de contorno na §3.1).
 
-A lei não-linear unificada de adaptação para cada aresta e ∈ E é
+A lei não-linear comum de adaptação para cada aresta e ∈ E é
 
 τ · dg_e/dt = g_e · ( (Δφ_e)² − c − k · g_e^(γ−1) ),
 

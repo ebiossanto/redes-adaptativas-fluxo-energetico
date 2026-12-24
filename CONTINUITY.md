@@ -9,6 +9,15 @@ Este documento descreve os próximos passos recomendados para o desenvolvimento,
 > versão estocástica) estão em
 > [`docs/teoria-aberto-desenvolvimento-continuidade.md`](docs/teoria-aberto-desenvolvimento-continuidade.md).
 
+> **Revisão bibliográfica formal (2026-12-24):** iniciada em
+> [`docs/revisao-bibliografica-formal.md`](docs/revisao-bibliografica-formal.md)
+> (rodada 1: 8 frentes; pendências de bases formais e revisão por pares na §6 do
+> documento). Em paralelo, todo o repositório foi reenquadrado: o OTRA-γ é um
+> **modelo de gradiente com três inspirações (Onsager, Prigogine, Odum)** — sem
+> "unificação" — e "teorema" ficou reservado aos resultados de fato provados
+> (Teoremas 1–4 e 7; a extensão heterogênea do §1.4 do doc de teoria foi
+> rebaixada a **Proposição** por pendência de validação humana).
+
 ---
 
 ## 1. Compilar o Lean (verificação formal)

@@ -254,7 +254,7 @@ artigo (mesma ressalva do teorema c = 0).*
 
 ### 1.4 γ_e e c_e heterogêneos por aresta
 
-**Teorema (extensão do §1.2).** Cada aresta `e` tem seu próprio par
+**Proposição (extensão do §1.2; enunciada como proposição por pendência de validação humana, §1.3 item 4).** Cada aresta `e` tem seu próprio par
 `(k_e, γ_e, c_e)`, todos com `γ_e < 1`. A estacionariedade por aresta vira a **lei
 de aresta generalizada**
 
@@ -271,7 +271,7 @@ E_P(I) = I/g_s + Σ_{e∈P} Φ_e(I),   E_P''(I) = Σ Φ_e''(I) > 0,
 
 ou seja **estritamente convexo mesmo com parâmetros distintos**: existe mínimo
 único `I*` (`E_P'(I*) = 0`) e, para `E > E_c(P)`, exatamente dois ramos
-`I− < I* < I+`. A prova do §1.2 passa aresta a aresta (cada `(★_e)` tem o mesmo
+`I− < I* < I+`. O argumento do §1.2 passa aresta a aresta (cada `(★_e)` tem o mesmo
 limite `i → 0` dominado por `c_e`), logo
 
 ```
@@ -301,6 +301,10 @@ e é rejeitado explicitamente.
 - na dobra `|λ_min| ≤ 1,44×10⁻⁹` (singularidade) e `‖∇F‖_∞ ≤ 3,11×10⁻¹⁵`;
 - a lei `(★_e)` fecha com resíduo ≤ **3,11×10⁻¹⁵**;
 - caso uniforme reproduz o `foldC` com `rel < 10⁻¹⁰` (mesmo `I*`, `E_c`, ramos).
+
+*Status (2026-12-24): argumento de extensão do §1.2 (mesma estrutura de prova) +
+verificação numérica completa em 3 grafos heterogêneos; revisão humana pendente
+(§1.3, item 4) — por isso enunciado como **Proposição**, não Teorema.*
 
 ### 1.5 Modo Neumann (corrente imposta) e γ ≥ 1
 

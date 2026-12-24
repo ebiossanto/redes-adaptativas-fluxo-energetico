@@ -1,6 +1,6 @@
 # Resumo do Trabalho — Documento para Revisão
 
-**Título:** Redes Adaptativas por Fluxo de Energia: um modelo unificado Onsager–Prigogine–Odum, com teoremas de Lyapunov, índice de Morse de Hodge e bifurcações exatas
+**Título:** Redes Adaptativas por Fluxo de Energia: um modelo de gradiente inspirado em Onsager, Prigogine e Odum, com teoremas de Lyapunov, índice de Morse de Hodge e bifurcações exatas
 
 **Autor:** Euzébio Soares dos Santos
 **Repositório:** https://github.com/ebiossanto/redes-adaptativas-fluxo-energetico
@@ -25,7 +25,7 @@ e mostra que essa lei é um **fluxo de gradiente** do funcional
 F(g) = −J(g) + c·Σg + (k/γ)·Σg^γ
 ```
 
-onde J é o co-conteúdo de Joule. A partir daí, **três tradições clássicas** — termodinâmica de processos irreversíveis (Onsager), estruturas dissipativas (Prigogine) e princípio da potência máxima (Odum) — são mostradas sendo **faces de um mesmo problema**:
+onde J é o co-conteúdo de Joule. A partir daí, **três tradições clássicas** — termodinâmica de processos irreversíveis (Onsager), estruturas dissipativas (Prigogine) e princípio da potência máxima (Odum) — são tomadas como **inspirações complementares de um mesmo modelo de gradiente**:
 
 1. **Teorema 1 (condicional)** — para γ > 1, F é estritamente convexa; sob convexidade de −J, coercividade de F e minimizador interior (a provar por condição de contorno), toda condição inicial positiva converge ao único NESS (Lyapunov estrita).
 2. **Teorema 2** — no NESS vale a **identidade estacionária geral** D = γ·C_γ + (1−γ)·c·Σg entre dissipação e custo. A "regra do meio" de Odum–Pinkerton (D = 2M) é **caso especial exato apenas para c = 0 e γ = 2**; para c > 0 vale D = 2M − c·Σg. Com potencial imposto, o NESS maximiza potência líquida (Odum/Jacobi); com corrente imposta, minimiza dissipação + manutenção (Thomson/Prigogine).
@@ -61,7 +61,7 @@ Projetos correlatos no mesmo espaço de trabalho: **Relações ecológicas** (fo
 
 | Eixo | Documento | Conteúdo central |
 |---|---|---|
-| **A. Modelo unificado OTRA-γ** | `papers/01` | Lei única, funcional F, Teoremas 1–4, Propostas 5–6, verificação numérica |
+| **A. Modelo OTRA-γ (gradiente com três inspirações)** | `papers/01` | Lei única, funcional F, Teoremas 1–4, Propostas 5–6, verificação numérica |
 | **B. Provas formais** | `papers/02` | Demonstrações do Teorema 1 (convergência condicional) e Teorema 3 (espectro de Hodge–Morse) |
 | **C. Extensão alta dimensão** | `papers/03` | Hessiano projetado por Hodge, índice de Morse, dobra em redes gerais, precisão ≤ 3e-9 |
 | **D. Computação resiliente** | `papers/04` | Índice R* em hardware (Julia + Verilog RTL), ponte com a termodinâmica da informação (Landauer) |
@@ -92,7 +92,7 @@ O script `codigo/otra_unified.py` reproduz a tabela de verificação do artigo. 
 
 ## 5. Pontos fortes (para a revisão valorizar)
 
-1. **Unificação teórica original** — Onsager + Prigogine + Odum num único funcional F e numa única lei, com MPP e produção mínima como faces dualistas interpoladas pela impedância da fonte.
+1. **Enquadramento como modelo de gradiente com três inspirações** — Onsager + Prigogine + Odum tomados como referências complementares de um único funcional F e de uma única lei (não como axiomas de uma unificação), com MPP e produção mínima tratados como faces dualistas interpoladas pela impedância da fonte.
 2. **Resultados exatos, não apenas heurísticos** — convergência ao minimizador (sob hipóteses explícitas), identidade estacionária entre dissipação e custo (regra do meio no caso c = 0, γ = 2), espectro exato via Hodge, pontos críticos fechados.
 3. **Verificação numérica rigorosa e agora rastreável** — 11/11 linhas da tabela do artigo reproduzidas, com relatório linha a linha.
 4. **Correção de equívocos comuns** — "bifurcação de Prigogine" no rascunho inicial; interpretação de Prigogine; papel real de γ, c e g_s nas bifurcações.

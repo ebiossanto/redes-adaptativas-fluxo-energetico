@@ -10,7 +10,7 @@ O trabalho se organiza em quatro eixos interligados, todos produzidos em portugu
 
 | Eixo | Arquivo/fonte | Conteúdo central |
 |------|---------------|------------------|
-| **A. Modelo unificado OTRA-γ** | `Redes adaptativas por fluxo de energia um modelo unificado Onsager–Prigogine–Odu.md` | Lei única de adaptação de condutâncias, funcional F(g), teoremas 1–4, propostas 5–6, verificação numérica |
+| **A. Modelo OTRA-γ (gradiente com três inspirações)** | `Redes adaptativas por fluxo de energia um modelo unificado Onsager–Prigogine–Odu.md` *(nome histórico do arquivo; o enquadramento corrigido está no título atual do artigo)* | Lei única de adaptação de condutâncias, funcional F(g), teoremas 1–4, propostas 5–6, verificação numérica |
 | **B. Provas formais** | `redes adaptativas baseadas em fluxos energéticos LaTeX.md` | Provas em estilo SIAM/LaTeX do Teorema 1 (convergência condicional) e Teorema 3 (espectro de Hodge–Morse) |
 | **C. Extensão alta dimensão** | `Matriz Laplaciana de Hodge e o Teste de Escala Multidimensionais.md` | Cálculo do Hessiano projetado por Hodge, índice de Morse, dobra em redes generales, precissão ~1e-9 |
 | **D. Computação resiliente** | `Linguagem segura.md` | Camada binária resiliente ("Super-Número"), índice R* = λ_adapt/λ_damage, operadores em Julia, RTL em Verilog, testbench |
@@ -23,7 +23,7 @@ Há ainda dois repositórios paralelos no ambiente de origem que contextualizam 
 
 ## 2. Pontos fortes (contribuições)
 
-1. **Unificação teórica original.** O trabalho une três pilares clássicos (Onsager, Prigogine, Odum) num único funcional F(g) e numa única lei de adaptação, tratando o MPP (potência útil) e a produção mínima de entropia (Prigogine) como duas faces dualistas do mesmo problema, interpoladas pela impedância da fonte (Thevenin).
+1. **Enquadramento original como modelo de gradiente.** O trabalho toma três pilares clássicos (Onsager, Prigogine, Odum) como inspirações complementares de um único funcional F(g) e de uma única lei de adaptação, tratando o MPP (potência útil) e a produção mínima de entropia (Prigogine) como faces dualistas do mesmo problema, interpoladas pela impedância da fonte (Thevenin). A revisão bibliográfica formal (`docs/revisao-bibliografica-formal.md`) confirma que as três tradições são historiograficamente distintas — o trabalho não as "unifica" como axiomas, o modelo as toma como referências.
 
 2. **Resultados exatos, não apenas heurísticos.** Ao contrário de muitos modelos adaptativos que dependem de simulações cegas, este trabalho fornece:
    - Teorema 1: convergência ao minimizador único (γ > 1), condicional à convexidade de −J, coercividade de F e minimizador interior.

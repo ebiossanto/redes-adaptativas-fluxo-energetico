@@ -18,9 +18,9 @@
 
 ## 2. Metadados sugeridos para o arXiv
 
-- **Título:** Redes Adaptativas por Fluxo de Energia: um modelo unificado
-  Onsager–Prigogine–Odum, com teoremas de Lyapunov, índice de Morse de Hodge e
-  bifurcações exatas
+- **Título:** Redes Adaptativas por Fluxo de Energia: um modelo de gradiente
+  inspirado em Onsager, Prigogine e Odum, com teoremas de Lyapunov, índice de
+  Morse de Hodge e bifurcações exatas
 - **Autor:** Euzébio Soares dos Santos *(preencher afiliação e e-mail no
   formulário)*
 - **Resumo:** usar o "Resumo" do artigo (§ Resumo do `.tex`).

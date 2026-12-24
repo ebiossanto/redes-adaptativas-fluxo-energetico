@@ -3,7 +3,7 @@
 **Baseado em:** `Matriz Laplaciana de Hodge e o Teste de Escala Multidimensionais.md`  
 **Autor:** Euzébio Soares dos Santos  
 **Data:** 03/11/2026  
-**Status:** rascunho de extensão do modelo unificado OTRA-γ para redes complexas de grande escala.
+**Status:** rascunho de extensão do modelo OTRA-γ para redes complexas de grande escala.
 
 ---
 
@@ -15,7 +15,7 @@ Para redes complexas gerais com múltiplos nós e ciclos, a estabilidade de qual
 
 ## 1. Introdução
 
-O Teorema 3 do modelo unificado (Hodge–Morse) permite prever a estabilidade de grafos de grande escala a partir do espectro do Hessiano do funcional F, projetado no espaço de arestas pela decomposição de Hodge. Este documento detalha o operador Laplaciano Adaptativo de Hodge, o algoritmo de escala espectral e a teoria da dobra em redes gerais.
+O Teorema 3 (Hodge–Morse) do modelo OTRA-γ permite prever a estabilidade de grafos de grande escala a partir do espectro do Hessiano do funcional F, projetado no espaço de arestas pela decomposição de Hodge. Este documento detalha o operador Laplaciano Adaptativo de Hodge, o algoritmo de escala espectral e a teoria da dobra em redes gerais.
 
 ---
 
@@ -61,13 +61,13 @@ Para uma única ramificação ou canais simétricos reduzidos, o ponto crítico 
 
 E_c = (2√k / (1 + γ)) · [ g_s · (1 − γ) / (1 + γ) ]^((γ − 1)/2)
 
-Com o ganho de escala para redes generalizadas, o potencial nos nós deixa de ser uniforme. A validação numérica do script `otra_unified.py` mostra precisão matemática de ~1e-9 nos espectros observados, consolidando o modelo unificado como resposta exata à questão de fronteira de Odum–Prigogine.
+Com o ganho de escala para redes generalizadas, o potencial nos nós deixa de ser uniforme. A validação numérica do script `otra_unified.py` mostra precisão matemática de ~1e-9 nos espectros observados, consolidando o modelo OTRA-γ como resposta numérica exata à pergunta de fronteira entre as tradições de Odum e Prigogine.
 
 ---
 
 ## 6. Questão em Aberto / Fronteira de Pesquisa
 
-> Como formular um modelo matemático unificado que aplique o Princípio da Potência Máxima a redes adaptativas descentralizadas, prevendo com exatidão matemática o surgimento dos pontos críticos de bifurcação?
+> Como formular um modelo matemático que, tomando Onsager, Prigogine e Odum como três inspirações complementares, aplique o Princípio da Potência Máxima a redes adaptativas descentralizadas, prevendo com exatidão matemática o surgimento dos pontos críticos de bifurcação?
 
 **Abordagem matemática proposta:** uso de cálculo fracionário, equações diferenciais não-lineares, matrizes de bloco (matrizes de Hodge) para validar provas de reversibilidade/irreversibilidade e estruturas de Lyapunov aplicadas a sistemas abertos.
 
